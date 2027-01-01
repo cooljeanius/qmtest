@@ -6,6 +6,17 @@
 Please observe these guidelines when writing, modifying, and checking
 in code and documentation for the QM project.
 
+Python formatting is being introduced incrementally.  With Python 3.12,
+install the pinned formatter and format the files selected in
+pyproject.toml with:
+
+    python -m pip install black==24.10.0
+    python -m black .
+
+Use "python -m black --check ." to check formatting without changing
+files.  Black does not guarantee Python 2 compatibility; verify that
+compatibility separately before adding a file to its include list.
+
 
   - Create GNU-style ChangeLog entries for all program changes before
     checking anything into CVS.  A description of GNU ChangeLogs is
