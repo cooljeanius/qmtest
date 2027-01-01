@@ -15,8 +15,7 @@
 # Imports
 ########################################################################
 
-import dircache
-import os.path
+import os
 from   qm.test.database import *
 from   qm.test.suite import Suite
 from   qm.fields import *
@@ -88,7 +87,7 @@ class MountDatabase(Database):
             # Scan local directory.
             implicit = True
             self.mounts = dict([(d, os.path.join(path, d))
-                                for d in dircache.listdir(path)])
+                                for d in sorted(os.listdir(path))])
         else:
             # Translate relative paths into absolute paths.
             tmp = {}
