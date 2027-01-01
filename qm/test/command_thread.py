@@ -18,7 +18,10 @@
 ########################################################################
 
 import qm
-import queue
+try:
+    import queue
+except ImportError:
+    import Queue as queue
 from   threading import *
 import sys
 import types
@@ -43,24 +46,24 @@ class CommandThread(Thread):
     provided as a simple string, not a tuple."""
 
     def __init__(self, target):
-	"""Construct a new 'CommandThread'.
+        """Construct a new 'CommandThread'.
 
-	'target' -- The 'Target' that owns this thread."""
+        'target' -- The 'Target' that owns this thread."""
 
-	Thread.__init__(self, None, None, None)
+        Thread.__init__(self, None, None, None)
 
         # Remember the target.
-	self.__target = target
+        self.__target = target
 
-	# Create the queue to which the controlling thread will
-	# write commands.
-	self.__command_queue = queue.Queue(0)
+        # Create the queue to which the controlling thread will
+        # write commands.
+        self.__command_queue = queue.Queue(0)
 
 
     def run(self):
         """Execute the thread."""
         
-	try:
+        try:
             # Process commands from the queue, until the "quit"
             # command is received.
             while 1:
@@ -69,7 +72,7 @@ class CommandThread(Thread):
 
                 # If the command is just a string, it should be
                 # the 'Stop' command.
-                if isinstance(command, bytes):
+                if isinstance(command, str):
                     assert command == "Stop"
                     self._Trace("Received stop command")
                     self._Stop()
