@@ -11,6 +11,7 @@ class DirectoryListingTests(unittest.TestCase):
         command.extensions = "extensions"
         original_listdir = os.listdir
         try:
+            # dircache returned sorted entries regardless of filesystem order.
             os.listdir = lambda path: ["z.py", "other.txt", "a.py",
                                        "classes.qmc"]
             self.assertEqual(command.get_input(), [
