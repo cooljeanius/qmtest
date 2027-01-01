@@ -42,8 +42,6 @@ of test names."""
 
 from . import attachment
 from . import common
-import formatter
-import htmllib
 import os
 import re
 import qm
@@ -246,26 +244,10 @@ class Field(object):
 
         returns -- A plain-text string representing 'value'."""
 
-        # Create a file to hold the result.
-        text_file = io.StringIO()
-        # Format the field as HTML.
-        html_file = io.StringIO(self.FormatValueAsHtml(None,
-                                                             value,
-                                                             "brief"))
-
-        # Turn the HTML into plain text.
-        parser = htmllib.HTMLParser(formatter.AbstractFormatter
-                                    (formatter.DumbWriter(text_file,
-                                                          maxcol = columns)))
-        parser.feed(html_file)
-        parser.close()
-        text = text_file.getValue()
-
-        # Close the files.
-        html_file.close()
-        text_file.close()
-        
-        return text
+        # Render the brief, read-only representation before converting it.
+        html = self.FormatValueAsHtml(None, value, "brief")
+        # Share HTML parsing and width-aware wrapping with other text output.
+        return common.html_to_text(html, columns)
     
 
     def FormatValueAsHtml(self, server, value, style, name=None):

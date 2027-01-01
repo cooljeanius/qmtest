@@ -916,21 +916,72 @@ def html_to_text(html, width=72):
         return s.getvalue()
 
     from html.parser import HTMLParser
+    import textwrap
 
     class TextExtractor(HTMLParser):
         def __init__(self):
             HTMLParser.__init__(self)
             self.parts = []
+            self.pending = []
+            self.preformatted = False
+            self.trailing_newlines = 0
+
+        def append(self, text):
+            if text:
+                self.parts.append(text)
+                trailing = len(text) - len(text.rstrip("\n"))
+                if trailing == len(text):
+                    self.trailing_newlines += trailing
+                else:
+                    self.trailing_newlines = trailing
+
+        def flush(self):
+            if self.pending:
+                text = "".join(self.pending)
+                self.pending = []
+                if self.preformatted:
+                    self.append(text)
+                else:
+                    # Collapse markup whitespace, then wrap without splitting words.
+                    text = " ".join(text.split())
+                    if text:
+                        self.append(textwrap.fill(
+                            text, width=width, break_long_words=False,
+                            break_on_hyphens=False))
+
+        def line_break(self, count=1):
+            self.flush()
+            if self.parts:
+                self.append("\n" * max(0, count - self.trailing_newlines))
+
+        def handle_starttag(self, tag, attrs):
+            # Block elements create paragraph breaks; inline elements stay joined.
+            if tag == "br":
+                self.line_break()
+            elif tag in ("p", "div", "ul", "ol", "pre",
+                         "h1", "h2", "h3", "h4", "h5", "h6"):
+                self.line_break(2)
+                if tag == "pre":
+                    self.preformatted = True
+            elif tag in ("li", "tr"):
+                self.line_break()
 
         def handle_data(self, data):
-            self.parts.append(data)
+            self.pending.append(data)
 
         def handle_endtag(self, tag):
-            if tag in ("br", "p", "div", "li", "tr"):
-                self.parts.append("\n")
+            if tag == "pre":
+                self.flush()
+                self.preformatted = False
+                self.line_break(2)
+            elif tag in ("p", "div", "li", "tr",
+                         "h1", "h2", "h3", "h4", "h5", "h6"):
+                self.line_break()
 
     parser = TextExtractor()
     parser.feed(html)
+    parser.close()
+    parser.flush()
     return "".join(parser.parts)
 
 
