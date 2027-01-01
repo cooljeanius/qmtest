@@ -26,7 +26,61 @@ import xml
 # Classes
 ########################################################################
 
-class Extension(object, metaclass=Type):
+
+def _with_metaclass(meta, *bases):
+    class temporary_class_meta(type):
+        def __new__(cls, name, this_bases, attributes):
+            if this_bases:
+                return meta(name, bases, attributes)
+            return type.__new__(cls, name, (), attributes)
+
+    return temporary_class_meta("temporary_class", None, {})
+
+
+class Type(type):
+    def __init__(cls, name, bases, dict):
+        """Generate argument metadata and replace fields by their defaults."""
+
+        # Identify base classes that already use the extension metaclass.
+        hierarchy = [base for base in bases
+                     if issubclass(base.__class__, Type)]
+
+        parameters = {}
+        for c in hierarchy:
+            parameters.update(c._argument_dictionary)
+        # Now set parameters from class variables of type 'Field'.
+        for key, field in dict.items():
+            if isinstance(field, Field):
+                field.SetName(key)
+                parameters[key] = field
+
+        # For backward compatibility, inject all members of the
+        # 'arguments' list into the dict, if it is indeed a list of fields.
+        arguments = dict.get('arguments', [])
+        if (type(arguments) is list and
+            len(arguments) > 0 and
+            isinstance(arguments[0], Field)):
+            for field in arguments:
+                # Only allow name collisions between arguments and
+                # class variables if _allow_arg_names_matching_class_vars
+                # evaluates to True.
+                if (hasattr(cls, field.GetName())
+                    and field.GetName() not in cls._argument_dictionary
+                    and not cls._allow_arg_names_matching_class_vars):
+                    raise qm.common.QMException(qm.error("ext arg name matches class var",
+                                   class_name = name,
+                                   argument_name = field.GetName()))
+                parameters[field.GetName()] = field
+
+        setattr(cls, '_argument_dictionary', parameters)
+        setattr(cls, '_argument_list', list(parameters.values()))
+
+        # Finally set default values.
+        for i in parameters:
+            setattr(cls, i, parameters[i].GetDefaultValue())
+
+
+class Extension(_with_metaclass(Type, object)):
     """A class derived from 'Extension' is a QM extension.
 
     A variety of different classes are derived from 'Extension'.  All
@@ -35,60 +89,6 @@ class Extension(object, metaclass=Type):
 
     'Extension' is an abstract class."""
 
-    class Type(type):
-
-        def __init__(cls, name, bases, dict):
-            """Generate an '_argument_dictionary' holding all the
-            'Field' objects.  Then replace 'Field' objects by their
-            values for convenient use inside the code."""
-
-            # List all base classes that are themselves of type Extension.
-            #
-            # 'Extension' isn't known at this point so all we can do to find
-            # Extension base classes is test whether __metaclass__ is defined
-            # and if so, whether it is a base class of the metaclass of cls.
-            type = cls.__metaclass__
-            def is_extension(base):
-                metaclass = getattr(base, '__metaclass__', None)
-                return metaclass and issubclass(type, metaclass)
-
-            hierarchy = [base for base in bases if is_extension(base)]
-
-            parameters = {}
-            for c in hierarchy:
-                parameters.update(c._argument_dictionary)
-            # Now set parameters from class variables of type 'Field'.
-            for key, field in dict.items():
-                if isinstance(field, Field):
-                    field.SetName(key)
-                    parameters[key] = field
-
-            # For backward compatibility, inject all members of the
-            # 'arguments' list into the dict, if it is indeed a list of fields.
-            arguments = dict.get('arguments', [])
-            if (type(arguments) is list and
-                len(arguments) > 0 and
-                isinstance(arguments[0], Field)):
-                for field in arguments:
-                    # Only allow name collisions between arguments and
-                    # class variables if _allow_arg_names_matching_class_vars
-                    # evaluates to True.
-                    if (hasattr(cls, field.GetName())
-                        and field.GetName() not in cls._argument_dictionary
-                        and not cls._allow_arg_names_matching_class_vars):
-                        raise qm.common.QMException(qm.error("ext arg name matches class var",
-                                       class_name = name,
-                                       argument_name = field.GetName()))
-                    parameters[field.GetName()] = field
-
-            setattr(cls, '_argument_dictionary', parameters)
-            setattr(cls, '_argument_list', list(parameters.values()))
-
-            # Finally set default values.
-            for i in parameters:
-                setattr(cls, i, parameters[i].GetDefaultValue())
-
-    
     arguments = []
     """A list of the arguments to the extension class.
 
@@ -243,9 +243,11 @@ class Extension(object, metaclass=Type):
         
         document = self.MakeDomDocument()
         document.writexml(file)
-                                
-        
-                
+
+
+Extension.Type = Type
+
+
 ########################################################################
 # Functions
 ########################################################################
