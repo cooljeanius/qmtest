@@ -15,8 +15,7 @@
 # Imports 
 ########################################################################
 
-import dircache
-import os.path
+import os
 from   qm.test.database import *
 
 ########################################################################
@@ -57,7 +56,7 @@ class RegressionDatabase(Database):
         # There are no suites or resources in this database.
         if kind == Database.TEST:
             p = self.GetPath()
-            for entry in dircache.listdir(p):
+            for entry in sorted(os.listdir(p)):
                 if is_database(os.path.join(p, entry)):
                     ids.append(entry)
 

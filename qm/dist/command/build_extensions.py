@@ -20,7 +20,7 @@
 import qm.xmlutil
 from distutils.command.build_py import build_py
 from distutils.util import get_platform
-import os, sys, dircache
+import os, sys
 
 ########################################################################
 # Classes
@@ -52,7 +52,7 @@ class build_extensions(build_py):
         """Return all files containing extension classes."""
     
         files = [os.path.join(self.extensions, f)
-                 for f in dircache.listdir(self.extensions)
+                 for f in sorted(os.listdir(self.extensions))
                  if f.endswith('.py') or f == 'classes.qmc']
         return files
     

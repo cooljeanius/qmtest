@@ -17,7 +17,7 @@
 # imports
 ########################################################################
 
-import os, dircache
+import os
 from   qm.common import parse_string_list
 from   qm.extension import get_class_arguments
 from   qm.fields import *
@@ -103,7 +103,7 @@ class CompilationTestDatabase(Database):
     def GetSubdirectories(self, directory):
 
         dirname = os.path.join(self.srcdir, directory)
-        return [subdir for subdir in dircache.listdir(dirname)
+        return [subdir for subdir in sorted(os.listdir(dirname))
                 if (os.path.isdir(os.path.join(dirname, subdir)) and
                     subdir not in self.excluded_subdirs)]
 
@@ -116,7 +116,7 @@ class CompilationTestDatabase(Database):
 
         if kind == Database.TEST:
             ids = [self.JoinLabels(directory, f)
-                   for f in dircache.listdir(dirname)
+                   for f in sorted(os.listdir(dirname))
                    if (os.path.isfile(os.path.join(dirname, f)) and
                        os.path.splitext(f)[1] in self.test_extensions)]
 
@@ -129,7 +129,7 @@ class CompilationTestDatabase(Database):
                    if d not in self.excluded_subdirs]
 
         if scan_subdirs:
-            for subdir in dircache.listdir(dirname):
+            for subdir in sorted(os.listdir(dirname)):
                 if (subdir not in self.excluded_subdirs
                     and os.path.isdir(os.path.join(dirname, subdir))):
                     dir = self.JoinLabels(directory, subdir)

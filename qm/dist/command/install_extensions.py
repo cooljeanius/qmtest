@@ -19,7 +19,7 @@
 
 import qm.xmlutil
 from distutils.command.install_lib import install_lib
-import os, dircache, xml
+import os, xml
 
 ########################################################################
 # Classes
@@ -75,9 +75,9 @@ class install_extensions(install_lib):
             self.copy_tree(self.build_dir, self.install_dir)
         else:
             # Test that to-be-copied modules don't overwrite existing ones:
-            old_files = [f for f in dircache.listdir(self.install_dir)
+            old_files = [f for f in sorted(os.listdir(self.install_dir))
                          if f.endswith('.py')]
-            new_files = [f for f in dircache.listdir(self.build_dir)
+            new_files = [f for f in sorted(os.listdir(self.build_dir))
                          if f.endswith('.py') and f != '__init__.py']
             overlap = []
             for f in new_files:

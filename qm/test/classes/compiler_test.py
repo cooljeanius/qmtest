@@ -16,7 +16,7 @@
 from   .compiler import *
 from   qm.test.result import *
 from   qm.test.test import *
-import os, dircache
+import os
 
 ########################################################################
 # Classes
@@ -99,7 +99,7 @@ class CompilerBase:
         of the reasons behind the test failure."""
 
         def removedir(directory, dir = True):
-            for n in dircache.listdir(directory):
+            for n in sorted(os.listdir(directory)):
                 name = os.path.join(directory, n)
                 if os.path.isfile(name):
                     os.remove(name)

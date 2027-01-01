@@ -18,7 +18,6 @@
 # Imports
 ########################################################################
 
-import dircache
 import os
 import os.path
 from   qm.test.database import *
@@ -214,7 +213,7 @@ class FileDatabase(Database):
 
         subdirs = []
         file_dir = self.GetSuitePath(directory)
-        for entry in dircache.listdir(file_dir):
+        for entry in sorted(os.listdir(file_dir)):
             if not self._AreLabelsPaths():
                 root = os.path.splitext(entry)[0]
             else:
@@ -360,7 +359,7 @@ class FileDatabase(Database):
 
         # Go through all of the files (and subdirectories) in that
         # directory.
-        for entry in dircache.listdir(directory):
+        for entry in sorted(os.listdir(directory)):
             entry_label = self._GetLabelFromBasename(entry)
             # If the label is not valid then pretend it
             # does not exist.  It would not be valid to create an entity

@@ -15,7 +15,6 @@
 # Imports
 ########################################################################
 
-import dircache
 import os
 import qm
 import sys
@@ -80,7 +79,7 @@ class TemporaryDirectory:
         Removes 'path', after first removing all of its contents."""
         
         # Remove everything in the directory.
-        for entry in dircache.listdir(path):
+        for entry in sorted(os.listdir(path)):
             entry_path = os.path.join(path, entry)
             if os.path.isdir(entry_path):
                 self.__RemoveDirectory(entry_path)
