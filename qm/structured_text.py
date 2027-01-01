@@ -24,10 +24,15 @@ information.
 # imports
 ########################################################################
 
-import io
-import html.entities
+try:
+    from html.entities import entitydefs
+except ImportError:
+    from htmlentitydefs import entitydefs
+try:
+    from StringIO import StringIO
+except ImportError:
+    from io import StringIO
 import re
-import string
 import sys
 
 ########################################################################
@@ -165,7 +170,7 @@ class TextFormatter(Formatter):
                 start_of_line = 1
             # Are we at the beginning of a line?
             if start_of_line:
-                if string.strip(word) == "":
+                if word.strip() == "":
                     # Don't print spaces at the start of a line.
                     continue
                 else:
@@ -441,7 +446,9 @@ class StructuredTextProcessor:
     __bullet_regex = re.compile("^[-o*] +")
 
     # Regex matching a sequence label at the start of the line.
-    __sequence_regex = re.compile("^([A-Za-z]+\.|[0-9]+\.?)+ +")
+    __sequence_regex = re.compile(
+        r"^(?:[A-Za-z]+\.|[0-9]+(?:\.|(?=[A-Za-z])))*"
+        r"([A-Za-z]+\.|[0-9]+\.?) +")
 
     # Regex matching a definition label at the start of the line.
     # Group 1 is the defined term.
@@ -503,9 +510,9 @@ class StructuredTextProcessor:
         """Return 'text' with spaces normalized."""
 
         # Convert tabs to spaces.
-        text = string.replace(text, "\t", "    ")
+        text = text.replace("\t", "    ")
         # Normalize leading and trailing whitespace.
-        return string.strip(text) + " "
+        return text.strip() + " "
 
 
     def __call__(self, text):
@@ -522,7 +529,7 @@ class StructuredTextProcessor:
                 break
             else:
                 # Record the hyperlink.
-                link_text = string.strip(match.group(1))
+                link_text = match.group(1).strip()
                 link_target = match.group(2)
                 self.__hyperlinks[link_text] = link_target
                 # Remove the footnote from the text.
@@ -561,7 +568,7 @@ class StructuredTextProcessor:
                 continue
 
             # Grab the first line of the paragraph.
-            first_line = string.split(paragraph, "\n", 1)[0]
+            first_line = paragraph.split("\n", 1)[0]
 
             # Does it look like a bullet (unordered) list item?
             match = self.__bullet_regex.match(first_line)
@@ -738,7 +745,7 @@ class StructuredTextProcessor:
         # Look for hyperlink markup.
         match = self.__link_regex.search(text)
         if match is not None:
-            link_text = string.strip(match.group(1))
+            link_text = match.group(1).strip()
             # Is there a footnote providing a link target for this
             # phrase? 
             if link_text in self.__hyperlinks:
@@ -771,6 +778,9 @@ class StructuredTextProcessor:
 def escape_html_entities(text):
     """Return 'text' with special characters converted to HTML entities."""
 
+    if isinstance(text, type(u"")):
+        return __unicode_entity_char_regex.sub(
+            __unicode_entity_char_replacement, text)
     return __entity_char_regex.sub(__entity_char_replacement, text)
 
 
@@ -786,7 +796,7 @@ def to_html(structured_text):
     """Return 'structured_text' formatted as HTML."""
 
     # Create an HTML formatter that dumps its output to a StringIO.
-    output_string = io.StringIO()
+    output_string = StringIO()
     formatter = HtmlFormatter(output_string)
     # Generate output.
     __format(structured_text, formatter)
@@ -803,7 +813,7 @@ def to_text(structured_text, width=78, indent=0):
     output."""
 
     # Create a text formatter that dumps its output to a StringIO.
-    output_string = io.StringIO()
+    output_string = StringIO()
     formatter = TextFormatter(output_string, width=width, indent=indent)
     # Generate output.
     __format(structured_text, formatter)
@@ -817,13 +827,13 @@ def get_first(structured_text):
     By convention, the first line of a structured text description is a
     short summary."""
 
-    return string.split(structured_text, "\n", 1)[0]
+    return structured_text.split("\n", 1)[0]
 
 
 def get_rest(structured_text):
     """Return the contents of 'structured_text' minus the first line."""
 
-    parts = string.split(structured_text, "\n", 1)
+    parts = structured_text.split("\n", 1)
     # There may not be more than one line; handle this gracefully.
     if len(parts) > 0:
         return parts[1]
@@ -854,7 +864,7 @@ def get_paragraphs(structured_text):
         # we might be looking at a piece of verbatim text.
         if (len(structured_text) - end >= 6
             and structured_text[end:end+3] == "'''"):
-            end = string.find(structured_text, "'''", end + 3)
+            end = structured_text.find("'''", end + 3)
             if end > 0:
                 end = end + 3
                 # Add the new paragraph to the ist.
@@ -902,19 +912,29 @@ def get_first_paragraph(structured_text):
 
 # Write a regular expression for finding characters that need to be
 # escaped as HTML entities.
-__entity_char_regex = list(html.entities.entitydefs.values())
+__entity_char_regex = list(entitydefs.values())
 # We only handle single-byte characters.
 __entity_char_regex = [l for l in __entity_char_regex if len(l) == 1]
-__entity_char_regex = "[" + string.join(__entity_char_regex, "") + "]"
+__entity_char_regex = "[" + "".join(__entity_char_regex) + "]"
 __entity_char_regex = re.compile(__entity_char_regex)
 
 # Generate a replacement function for special characters to HTML
 # entities.  Start by creating a map from the character to the
 # corresponding HTML entity code.
 __entity_char_replacement = {}
-for entity, character in list(html.entities.entitydefs.items()):
+for entity, character in list(entitydefs.items()):
     if len(character) == 1:
         __entity_char_replacement[character] = "&%s;" % entity
+__unicode_entity_char_replacement = {}
+for character, entity in __entity_char_replacement.items():
+    if isinstance(character, bytes):
+        character = character.decode("latin-1")
+    __unicode_entity_char_replacement[character] = entity
+__unicode_entity_char_regex = re.compile(
+    u"[" + u"".join(__unicode_entity_char_replacement) + u"]")
+__unicode_entity_char_replacement = lambda match, \
+    replacement_map=__unicode_entity_char_replacement: \
+    replacement_map[match.group(0)]
 # Write a function for use as the regex replacement that looks up the
 # corresponding entity for a matched character.
 __entity_char_replacement = lambda match, \

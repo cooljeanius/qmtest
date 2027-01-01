@@ -87,10 +87,12 @@ class String:
             '%\\('                                  # beginning
             '(?P<name>[a-zA-Z0-9_/.-]+)'              # tag name
             '('
-            '[\000- ]+'                             # space after tag name
-            '(?P<args>([^\\)"]+("[^"]*")?)*)'         # arguments
+            # Keep the separator greedy, except for one space needed to
+            # introduce a quoted argument.
+            '[\000- ]+(?=[\000- ]"|[^\000- "])'
+            '(?P<args>([^\\)"]("[^"]*")?)*)'          # arguments
             ')?'
-            '\\)(?P<fmt>[0-9]*[.]?[0-9]*[a-z]|[]![])' # end
+            '\\)(?P<fmt>[0-9]*(?:[.][0-9]*)?[a-z]|[]![])' # end
             , re.I)
 
     _parseTag__roles__=()
