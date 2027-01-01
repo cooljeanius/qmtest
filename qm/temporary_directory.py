@@ -37,10 +37,9 @@ class TemporaryDirectory:
         """Construct a new 'TemporaryDirectory."""
 
         self.__directory = None
-        
-        dir_path = tempfile.mktemp()
+        dir_path = None
         try:
-            os.mkdir(dir_path, 0o700)
+            dir_path = tempfile.mkdtemp()
         except:
             exc_info = sys.exc_info()
             raise qm.common.QMException(qm.error("temp dir error",

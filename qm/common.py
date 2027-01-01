@@ -400,8 +400,7 @@ def split_path_fully(path):
 def open_temporary_file_fd(suffix = ""):
     """Create and open a temporary file.
 
-    'suffix' -- The last part of the temporary file name, as for
-    Python's 'mktemp' function.
+    'suffix' -- The suffix to use for the temporary file name.
     
     The file is open for reading and writing.  The caller is responsible
     for deleting the file when finished with it.
@@ -409,13 +408,10 @@ def open_temporary_file_fd(suffix = ""):
     returns -- A pair '(file_name, file_descriptor)' for the temporary
     file."""
 
-    file_name = tempfile.mktemp(suffix)
-
+    file_name = None
     try:
-        # Attempt to open the file.
-        fd = os.open(file_name,
-                     os.O_CREAT | os.O_EXCL | os.O_RDWR,
-                     0o600)
+        # Create the file atomically with permissions restricted to its owner.
+        fd, file_name = tempfile.mkstemp(suffix=suffix)
     except:
         exc_info = sys.exc_info()
         raise QMException(qm.error("temp file error",
@@ -430,8 +426,7 @@ def open_temporary_file(mode = "w+b", suffix = ""):
 
     'mode' -- The mode argument to pass to 'fopen'.
     
-    'suffix' -- The last part of the temporary file name, as for
-    Python's 'mktemp' function.
+    'suffix' -- The suffix to use for the temporary file name.
     
     Like 'open_temporary_file_fd', except that the second element of the
     return value is a file object."""
