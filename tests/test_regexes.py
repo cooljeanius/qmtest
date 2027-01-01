@@ -11,6 +11,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def load_patterns():
+    # Execute structured_text.py directly to avoid importing qm.common.
     path = os.path.join(ROOT, "qm", "structured_text.py")
     structured = {"__name__": "structured_text_test", "__file__": path}
     with open(path) as source:
@@ -18,7 +19,8 @@ def load_patterns():
     processor = structured["StructuredTextProcessor"]
     sequence = processor._StructuredTextProcessor__sequence_regex
 
-    # The template package still imports Python 2-only dependencies.
+    # Extract only tagre so its regex can be tested without loading the
+    # legacy DocumentTemplate package and its Python-version-specific imports.
     path = os.path.join(ROOT, "qm", "external", "DocumentTemplate",
                         "DT_String.py")
     with open(path) as source:
@@ -53,6 +55,7 @@ class RegexTests(unittest.TestCase):
                          "second")
 
     def test_sequence_labels(self):
+        # The final label component is captured for the ordered-list item.
         for text, expected in [
             ("123 item", ("123 ", "123")),
             ("1.2. item", ("1.2. ", "2.")),
@@ -84,6 +87,7 @@ class RegexTests(unittest.TestCase):
                              if match else None, expected, text)
 
     def test_long_malformed_inputs_finish(self):
+        # Run pathological cases in a child process so a regex hang is bounded.
         process = subprocess.Popen([sys.executable, __file__,
                                     "--long-input-probe"])
         deadline = time.time() + 8
