@@ -500,7 +500,15 @@ def copy(object):
     elif type(object) is dict:
         # Copy dictionaries.
         return object.copy()
-    elif type(object) is types.InstanceType:
+    else:
+        instance_type = getattr(types, "InstanceType", None)
+        if instance_type is not None:
+            is_instance = type(object) is instance_type
+        else:
+            # Python 3 represents user-defined instances with their class.
+            is_instance = type(object).__module__ != "builtins"
+
+    if is_instance:
         # For objects, look for a method named 'copy'.  If there is one,
         # call it.  Otherwise, just return the object.
         copy_function = getattr(object, "copy", None)
