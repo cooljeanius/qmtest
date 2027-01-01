@@ -942,6 +942,7 @@ def html_to_text(html, width=72):
                 if self.preformatted:
                     self.append(text)
                 else:
+                    # Collapse markup whitespace, then wrap without splitting words.
                     text = " ".join(text.split())
                     if text:
                         self.append(textwrap.fill(
@@ -954,6 +955,7 @@ def html_to_text(html, width=72):
                 self.append("\n" * max(0, count - self.trailing_newlines))
 
         def handle_starttag(self, tag, attrs):
+            # Block elements create paragraph breaks; inline elements stay joined.
             if tag == "br":
                 self.line_break()
             elif tag in ("p", "div", "ul", "ol", "pre",

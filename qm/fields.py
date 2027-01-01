@@ -244,7 +244,9 @@ class Field(object):
 
         returns -- A plain-text string representing 'value'."""
 
+        # Render the brief, read-only representation before converting it.
         html = self.FormatValueAsHtml(None, value, "brief")
+        # Share HTML parsing and width-aware wrapping with other text output.
         return common.html_to_text(html, columns)
     
 
