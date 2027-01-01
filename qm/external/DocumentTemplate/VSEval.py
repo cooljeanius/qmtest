@@ -15,11 +15,17 @@
 __rcs_id__='$Id$'
 __version__='$Revision$'[11:-2]
 
-from string import translate, strip
-import string
-gparse=None
+import sys
 
-nltosp=string.maketrans('\r\n','  ')
+try:
+    from string import translate, strip
+    import string
+    nltosp = string.maketrans('\r\n', '  ')
+except ImportError:
+    translate = lambda text, table: text.translate(table)
+    strip = str.strip
+    nltosp = str.maketrans('\r\n', '  ')
+gparse=None
 
 def default_slicer(env, s, *ind):
     l=len(ind)
@@ -102,21 +108,26 @@ class Eval:
                 raise TypeError('illegal name used in expression')
                 
         used={}
-
-        i=0
-        code=co.co_code
-        l=len(code)
-        LOAD_NAME=101   
-        HAVE_ARGUMENT=90        
-        def HAS_ARG(op): ((op) >= HAVE_ARGUMENT)
-        while(i < l):
-            c=ord(code[i])
-            if c==LOAD_NAME:
-                name=names[ord(code[i+1])+256*ord(code[i+2])]
-                used[name]=1
-                i=i+3           
-            elif c >= HAVE_ARGUMENT: i=i+3
-            else: i=i+1
+        if sys.version_info[0] >= 3:
+            import ast
+            for node in ast.walk(ast.parse(expr, mode='eval')):
+                if isinstance(node, ast.Name) and isinstance(node.ctx,
+                                                              ast.Load):
+                    used[node.id] = 1
+        else:
+            i=0
+            code=co.co_code
+            l=len(code)
+            LOAD_NAME=101
+            HAVE_ARGUMENT=90
+            while i < l:
+                c=ord(code[i])
+                if c==LOAD_NAME:
+                    name=names[ord(code[i+1])+256*ord(code[i+2])]
+                    used[name]=1
+                    i=i+3
+                elif c >= HAVE_ARGUMENT: i=i+3
+                else: i=i+1
         
         self.code=gparse.compile(expr,'<string>','eval')
         self.used=tuple(used.keys())

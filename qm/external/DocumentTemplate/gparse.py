@@ -11,19 +11,30 @@
 #
 ##############################################################################
 "$Id$"
-import sys, parser, symbol, token
+try:
+    import parser, symbol, token
+    from symbol import test, suite, argument, arith_expr, shift_expr
+    from symbol import subscriptlist, subscript, comparison, trailer, xor_expr
+    from symbol import term, not_test, factor, atom, expr, arglist
+    from symbol import power, and_test, and_expr
+    from token import STAR, NAME, RPAR, LPAR, NUMBER, DOT, STRING, COMMA
+    from token import ISTERMINAL, LSQB, COLON
+    from parser import sequence2ast, compileast, ast2list
+    _modern_python = False
+except ImportError:
+    import ast as _ast
+    _modern_python = True
+    (test, suite, argument, arith_expr, shift_expr, subscriptlist,
+     subscript, comparison, trailer, xor_expr, term, not_test, factor,
+     atom, expr, arglist, power, and_test, and_expr, STAR, NAME, RPAR,
+     LPAR, NUMBER, DOT, STRING, COMMA, ISTERMINAL, LSQB, COLON) = (0,) * 30
+    try:
+        import builtins as _builtins
+    except ImportError:
+        import __builtin__ as _builtins
 
-from symbol import test, suite, argument, arith_expr, shift_expr
-from symbol import subscriptlist, subscript, comparison, trailer, xor_expr
-from symbol import term, not_test, factor, atom, expr, arglist
-from symbol import power, and_test, and_expr
-
-from token import STAR, NAME, RPAR, LPAR, NUMBER, DOT, STRING, COMMA
-from token import ISTERMINAL, LSQB, COLON
-
-from parser import sequence2ast, compileast, ast2list
-
-ParseError='Expression Parse Error'
+class ParseError(Exception):
+    pass
 
 def munge(ast, STAR=STAR, DOT=DOT, LSQB=LSQB, COLON=COLON, trailer=trailer):
     ast0=ast[0]
@@ -214,10 +225,70 @@ def multi_munge(ast):
                       ]]]
 
 def compile(src, file_name, ctype):
+    if _modern_python:
+        if ctype not in ('eval', 'exec'):
+            raise ValueError("unsupported compilation mode: %s" % ctype)
+        tree = _ast.parse(src, filename=file_name, mode=ctype)
+
+        # Keep access and multiplication operations routed through the
+        # evaluator's existing safety guards.
+        class GuardedExpression(_ast.NodeTransformer):
+            def visit_Attribute(self, node):
+                node = self.generic_visit(node)
+                return _ast.copy_location(_ast.Call(
+                    func=_ast.Name(id='__guarded_getattr__',
+                                   ctx=_ast.Load()),
+                    args=[_ast.Name(id='_vars', ctx=_ast.Load()), node.value,
+                          _ast.Constant(value=node.attr)],
+                    keywords=[]), node)
+
+            def visit_Subscript(self, node):
+                value = self.visit(node.value)
+                subscript = node.slice
+                if isinstance(subscript, _ast.Slice):
+                    if subscript.step is not None:
+                        raise ParseError('slice steps are not supported')
+                    args = [_ast.Name(id='_vars', ctx=_ast.Load()), value]
+                    if subscript.lower is not None:
+                        args.append(self.visit(subscript.lower))
+                    if subscript.upper is not None:
+                        if subscript.lower is None:
+                            args.append(_ast.Constant(value=0))
+                        args.append(self.visit(subscript.upper))
+                    return _ast.copy_location(_ast.Call(
+                        func=_ast.Name(id='__guarded_getslice__',
+                                       ctx=_ast.Load()),
+                        args=args, keywords=[]), node)
+                return _ast.copy_location(_ast.Call(
+                    func=_ast.Name(id='__guarded_getitem__',
+                                   ctx=_ast.Load()),
+                    args=[_ast.Name(id='_vars', ctx=_ast.Load()), value,
+                          self.visit(subscript)],
+                    keywords=[]), node)
+
+            def visit_BinOp(self, node):
+                node = self.generic_visit(node)
+                if isinstance(node.op, _ast.Mult):
+                    return _ast.copy_location(_ast.Call(
+                        func=_ast.Name(id='__guarded_mul__',
+                                       ctx=_ast.Load()),
+                        args=[_ast.Name(id='_vars', ctx=_ast.Load()),
+                              node.left, node.right],
+                        keywords=[]), node)
+                return node
+
+        tree = GuardedExpression().visit(tree)
+        _ast.fix_missing_locations(tree)
+        return compile_ast(tree, file_name, ctype)
+
     if ctype=='eval': ast=parser.expr(src)
     elif ctype=='exec': ast=parser.suite(src)
     l=ast2list(ast)
     l=munge(l)
     ast=sequence2ast(l)
     return parser.compileast(ast, file_name)
+
+
+def compile_ast(tree, file_name, ctype):
+    return _builtins.compile(tree, file_name, ctype)
 

@@ -92,10 +92,10 @@ class DiagnosticSet:
             if not "\n" in entry:
                 continue
             # The tag is everything up to the first newline.
-            tag, message = string.split(entry, "\n", 1)
+            tag, message = entry.split("\n", 1)
             # Clean up the tag and the diagnostic message.
-            tag = string.strip(tag)
-            message = string.strip(message)
+            tag = tag.strip()
+            message = message.strip()
             # Store it.
             self.__diagnostics[tag] = message
 

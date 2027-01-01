@@ -366,7 +366,7 @@ class InClass:
                           previous=1, next=1, expr='', sort='',
                           reverse=1, sort_expr='', reverse_expr='')
         self.args=args
-        has_key=args.has_key
+        has_key=args.__contains__
 
         if has_key('sort'):
             self.sort=sort=args['sort']
@@ -437,7 +437,7 @@ class InClass:
             return ''
 
         if type(sequence) is type(''):
-            raise 'InError', (
+            raise ValueError(
                 'Strings are not allowed as input to the in tag.')
 
 
@@ -601,7 +601,7 @@ class InClass:
             return ''
 
         if type(sequence) is type(''):
-            raise 'InError', (
+            raise ValueError(
                 'Strings are not allowed as input to the in tag.')
 
         section=self.section        
@@ -728,7 +728,7 @@ class InClass:
 
 
 basic_type={type(''): 1, type(0): 1, type(0.0): 1, type(()): 1, type([]): 1,
-            type(None) : 1 }.has_key
+            type(None) : 1 }.__contains__
 
 def int_param(params,md,name,default=0, st=type('')):
     try: v=params[name]
