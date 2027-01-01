@@ -22,7 +22,6 @@ from   qm.test.base import *
 import qm.test.cmdline
 from   qm.test.command_thread import *
 from   qm.test.target import *
-import queue
 from   threading import *
 
 ########################################################################
