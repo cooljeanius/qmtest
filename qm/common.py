@@ -18,23 +18,37 @@
 ########################################################################
 
 from   calendar import timegm
-import configparser
-import imp
+try:
+    import configparser
+except ImportError:
+    import ConfigParser as configparser
+try:
+    import imp
+except ImportError:
+    imp = None
+    import importlib.machinery
+    import importlib.util
 from . import lock
 import os
 import os.path
 import qm
 import re
-import string
 import sys
 import tempfile
 import time
 import traceback
 import types
 import getpass
-import io
-import htmllib
-import formatter
+try:
+    from StringIO import StringIO
+except ImportError:
+    from io import StringIO
+try:
+    import htmllib
+    import formatter
+except ImportError:
+    htmllib = None
+    formatter = None
 if sys.platform != "win32":
     import fcntl
     
@@ -237,13 +251,13 @@ def format_traceback(exc_info):
 
     returns -- A string containing a the formatted traceback."""
 
-    return string.join(traceback.format_tb(exc_info[2]), "\n")
+    return "\n".join(traceback.format_tb(exc_info[2]))
 
 
 def convert_from_dos_text(text):
     """Replace CRLF with LF in 'text'."""
 
-    return string.replace(text, "\r\n", "\n")
+    return text.replace("\r\n", "\n")
 
 
 __load_module_lock = lock.RLock()
@@ -281,11 +295,11 @@ def load_module(name, search_path=sys.path, load_path=sys.path):
 
         # The module may be in a package.  Split the module path into
         # components. 
-        components = string.split(name, ".")
+        components = name.split(".")
         if len(components) > 1:
             # The module is in a package.  Construct the name of the
             # containing package.
-            parent_package = string.join(components[:-1], ".")
+            parent_package = ".".join(components[:-1])
             # Load the containing package.
             package = load_module(parent_package, search_path, load_path)
             # Look for the module in the parent package.
@@ -297,8 +311,17 @@ def load_module(name, search_path=sys.path, load_path=sys.path):
         # path.  
         module_name = components[-1]
         # Locate the module.
-        file, file_name, description = imp.find_module(module_name,
-                                                       search_path)
+        if imp is None:
+            module_spec = importlib.machinery.PathFinder.find_spec(
+                name, search_path)
+            if module_spec is None:
+                raise ImportError("No module named %s" % module_name)
+            file_name = module_spec.origin
+            description = module_spec.submodule_search_locations
+            file = None
+        else:
+            file, file_name, description = imp.find_module(module_name,
+                                                           search_path)
         # Find the module.
         try:
             # While loading the module, add 'path' to Python's module path,
@@ -306,17 +329,25 @@ def load_module(name, search_path=sys.path, load_path=sys.path):
             # same directory, Python can find them.  But remember the old
             # path so we can restore it afterwards.
             old_python_path = sys.path[:]
-            sys.path = load_path + sys.path
             # Load the module.
             try:
-                module = imp.load_module(name, file, file_name, description)
+                sys.path = load_path + sys.path
+                if imp is None:
+                    module_spec = importlib.util.spec_from_file_location(
+                        name, file_name,
+                        submodule_search_locations=description)
+                    module = importlib.util.module_from_spec(module_spec)
+                    sys.modules[name] = module
+                    module_spec.loader.exec_module(module)
+                else:
+                    module = imp.load_module(name, file, file_name, description)
             except:
                 # Don't leave a broken module object in sys.modules.
                 if name in sys.modules:
                     del sys.modules[name]
                 raise
-            # Restore the old path.
-            sys.path = old_python_path
+            finally:
+                sys.path = old_python_path
             # Loaded successfully.  If it's contained in a package, put it
             # into that package's name space.
             if package is not None:
@@ -356,9 +387,9 @@ def load_class(name, search_path = sys.path, load_path = sys.path):
     if not "." in name:
         raise QMException("%s is not a fully-qualified class name" % name)
     # Split the module path into components.
-    components = string.split(name, ".")
+    components = name.split(".")
     # Reconstruct the full path to the containing module.
-    module_name = string.join(components[:-1], ".")
+    module_name = ".".join(components[:-1])
     # The last element is the name of the class.
     class_name = components[-1]
     # Load the containing module.
@@ -498,7 +529,7 @@ def wrap_lines(text, columns=72, break_delimiter="\\", indent=""):
     returns -- The wrapped text."""
 
     # Break into lines.
-    lines = string.split(text, "\n")
+    lines = text.split("\n")
     # The length into which to break lines, leaving room for the
     # delimiter. 
     new_length = columns - len(break_delimiter)
@@ -508,7 +539,7 @@ def wrap_lines(text, columns=72, break_delimiter="\\", indent=""):
         # Too long?
         if len(line) > columns:
             # Yes.  How many times will we have to break it?
-            breaks = len(line) / new_length
+            breaks = len(line) // new_length
             new_line = ""
             # Construct the new line, disassembling the old as we go.
             while breaks > 0:
@@ -524,7 +555,7 @@ def wrap_lines(text, columns=72, break_delimiter="\\", indent=""):
     # Indent each line.
     lines = list(map(lambda l, i=indent: i + l, lines))
     # Rejoin lines.
-    return string.join(lines, "\n")
+    return "\n".join(lines)
 
 
 def format_time(time_secs, local_time_zone=1):
@@ -604,7 +635,7 @@ def split_argument_list(command):
     returns -- An argument list obtained by splitting the command."""
 
     # Strip leading and trailing whitespace.
-    command = string.strip(command)
+    command = command.strip()
     # Split the command into argument list elements at spaces.
     argument_list = re.split(" +", command)
     return argument_list
@@ -699,7 +730,7 @@ def parse_time(time_string, default_local_time_zone=1):
     in 'time_string'."""
 
     # Sanitize.
-    time_string = string.strip(time_string)
+    time_string = time_string.strip()
     time_string = re.sub(" +", " ", time_string)
     time_string = re.sub("/", "-", time_string)
     # On Windows, "UTC" is spelled "GMT Standard Time".  Change that
@@ -707,7 +738,7 @@ def parse_time(time_string, default_local_time_zone=1):
     # for UNIX.
     time_string = re.sub("GMT Standard Time", "UTC", time_string)
     # Break it apart.
-    components = string.split(time_string, " ")
+    components = time_string.split(" ")
 
     # Do we have a time zone at the end?
     if components[-1] == "UTC":
@@ -747,12 +778,12 @@ def parse_time(time_string, default_local_time_zone=1):
 
     # Look at each part of the date/time.
     for component in components:
-        if string.count(component, "-") == 2:
+        if component.count("-") == 2:
             # Looks like a date.
-            year, month, day = list(map(int, string.split(component, "-")))
-        elif string.count(component, ":") in [1, 2]:
+            year, month, day = list(map(int, component.split("-")))
+        elif component.count(":") in [1, 2]:
             # Looks like a time.
-            hour, minute = list(map(int, string.split(component, ":")[:2]))
+            hour, minute = list(map(int, component.split(":")[:2]))
         else:
             # Don't understand it.
             raise ValueError
@@ -776,7 +807,7 @@ def parse_assignment(assignment):
 
     # Parse the assignment.
     try:
-        (name, value) = string.split(assignment, "=", 1)
+        (name, value) = assignment.split("=", 1)
         return (name, value)
     except:
         raise QMException(qm.error("invalid keyword assignment",
@@ -803,7 +834,7 @@ def read_assignments(file):
     # Read all the lines in the file.
     lines = file.readlines()
     # Strip out leading and trailing whitespace.
-    lines = list(map(string.strip, lines))
+    lines = list(map(str.strip, lines))
     # Drop any lines that are completely blank or lines that are
     # comments.
     lines = [x for x in lines if x != "" and not x.startswith("#")]
@@ -875,13 +906,32 @@ def html_to_text(html, width=72):
     returns -- A string containing a plain text rendering of the
     HTML."""
 
-    s = io.StringIO()
-    w = formatter.DumbWriter(s, width)
-    f = formatter.AbstractFormatter(w)
-    p = htmllib.HTMLParser(f)
-    p.feed(html)
-    p.close()
-    return s.getvalue()
+    if formatter is not None:
+        s = StringIO()
+        w = formatter.DumbWriter(s, width)
+        f = formatter.AbstractFormatter(w)
+        p = htmllib.HTMLParser(f)
+        p.feed(html)
+        p.close()
+        return s.getvalue()
+
+    from html.parser import HTMLParser
+
+    class TextExtractor(HTMLParser):
+        def __init__(self):
+            HTMLParser.__init__(self)
+            self.parts = []
+
+        def handle_data(self, data):
+            self.parts.append(data)
+
+        def handle_endtag(self, tag):
+            if tag in ("br", "p", "div", "li", "tr"):
+                self.parts.append("\n")
+
+    parser = TextExtractor()
+    parser.feed(html)
+    return "".join(parser.parts)
 
 
 ########################################################################

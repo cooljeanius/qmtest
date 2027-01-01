@@ -25,19 +25,22 @@ try:
     import _thread
     from threading import Lock, RLock
 except:
+    try:
+        import thread as _thread
+        from threading import Lock, RLock
+    except ImportError:
+        class Lock:
 
-    class Lock:
+            def acquire(blocking = 1):
+                # The lock can always be acquired.
+                pass
 
-        def acquire(blocking = 1):
-            # The lock can always be acquired.
+            def release():
+                # There is nothing to do to release the lock.
+                pass
+
+
+
+        class RLock(Lock):
+
             pass
-
-        def release():
-            # There is nothing to do to release the lock.
-            pass
-
-
-
-    class RLock(Lock):
-
-        pass

@@ -15,7 +15,8 @@
 $Id$"""
 
 from .DT_String import String, FileMixin
-import DT_String, re
+from . import DT_String
+import re
 from .DT_Util import ParseError, str
 
 class dtml_re_class:

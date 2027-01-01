@@ -16,7 +16,6 @@ __doc__='''Sequence variables support
 $Id$'''
 __version__='$Revision$'[11:-2]
 
-from string import lower, rfind, split, join
 from math import sqrt
 TupleType=type(())
 try:
@@ -53,7 +52,7 @@ class sequence_variables:
         if type(i) is tt and len(i)==2: return i[1]
         return i
 
-    def roman(self,index): return lower(self.Roman(index))
+    def roman(self,index): return self.Roman(index).lower()
 
     def Roman(self,num):
         # Force number to be an integer value
@@ -308,12 +307,12 @@ class sequence_variables:
 
     def __getitem__(self,key,
                     special_prefixes=special_prefixes,
-                    special_prefix=special_prefixes.has_key
+                    special_prefix=special_prefixes.__contains__
                     ):
         data=self.data
         if key in data: return data[key]
 
-        l=rfind(key,'-')
+        l=key.rfind('-')
         if l < 0: raise KeyError(key)
 
         suffix=key[l+1:]
@@ -340,7 +339,7 @@ class sequence_variables:
 
 
 def sub(s1, s2, src):
-    return join(split(src, s1), s2)
+    return s2.join(src.split(s1))
 
 def opt(start,end,size,orphan,sequence):
     if size < 1:

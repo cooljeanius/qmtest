@@ -17,7 +17,9 @@ $Id$"""
 __version__='$Revision$'[11:-2]
 
 import string, sys, types
-from string import join
+
+def join(sequence, separator=' '):
+    return separator.join(sequence)
 
 StringType=type('')
 TupleType=type(())
@@ -33,7 +35,7 @@ try: # Add function and method types from Extension Classes
     isFunctionType[ExtensionClass.ExtensionMethodType]=1
 except: pass
 
-isFunctionType=isFunctionType.has_key
+isFunctionType=isFunctionType.__contains__
 
 isSimpleType={}
 for n in dir(types):
@@ -41,7 +43,7 @@ for n in dir(types):
         not isFunctionType(getattr(types, n))):
         isSimpleType[getattr(types, n)]=1
 
-isSimpleType=isSimpleType.has_key
+isSimpleType=isSimpleType.__contains__
 
 class InstanceDict:
 

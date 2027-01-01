@@ -13,7 +13,11 @@
 "$Id$"
 
 import os
-import _thread
+import importlib
+try:
+    import _thread
+except ImportError:
+    import thread as _thread
 import re
 
 from .DT_Util import ParseError, InstanceDict, TemplateDict, render_blocks, str
@@ -100,12 +104,19 @@ class String:
         tag, args, command, coname = self.parseTag(match_ob,command,sargs)
         if type(command) is tt:
             cname, module, name = command
-            d={}
             try:
-                exec('from %s import %s' % (module, name), d)
+                command_module = importlib.import_module(
+                    ".%s" % module, __package__)
             except ImportError:
-                exec('from DocumentTemplate.%s import %s' % (module, name), d)
-            command=d[name]
+                d = {}
+                try:
+                    exec('from %s import %s' % (module, name), d)
+                except ImportError:
+                    exec('from DocumentTemplate.%s import %s' %
+                         (module, name), d)
+                command = d[name]
+            else:
+                command = getattr(command_module, name)
             self.commands[cname]=command
         return tag, args, command, coname
 

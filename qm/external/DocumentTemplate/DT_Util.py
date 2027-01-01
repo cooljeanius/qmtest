@@ -17,9 +17,15 @@ $Id$"""
 import re
 from . import VSEval
 
-str=__builtins__['str'] # Waaaaa, waaaaaaaa needed for pickling waaaaa
+try:
+    str = __builtins__['str']
+except TypeError:
+    import builtins
+    str = builtins.str
 
-ParseError='Document Template Parse Error'
+class ParseError(Exception):
+    def __getitem__(self, index):
+        return self.args[index]
 ValidationError='Unauthorized'
 
 
@@ -138,28 +144,35 @@ try:
 except: from .pDocumentTemplate import InstanceDict, TemplateDict, render_blocks
 
 
-d=TemplateDict.__dict__
+try:
+    import builtins
+except ImportError:
+    import __builtin__ as builtins
+
+def _set_template_attribute(name, value):
+    setattr(TemplateDict, name, value)
+
 for name in ('None', 'abs', 'chr', 'divmod', 'float', 'hash', 'hex', 'int',
              'len', 'max', 'min', 'oct', 'ord', 'round', 'str'):
-    d[name]=__builtins__[name]
-d['string']=string
-d['math']=math
-d['random']=random
+    _set_template_attribute(name, getattr(builtins, name))
+_set_template_attribute('string', string)
+_set_template_attribute('math', math)
+_set_template_attribute('random', random)
 
 def careful_pow(self, x, y, z):
     if not z: raise ValueError('pow(x, y, z) with z==0')
     return pow(x,y,z)
 
-d['pow']=careful_pow
+_set_template_attribute('pow', careful_pow)
 
 try:
     import random
-    d['random']=random
+    _set_template_attribute('random', random)
 except: pass
 
 try:
     import DateTime
-    d['DateTime']=DateTime.DateTime
+    _set_template_attribute('DateTime', DateTime.DateTime)
 except: pass
 
 def test(self, *args):
@@ -169,15 +182,15 @@ def test(self, *args):
 
     if l%2: return args[-1]
 
-d['test']=test
+_set_template_attribute('test', test)
 
 def obsolete_attr(self, inst, name, md):
     return careful_getattr(md, inst, name)
 
-d['attr']=obsolete_attr
-d['getattr']=careful_getattr
-d['hasattr']=careful_hasattr
-d['range']=careful_range
+_set_template_attribute('attr', obsolete_attr)
+_set_template_attribute('getattr', careful_getattr)
+_set_template_attribute('hasattr', careful_hasattr)
+_set_template_attribute('range', careful_range)
 
 #class namespace_:
 #    __allow_access_to_unprotected_subobjects__=1
@@ -192,7 +205,7 @@ def namespace(self, **kw):
         information may contain more details.)''')
     return self(*(), **kw)
 
-d['namespace']=namespace
+_set_template_attribute('namespace', namespace)
 
 def render(self, v):
     "Render an object in the way done by the 'name' attribute"
@@ -207,7 +220,7 @@ def render(self, v):
                 v = v()
     return v
 
-d['render']=render
+_set_template_attribute('render', render)
 
 expr_globals={
     '__builtins__':{},
@@ -235,7 +248,7 @@ class Eval(VSEval.Eval):
 
 
 def name_param(params,tag='',expr=0, attr='name', default_unnamed=1):
-    used=params.has_key
+    used=params.__contains__
     __traceback_info__=params, tag, expr, attr
 
     #if expr and used('expr') and used('') and not used(params['']):

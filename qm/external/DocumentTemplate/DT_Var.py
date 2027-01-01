@@ -150,7 +150,10 @@ __version__='$Revision$'[11:-2]
 
 from .DT_Util import parse_params, name_param, html_quote, str
 import string, re, sys
-from urllib.parse import quote, quote_plus
+try:
+    from urllib.parse import quote, quote_plus
+except ImportError:
+    from urllib import quote, quote_plus
 
 class Var:
     name='var'
@@ -167,7 +170,7 @@ class Var:
         self.args=args
 
         self.modifiers=tuple(
-            [t[1] for t in list(filter(lambda m, args=args, used=args.has_key:
+            [t[1] for t in list(filter(lambda m, args=args, used=args.__contains__:
                        used(m[0]) and args[m[0]],
                        modifiers))])
 
@@ -183,7 +186,7 @@ class Var:
 
     def render(self, md):
         args=self.args
-        have_arg=args.has_key
+        have_arg=args.__contains__
         name=self.__name__
 
         val=self.expr
@@ -249,7 +252,7 @@ class Var:
         if have_arg('size'):
             size=args['size']
             try: size=int(size)
-            except: raise 'Document Error',(
+            except: raise ValueError(
                 '''a <code>size</code> attribute was used in a <code>var</code>
                 tag with a non-integer value.''')
             if len(val) > size:
@@ -376,7 +379,7 @@ def spacify(val):
 
 modifiers=(html_quote, url_quote, url_quote_plus, url_unquote,
            url_unquote_plus, newline_to_br,
-           string.lower, string.upper, string.capitalize, spacify,
+           str.lower, str.upper, str.capitalize, spacify,
            thousands_commas, sql_quote, url_unquote, url_unquote_plus)
 modifiers=[(f.__name__, f) for f in modifiers]
 

@@ -86,6 +86,49 @@ class RegexTests(unittest.TestCase):
             self.assertEqual(match.group(0, "name", "args", "fmt")
                              if match else None, expected, text)
 
+    def test_template_parser_integration(self):
+        import qm.structured_text
+        from qm.common import html_to_text, load_module, wrap_lines
+        from qm.external.DocumentTemplate import HTML, String
+        from qm.external.DocumentTemplate.DT_Util import (
+            Eval, TemplateDict, expr_globals)
+
+        self.assertEqual(String("hello %(name)s")(name="world"),
+                         "hello world")
+        self.assertEqual(HTML("hello <dtml-var name>")(name="world"),
+                         "hello world")
+        self.assertEqual(HTML("<dtml-if name>yes</dtml-if>")(name="world"),
+                         "yes")
+        loop_values = {"values": ["a", "b"]}
+        self.assertEqual(
+            HTML("<dtml-in values><dtml-var sequence-item></dtml-in>")(
+                **loop_values), "ab")
+        self.assertEqual(
+            String("%(in values)[%(sequence-item)s%(in)]")(**loop_values),
+            "ab")
+        self.assertEqual(html_to_text("<p>hello</p>").strip(), "hello")
+        self.assertEqual(wrap_lines("abcdefghij", columns=5),
+                         "abcd\\\nefgh\\\nij")
+        self.assertEqual(load_module(
+            "qm.external.DocumentTemplate.DT_Raise").__name__,
+            "qm.external.DocumentTemplate.DT_Raise")
+        self.assertEqual(
+            String('%(if expr="1 < 2")[yes%(if)]')(), "yes")
+
+        namespace = TemplateDict()
+        namespace.validate = None
+        namespace._push({"name": "world", "values": ["x", "y"]})
+        self.assertTrue(Eval('name.upper() == "WORLD"',
+                             expr_globals).eval(namespace))
+        self.assertEqual(Eval("values[0]", expr_globals).eval(namespace), "x")
+        self.assertEqual(Eval("values[:1]", expr_globals).eval(namespace),
+                         ["x"])
+        self.assertEqual(Eval("6 * 7", expr_globals).eval(namespace), 42)
+        with self.assertRaises(TypeError):
+            Eval('"x" * 1001', expr_globals).eval(namespace)
+        with self.assertRaises(TypeError):
+            Eval("name.__class__", expr_globals).eval(namespace)
+
     def test_long_malformed_inputs_finish(self):
         # Run pathological cases in a child process so a regex hang is bounded.
         process = subprocess.Popen([sys.executable, __file__,
