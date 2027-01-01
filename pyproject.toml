@@ -1,0 +1,5 @@
+# SPDX-License-Identifier: CC-BY-SA-4.0-or-later
+# Expand this list only after checking each file's Python 2 compatibility.
+[tool.black]
+line-length = 72
+include = '^/qm/platform\.py$'

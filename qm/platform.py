@@ -7,7 +7,7 @@
 # Contents:
 #   Platform-specific code.
 #
-# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -27,6 +27,7 @@ import sys
 # classes
 ########################################################################
 
+
 class MailError(common.QMException):
 
     pass
@@ -45,6 +46,7 @@ else:
 # functions
 ########################################################################
 
+
 def get_shell_for_command():
     """Return the command shell to use when running a single shell command.
 
@@ -57,9 +59,9 @@ def get_shell_for_command():
         # Split the configuration value into an argument list.
         return common.split_argument_list(shell)
     else:
-	if sys.platform == "win32":
-	    shell = default_shell + ["/c"]
-	else:
+        if sys.platform == "win32":
+            shell = default_shell + ["/c"]
+        else:
             shell = default_shell + ["-c"]
     return shell
 
