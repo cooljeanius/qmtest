@@ -4,7 +4,7 @@ import unittest
 from qm.test.command_thread import CommandThread
 
 
-class Descriptor(object):
+class Descriptor:
     def GetId(self):
         return "example"
 

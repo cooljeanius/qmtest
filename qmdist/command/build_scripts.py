@@ -17,7 +17,8 @@
 # Imports
 ########################################################################
 
-import os, sys
+import os
+import sys
 
 # The workaround is only needed on posix systems for
 # python version < 2.3.
@@ -30,7 +31,6 @@ else:
     
     from distutils.command.build_scripts import build_scripts as base
     from stat import ST_MODE
-    from os.path import join, normpath
 
     ########################################################################
     # Classes

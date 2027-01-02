@@ -41,11 +41,10 @@ program.  The 'temporary_store' global instance should be used."""
 # imports
 ########################################################################
 
-from . import common
 import mimetypes
 import os
-from . import xmlutil
-from . import temporary_directory
+
+from . import common, temporary_directory, xmlutil
 
 ########################################################################
 # classes
@@ -192,7 +191,7 @@ class Attachment:
     
 
 
-class AttachmentStore(object):
+class AttachmentStore:
     """Interface for classes which store attachment data.
 
     An attachment store stores the raw data for an attachment.  The
@@ -349,7 +348,7 @@ class TemporaryAttachmentStore(FileAttachmentStore):
         self.__tmpdir = temporary_directory.TemporaryDirectory()
         # Initialize the base class.
         path = self.__tmpdir.GetPath()
-        super(TemporaryAttachmentStore, self).__init__(path)
+        super().__init__(path)
 
 
     def HandleUploadRequest(self, request):

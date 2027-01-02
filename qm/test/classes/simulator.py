@@ -15,8 +15,9 @@
 # Imports
 #######################################################################
 
+from qm.fields import SetField, TextField
+
 from .local_host import LocalHost
-from qm.fields import TextField, SetField
 
 ########################################################################
 # Classes

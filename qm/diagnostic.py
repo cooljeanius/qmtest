@@ -48,12 +48,11 @@ For example:
 # imports
 ########################################################################
 
-from . import common
-import os
-import qm
 import re
-import string
-import types
+
+import qm
+
+from . import common
 
 ########################################################################
 # classes

@@ -2,9 +2,11 @@
 # This script is needed to adjust variables in qm/config.py
 # typically set during installation.
 
-from os.path import join
-import sys, re
+import re
+import sys
 from distutils import sysconfig
+from os.path import join
+
 
 def reset_config_variables(config_file, **vars):
     """Reset specific variables in the given config file to new values.

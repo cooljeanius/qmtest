@@ -17,8 +17,9 @@
 
 import os
 import os.path
-from   qm.host import Host
 import shutil
+
+from qm.host import Host
 
 ########################################################################
 # Classes

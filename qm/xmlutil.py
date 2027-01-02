@@ -17,11 +17,11 @@
 # imports
 ########################################################################
 
-import os
-import qm
 import re
 import xml.dom
 import xml.dom.minidom
+
+import qm
 
 ########################################################################
 # functions

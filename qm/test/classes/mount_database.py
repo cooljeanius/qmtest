@@ -16,10 +16,10 @@
 ########################################################################
 
 import os
-from   qm.test.database import *
-from   qm.test.suite import Suite
-from   qm.fields import *
-import qm.test.database
+
+from qm.fields import *
+from qm.test.database import *
+from qm.test.suite import Suite
 
 ########################################################################
 # Classes
@@ -43,7 +43,7 @@ class MountDatabase(Database):
 
         def __init__(self, database, suite_id, joiner, suite):
 
-            super(MountDatabase.MountedSuite, self).\
+            super().\
                 __init__({},
                          qmtest_id = suite_id,
                          qmtest_database = database)

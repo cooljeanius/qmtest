@@ -19,32 +19,30 @@
 # imports
 ########################################################################
 
-import http.server
 import cgi
-from . import diagnostic
 import errno
 import html.entities
+import http.server
 import os
 import os.path
-from . import common
-import qm.platform
-import qm.user
+import random
 import re
-import http.server
-import socketserver
 import socket
+import socketserver
 import string
-from . import structured_text
 import sys
-from . import temporary_directory
 import time
 import traceback
-import types
-import urllib.request, urllib.parse, urllib.error
-from . import user
-import random
+import urllib.error
+import urllib.parse
+import urllib.request
 
-import qm.external.DocumentTemplate as DocumentTemplate
+import qm.platform
+import qm.user
+from qm.external import DocumentTemplate
+
+from . import common, diagnostic, structured_text, temporary_directory, user
+
 sys.path.insert(1, os.path.dirname(DocumentTemplate.__file__))
 
 ########################################################################
@@ -517,7 +515,7 @@ class WebRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         try:
             self.wfile.write(data)
-        except IOError:
+        except OSError:
             # Couldn't write to the client.  Oh well, it's probably a
             # nework problem, or the user cancelled the operation, or
             # the browser crashed...
@@ -533,7 +531,7 @@ class WebRequestHandler(http.server.SimpleHTTPRequestHandler):
         # Open the file.
         try:
             file = open(path, "rb")
-        except IOError:
+        except OSError:
             # Send a generic 404 if there's a problem opening the file.
             self.send_error(404, "File not found.")
             return
@@ -663,7 +661,7 @@ class HTTPServer(http.server.HTTPServer):
                     if '.' in host:
                         hostname = host
                         break
-        except socket.error:
+        except OSError:
             # If it bombs, use our more lenient method.
             hostname = qm.platform.get_host_name()
 
@@ -881,7 +879,7 @@ class WebServer(HTTPServer):
             self.server_address = (self.__address, self.__port)
             self.server_bind()
             self.server_activate()
-        except socket.error as error:
+        except OSError as error:
             error_number, message = error
             if error_number == errno.EADDRINUSE:
                 # The specified address/port is already in use.
@@ -1607,7 +1605,7 @@ def escape(text):
 
 
 # A regular expression that matches anything that looks like an entity.
-__entity_regex = re.compile("&(\w+);")
+__entity_regex = re.compile(r"&(\w+);")
 
 
 # A function that returns the replacement for an entity matched by the
@@ -2435,20 +2433,14 @@ def format_color(red, green, blue):
 
     # Manual loop unrolling, for efficiency.
     red = int(256 * red)
-    if red < 0:
-        red = 0
-    if red > 255:
-        red = 255
+    red = max(red, 0)
+    red = min(red, 255)
     green = int(256 * green)
-    if green < 0:
-        green = 0
-    if green > 255:
-        green = 255
+    green = max(green, 0)
+    green = min(green, 255)
     blue = int(256 * blue)
-    if blue < 0:
-        blue = 0
-    if blue > 255:
-        blue = 255
+    blue = max(blue, 0)
+    blue = min(blue, 255)
     return "#%02x%02x%02x" % (red, green, blue)
 
 

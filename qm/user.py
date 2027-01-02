@@ -44,8 +44,6 @@ Access the database object via this interface:
 # imports
 ########################################################################
 
-import qm
-from . import label
 from . import xmlutil
 
 ########################################################################

@@ -18,13 +18,13 @@
 ########################################################################
 
 import qm
+
 try:
     import queue
 except ImportError:
     import Queue as queue
-from   threading import *
 import sys
-import types
+from threading import *
 
 ########################################################################
 # Classes
@@ -147,7 +147,6 @@ class CommandThread(Thread):
         
         Derived classes may override this method."""
 
-        pass
 
 
     def _Trace(self, message):

@@ -15,11 +15,10 @@
 # Imports
 ########################################################################
 
+import sys
+
 import qm
 import qm.common
-import re
-import sys
-import types
 
 ########################################################################
 # Classes
@@ -52,7 +51,6 @@ class ContextWrapper:
     to unpickle these old 'Result's is to have a do-nothing placeholder
     class that can be instantiated and then thrown away."""
 
-    pass
 
 
 
@@ -111,7 +109,7 @@ class Context(dict):
         'context' -- If not 'None', the existing 'Context' being
         wrapped by this new context."""
 
-        super(Context, self).__init__()
+        super().__init__()
 
         self.__context = context
         
@@ -265,7 +263,7 @@ class Context(dict):
 
     def __contains__(self, key):
 
-        if super(Context, self).__contains__(key):
+        if super().__contains__(key):
             return 1
 
         if self.__context is not None:
@@ -289,7 +287,7 @@ class Context(dict):
     
     def __getitem__(self, key):
         try:
-            return super(Context, self).__getitem__(key)
+            return super().__getitem__(key)
         except KeyError:
             if self.__context is None:
                 raise ContextException(key)
@@ -302,7 +300,7 @@ class Context(dict):
     def items(self):
 
         if self.__context is None:
-            return list(super(Context, self).items())
+            return list(super().items())
         else:
             # Have to be careful, because self.__context and self may
             # contain different values for the same keys, and the values

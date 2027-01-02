@@ -17,19 +17,13 @@
 # imports
 ########################################################################
 
-import base64
-from . import common
-import pickle
-import io
 import os
 import posix
-import qm
-import quopri
-import select
 import signal
 import string
 import sys
-import traceback
+
+from . import common
 
 ########################################################################
 # constants

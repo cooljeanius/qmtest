@@ -15,12 +15,13 @@
 # Imports
 ########################################################################
 
-import os.path
-import qm
-from qm.fields import Field
 import io
+import os.path
 import tokenize
 import xml
+
+import qm
+from qm.fields import Field
 
 ########################################################################
 # Classes
@@ -72,8 +73,8 @@ class Type(type):
                                    argument_name = field.GetName()))
                 parameters[field.GetName()] = field
 
-        setattr(cls, '_argument_dictionary', parameters)
-        setattr(cls, '_argument_list', list(parameters.values()))
+        cls._argument_dictionary = parameters
+        cls._argument_list = list(parameters.values())
 
         # Finally set default values.
         for i in parameters:

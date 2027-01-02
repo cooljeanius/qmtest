@@ -38,7 +38,7 @@ class ResultReader(qm.extension.Extension):
     def __init__(self, arguments, **args):
 
         if arguments: args.update(arguments)
-        super(ResultReader, self).__init__(**args)
+        super().__init__(**args)
 
 
     def GetAnnotations(self):

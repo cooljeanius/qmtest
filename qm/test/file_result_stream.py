@@ -15,10 +15,11 @@
 # Imports
 ########################################################################
 
+import sys
+
 import qm.common
 import qm.fields
-from   qm.test.result_stream import ResultStream
-import sys
+from qm.test.result_stream import ResultStream
 
 ########################################################################
 # Classes

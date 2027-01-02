@@ -18,18 +18,20 @@
 ########################################################################
 
 import os
-import qm.common
-import qm.queue
-from   qm.test.base import *
-import qm.test.cmdline
-import qm.test.database
-from   qm.test.expectation_database import ExpectationDatabase
-from   qm.test.context import *
-import qm.xmlutil
-from   .result import *
 import select
 import sys
 import time
+
+import qm.common
+import qm.queue
+import qm.test.cmdline
+import qm.test.database
+import qm.xmlutil
+from qm.test.base import *
+from qm.test.context import *
+from qm.test.expectation_database import ExpectationDatabase
+
+from .result import *
 
 ########################################################################
 # Classes
@@ -38,7 +40,6 @@ import time
 class TerminationRequested(qm.common.QMException):
     """A target requested termination of the test loop."""
     
-    pass
 
 
 
@@ -56,7 +57,7 @@ class ExecutionEngine:
     heterogeneous network of testing machines."""
 
 
-    class __TestStatus(object):
+    class __TestStatus:
         """A '__TestStatus' indicates whether or not a test has been run.
 
         The 'outcome' slot indicates whether the test has not be queued so
@@ -96,7 +97,7 @@ class ExecutionEngine:
         prerequisite has an unexpected outcome) a test may jump to the
         "finished" state without passing through intermediate states."""
 
-        __slots__ = "outcome", "dependants"
+        __slots__ = "dependants", "outcome"
 
         QUEUED = "QUEUED"
         READY = "READY"

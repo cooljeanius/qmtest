@@ -17,36 +17,35 @@
 # Imports
 ########################################################################
 
-from . import base
-from . import database
 import os
+import queue
+import random
+import signal
+import string
+import sys
+
 import qm
 import qm.attachment
 import qm.cmdline
 import qm.platform
-from   qm.extension import get_extension_class_name, get_class_description
-from   qm.test import test
-from   qm.test.result import Result
-from   qm.test.context import *
-from   qm.test.execution_engine import *
-from   qm.test.result_stream import ResultStream
-from   qm.test.runnable import Runnable
-from   qm.test.suite import Suite
-from   qm.test.report import ReportGenerator
-from   qm.test.classes.dir_run_database import *
-from   qm.test.expectation_database import ExpectationDatabase
-from   qm.test.classes.previous_testrun import PreviousTestRun
-from   qm.trace import *
-from   qm.test.web.web import QMTestServer
 import qm.structured_text
 import qm.xmlutil
-import queue
-import random
-from   .result import *
-import signal
-import string
-import sys
-import xml.sax
+from qm.extension import get_class_description, get_extension_class_name
+from qm.test import test
+from qm.test.classes.dir_run_database import *
+from qm.test.classes.previous_testrun import PreviousTestRun
+from qm.test.context import *
+from qm.test.execution_engine import *
+from qm.test.expectation_database import ExpectationDatabase
+from qm.test.report import ReportGenerator
+from qm.test.result import Result
+from qm.test.runnable import Runnable
+from qm.test.suite import Suite
+from qm.test.web.web import QMTestServer
+from qm.trace import *
+
+from . import base, database
+from .result import *
 
 ########################################################################
 # Variables
@@ -1252,10 +1251,10 @@ Valid formats are %s.
         attributes = (self.__GetAttributeOptions(False)
                       or class_._argument_dictionary)
 
-        print("")
+        print()
         print("class name:", get_extension_class_name(class_))
         print("  ", get_class_description(class_, brief=not long_format))
-        print("")
+        print()
         print("class attributes:")
         tab = max([len(name) for name in attributes])
         for name in attributes:
@@ -1330,11 +1329,9 @@ Valid formats are %s.
                     
                 if i == 0:
                     kind_len = len(kind) + 1
-                    if kind_len > longest_kind:
-                        longest_kind = kind_len
+                    longest_kind = max(longest_kind, kind_len)
                     class_len = len(class_name) + 1
-                    if class_len > longest_class:
-                        longest_class = class_len
+                    longest_class = max(longest_class, class_len)
                 else:
                     print("%-*s%-*s%s" % (longest_kind, kind,
                                           longest_class, class_name, id), file=sys.stdout)
@@ -1734,7 +1731,7 @@ Valid formats are %s.
                                                  "qmtest")
             try:
                 pid_file = open(pid_file_path, "w")
-            except IOError as e:
+            except OSError as e:
                 raise qm.cmdline.CommandError(str(e))
         else:
             pid_file = None

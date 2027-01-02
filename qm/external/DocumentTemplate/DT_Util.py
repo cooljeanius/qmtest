@@ -15,6 +15,7 @@
 $Id$"""
 
 import re
+
 from . import VSEval
 
 try:
@@ -132,16 +133,17 @@ def careful_range(md, iFirst, *args):
         raise AttributeError('range() requires 1-3 int arguments')
     if iStep == 0: raise ValueError('zero step for range()')
     iLen = int((iEnd - iStart) / iStep)
-    if iLen < 0: iLen = 0
+    iLen = max(iLen, 0)
     if iLen >= RANGELIMIT: raise ValueError('range() too large')
     return list(range(iStart, iEnd, iStep))
 
-import string, math, random
+import math
+import random
+import string
 
 try:
-    import ExtensionClass
-    from cDocumentTemplate import InstanceDict, TemplateDict, render_blocks
-except: from .pDocumentTemplate import InstanceDict, TemplateDict, render_blocks
+    from cDocumentTemplate import TemplateDict
+except: from .pDocumentTemplate import TemplateDict
 
 
 try:

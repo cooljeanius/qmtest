@@ -18,7 +18,7 @@
 ########################################################################
 
 from distutils.command.build import build as base
-from os.path import join, normpath
+from os.path import join
 
 ########################################################################
 # Classes

@@ -17,7 +17,8 @@
 # imports
 ########################################################################
 
-from   calendar import timegm
+from calendar import timegm
+
 try:
     import configparser
 except ImportError:
@@ -28,24 +29,27 @@ except ImportError:
     imp = None
     import importlib.machinery
     import importlib.util
-from . import lock
+import getpass
 import os
 import os.path
-import qm
 import re
 import sys
 import tempfile
 import time
 import traceback
 import types
-import getpass
+
+import qm
+
+from . import lock
+
 try:
     from StringIO import StringIO
 except ImportError:
     from io import StringIO
 try:
-    import htmllib
     import formatter
+    import htmllib
 except ImportError:
     htmllib = None
     formatter = None
@@ -542,7 +546,7 @@ def wrap_lines(text, columns=72, break_delimiter="\\", indent=""):
     # delimiter. 
     new_length = columns - len(break_delimiter)
     # Loop over lines.
-    for index in range(0, len(lines)):
+    for index in range(len(lines)):
         line = lines[index]
         # Too long?
         if len(line) > columns:
@@ -923,8 +927,8 @@ def html_to_text(html, width=72):
         p.close()
         return s.getvalue()
 
-    from html.parser import HTMLParser
     import textwrap
+    from html.parser import HTMLParser
 
     class TextExtractor(HTMLParser):
         def __init__(self):

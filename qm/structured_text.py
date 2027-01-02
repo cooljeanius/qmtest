@@ -97,7 +97,6 @@ class Formatter:
 
     """
 
-    pass
 
 
 
@@ -142,7 +141,7 @@ class TextFormatter(Formatter):
         # the link targets at the end of the document.
         if self.__link_targets:
             self.__NextLine()
-            for index in range(0, len(self.__link_targets)):
+            for index in range(len(self.__link_targets)):
                 # Print the reference number and link target, one to a
                 # line. 
                 target = self.__link_targets[index]
@@ -362,7 +361,6 @@ class HtmlFormatter(Formatter):
     def End(self):
         """End the processed text document."""
 
-        pass
 
 
     def WriteText(self, text):
@@ -468,12 +466,12 @@ class StructuredTextProcessor:
     # Regex matching emphasized text.  Group 1 is leading spaces;
     # group 2 is the verbatim text; group 3 is trailing spaces and/or
     # punctuation.
-    __strong_regex = re.compile("( +|^)\*\*([^*]+)\*\*(%s+|$)" % __punctuation)
+    __strong_regex = re.compile(r"( +|^)\*\*([^*]+)\*\*(%s+|$)" % __punctuation)
 
     # Regex matching strong text.  Group 1 is leading spaces; group 2
     # is the verbatim text; group 3 is trailing spaces and/or
     # punctuation.
-    __emph_regex = re.compile("( +|^)\*([^*]+)\*(%s+|$)" % __punctuation)
+    __emph_regex = re.compile(r"( +|^)\*([^*]+)\*(%s+|$)" % __punctuation)
 
     # Regex matching underlined text.  Group 1 is leading spaces;
     # group 2 is the verbatim text; group 3 is trailing spaces and/or
@@ -778,7 +776,7 @@ class StructuredTextProcessor:
 def escape_html_entities(text):
     """Return 'text' with special characters converted to HTML entities."""
 
-    if isinstance(text, type(u"")):
+    if isinstance(text, str):
         return __unicode_entity_char_regex.sub(
             __unicode_entity_char_replacement, text)
     return __entity_char_regex.sub(__entity_char_replacement, text)
@@ -931,7 +929,7 @@ for character, entity in __entity_char_replacement.items():
         character = character.decode("latin-1")
     __unicode_entity_char_replacement[character] = entity
 __unicode_entity_char_regex = re.compile(
-    u"[" + u"".join(__unicode_entity_char_replacement) + u"]")
+    "[" + "".join(__unicode_entity_char_replacement) + "]")
 __unicode_entity_char_replacement = lambda match, \
     replacement_map=__unicode_entity_char_replacement: \
     replacement_map[match.group(0)]

@@ -40,9 +40,13 @@
    as desired.
 '''
 
-from .DT_Util import render_blocks, Eval, ParseError
-from .DT_Util import str # Probably needed due to hysterical pickles.
 import re
+
+from .DT_Util import (
+    Eval,
+    ParseError,
+    render_blocks,  # Probably needed due to hysterical pickles.
+)
 
 
 class Let:
@@ -71,7 +75,7 @@ class Let:
         d={}; md._push(d)
         try:
             for name,expr in self.args:
-                if type(expr) is type(''): d[name]=md[expr]
+                if type(expr) is str: d[name]=md[expr]
                 else: d[name]=expr(md)
             return render_blocks(self.section, md)
         finally: md._pop(1)

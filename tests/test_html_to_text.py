@@ -30,7 +30,7 @@ class HtmlToTextTests(unittest.TestCase):
         self.assertEqual(qm.common.html_to_text(
             "abcdefghij short", width=5), "abcdefghij\nshort")
         self.assertEqual(qm.common.html_to_text(
-            u"caf\u00e9 &amp; tea", width=5), u"caf\u00e9\n& tea")
+            "caf\u00e9 &amp; tea", width=5), "caf\u00e9\n& tea")
 
     @unittest.skipIf(sys.version_info[0] < 3,
                      "qm.fields still uses Python 3-only urllib imports")
@@ -67,7 +67,7 @@ assert ExampleField().FormatValueAsText("value", 10).strip() == (
         eval(compile(ast.Module(body=[method], type_ignores=[]), path, "exec"),
              namespace)
 
-        class FieldStub(object):
+        class FieldStub:
             def FormatValueAsHtml(self, server, value, style):
                 self.args = (server, value, style)
                 return "alpha <b>beta</b> &amp; gamma"

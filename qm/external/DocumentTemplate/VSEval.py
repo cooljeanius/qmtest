@@ -18,8 +18,8 @@ __version__='$Revision$'[11:-2]
 import sys
 
 try:
-    from string import translate, strip
     import string
+    from string import strip, translate
     nltosp = string.maketrans('\r\n', '  ')
 except ImportError:
     translate = lambda text, table: text.translate(table)

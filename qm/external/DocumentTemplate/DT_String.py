@@ -12,17 +12,17 @@
 ##############################################################################
 "$Id$"
 
-import os
 import importlib
+
 try:
     import _thread
 except ImportError:
     import thread as _thread
 import re
 
-from .DT_Util import ParseError, InstanceDict, TemplateDict, render_blocks, str
-from .DT_Var import Var, Call, Comment
-from .DT_Return import ReturnTag, DTReturn
+from .DT_Return import DTReturn, ReturnTag
+from .DT_Util import InstanceDict, ParseError, TemplateDict, render_blocks
+from .DT_Var import Call, Comment, Var
 
 _marker = []  # Create a new marker object.
 
@@ -97,7 +97,7 @@ class String:
             '(?P<args>([^\\)"]("[^"]*")?)*)'          # arguments
             ')?'
             '\\)(?P<fmt>[0-9]*(?:[.][0-9]*)?[a-z]|[]![])' # end
-            , re.I)
+            , re.IGNORECASE)
 
     _parseTag__roles__=()
     def _parseTag(self, match_ob, command=None, sargs='', tt=type(())):
@@ -455,8 +455,8 @@ class String:
             pushed=0
 
         level=md.level
-        if level > 200: raise SystemError((
-            'infinite recursion in document template'))
+        if level > 200: raise SystemError(
+            'infinite recursion in document template')
         md.level=level+1
 
         if client is not None:

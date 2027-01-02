@@ -16,18 +16,20 @@
 #######################################################################
 
 import os
-import qm.common
 import signal
 import string
 import sys
 import time
 
+import qm.common
+
 # The classes in this module are implemented differently depending on
 # the operating system in use.
 if sys.platform == "win32":
     import msvcrt
+    from threading import *
+
     import pywintypes
-    from   threading import *
     import win32api
     import win32con
     import win32event
@@ -35,16 +37,17 @@ if sys.platform == "win32":
     import win32pipe
     import win32process
 else:
-    import pickle
     import fcntl
+    import pickle
     import select
+
     import qm.sigmask
     
 ########################################################################
 # Classes
 #######################################################################
 
-class Executable(object):
+class Executable:
     """An 'Executable' is a program that the operating system can run.
 
     'Exectuable' (and classes derived from it) create child processes.
@@ -331,7 +334,6 @@ class Executable(object):
 
         Derived class versions must call this method."""
 
-        pass
     
         
     def _InitializeChild(self):
@@ -362,7 +364,6 @@ class Executable(object):
     def _DoParent(self):
         """Perform actions required in the parent after 'Spawn'."""
 
-        pass
     
 
     def _GetChildPID(self):
@@ -457,7 +458,7 @@ class TimeoutExecutable(Executable):
         If the 'timeout' is -1, this class behaves exactly like
         'Executable'."""
 
-        super(TimeoutExecutable, self).__init__()
+        super().__init__()
         self.__timeout = float(timeout)
         
 
@@ -470,12 +471,12 @@ class TimeoutExecutable(Executable):
         if self.__UseSeparateProcessGroupForChild():
             os.setpgid(0, 0)
 
-        super(TimeoutExecutable, self)._InitializeChild()
+        super()._InitializeChild()
 
 
     def _HandleChild(self):
 
-        super(TimeoutExecutable, self)._HandleChild()
+        super()._HandleChild()
         
         if self.__UseSeparateProcessGroupForChild():
             # Put the child into its own process group.  This step is
@@ -566,7 +567,7 @@ class TimeoutExecutable(Executable):
             
         # Run the process.
         try:
-            status = super(TimeoutExecutable, self).Run(arguments,
+            status = super().Run(arguments,
                                                         environment,
                                                         dir,
                                                         path)
@@ -634,7 +635,7 @@ class RedirectedExecutable(TimeoutExecutable):
 
     def _InitializeParent(self):
 
-        super(RedirectedExecutable, self)._InitializeParent()
+        super()._InitializeParent()
         
         # Create a pipe for each of the streams.
         self._stdin_pipe = self._StdinPipe()
@@ -688,7 +689,7 @@ class RedirectedExecutable(TimeoutExecutable):
     def _InitializeChild(self):
 
         # Let the base class do any initialization required.
-        super(RedirectedExecutable, self)._InitializeChild()
+        super()._InitializeChild()
         
         # Redirect the standard I/O streams to the pipes.  Python does
         # not provide STDIN_FILENO, STDOUT_FILENO, and STDERR_FILENO,
@@ -742,12 +743,12 @@ class RedirectedExecutable(TimeoutExecutable):
         # is created.  Otherwise, if the child process dies, 'select'
         # in the parent will not return if the monitor process may
         # still have one of the file descriptors open.
-        super(RedirectedExecutable, self)._HandleChild()
+        super()._HandleChild()
         
         
     def _DoParent(self):
 
-        super(RedirectedExecutable, self)._DoParent()
+        super()._DoParent()
 
         # Process the various redirected streams until none of the
         # streams remain open.
@@ -993,7 +994,7 @@ class Filter(RedirectedExecutable):
 
         'timeout' -- As for 'TimeoutExecutable.__init__'."""
 
-        super(Filter, self).__init__(timeout)
+        super().__init__(timeout)
         self.__input = input
         self.__next = 0
 
@@ -1002,7 +1003,7 @@ class Filter(RedirectedExecutable):
 
         # If there's nothing more to write, stop.
         if self.__next == len(self.__input):
-            super(Filter, self)._WriteStdin()
+            super()._WriteStdin()
         else:            
             # Write some data.
             self.__next += os.write(self._stdin_pipe[1],
@@ -1014,8 +1015,10 @@ class Filter(RedirectedExecutable):
 # Variables
 #######################################################################
 
-__all__ = ["Executable",
-           "TimeoutExecutable",
-           "RedirectedExecutable",
-           "Filter"]
+__all__ = [
+    "Executable",
+    "Filter",
+    "RedirectedExecutable",
+    "TimeoutExecutable",
+]
        

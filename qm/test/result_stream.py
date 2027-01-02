@@ -20,7 +20,7 @@
 import qm
 import qm.extension
 import qm.fields
-from   qm.test.result import Result
+from qm.test.result import Result
 
 ########################################################################
 # classes
@@ -46,7 +46,7 @@ class ResultStream(qm.extension.Extension):
     def __init__(self, arguments = None, **args):
 
         if arguments: args.update(arguments)
-        super(ResultStream, self).__init__(**args)
+        super().__init__(**args)
 
 
     def WriteAnnotation(self, key, value):
@@ -59,7 +59,6 @@ class ResultStream(qm.extension.Extension):
 
         'value' -- the value of this annotation as a string."""
 
-        pass
     
 
     def WriteAllAnnotations(self, annotations):
@@ -98,7 +97,6 @@ class ResultStream(qm.extension.Extension):
         Derived class methods may override this method.  They should,
         however, invoke this version before returning."""
         
-        pass
 
 
     def _GetExpectedOutcome(self, test_id):

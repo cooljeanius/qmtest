@@ -20,9 +20,10 @@
 import os
 import os.path
 import re
+
 import qm.executable
-from   qm.test.test import *
-from   qm.test.result import *
+from qm.test.result import *
+from qm.test.test import *
 
 ########################################################################
 # classes

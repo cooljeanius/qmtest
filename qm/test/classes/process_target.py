@@ -15,11 +15,12 @@
 # Imports
 ########################################################################
 
-import pickle
 import os
+import pickle
+
 import qm.executable
 import qm.test.cmdline
-from   qm.test.target import *
+from qm.test.target import *
 
 ########################################################################
 # Classes

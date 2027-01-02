@@ -19,9 +19,9 @@
 
 import qm.common
 import qm.fields
-from   qm.test.base import *
-from   qm.test.result import *
-from   qm.test.file_result_stream import FileResultStream
+from qm.test.base import *
+from qm.test.file_result_stream import FileResultStream
+from qm.test.result import *
 
 ########################################################################
 # classes
@@ -125,7 +125,7 @@ class TextResultStream(FileResultStream):
         'args' -- As for 'Extension.__init__'."""
 
         # Initialize the base class.
-        super(TextResultStream, self).__init__(arguments, **args)
+        super().__init__(arguments, **args)
 
         # Pick a default format.
         if not self.format:
@@ -230,7 +230,7 @@ class TextResultStream(FileResultStream):
             self._DisplayStatistics()
         
         # Invoke the base class method.
-        super(TextResultStream, self).Summarize()
+        super().Summarize()
 
 
     def _DisplayStatistics(self):

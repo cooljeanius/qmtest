@@ -16,9 +16,9 @@
 ########################################################################
 
 import qm.xmlutil
-from   qm.test.file_result_reader import FileResultReader
-from   qm.test.result import Result
-from   qm.test.file_result_stream import FileResultStream
+from qm.test.file_result_reader import FileResultReader
+from qm.test.file_result_stream import FileResultStream
+from qm.test.result import Result
 
 ########################################################################
 # classes
@@ -38,7 +38,7 @@ class XMLResultStream(FileResultStream):
     def __init__(self, arguments = None, **args):
 
         # Initialize the base class.
-        super(XMLResultStream, self).__init__(arguments, **args)
+        super().__init__(arguments, **args)
         
         # Create an XML document, since the DOM API requires you
         # to have a document when you create a node.
@@ -86,7 +86,7 @@ class XMLResultReader(FileResultReader):
 
     def __init__(self, arguments = None, **args):
 
-        super(XMLResultReader, self).__init__(arguments, **args)
+        super().__init__(arguments, **args)
 
         # Make sure that this file really is an XML result stream.
         tag = self.file.read(5)

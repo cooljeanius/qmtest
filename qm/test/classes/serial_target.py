@@ -15,8 +15,8 @@
 # Imports
 ########################################################################
 
-from   qm.test.target import Target
-from   qm.temporary_directory import TemporaryDirectory
+from qm.temporary_directory import TemporaryDirectory
+from qm.test.target import Target
 
 ########################################################################
 # Classes
@@ -27,7 +27,7 @@ class SerialTarget(Target):
 
     def __init__(self, database, properties):
 
-        super(SerialTarget, self).__init__(database, properties)
+        super().__init__(database, properties)
         self.__temporary_directory = TemporaryDirectory()
 
             

@@ -78,7 +78,8 @@ __doc__='''Conditional insertion
 __rcs_id__='$Id$'
 __version__='$Revision$'[11:-2]
 
-from .DT_Util import ParseError, parse_params, name_param, str
+from .DT_Util import ParseError, name_param, parse_params
+
 
 class If:
     blockContinuations='else','elif'

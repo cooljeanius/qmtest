@@ -17,10 +17,10 @@
 # Imports
 ########################################################################
 
-from qm.fields import TextField, PythonField
+from qm.fields import PythonField, TextField
+from qm.test.base import load_results
 from qm.test.expectation_database import ExpectationDatabase
 from qm.test.result import Result
-from qm.test.base import load_results
 
 ########################################################################
 # Classes
@@ -39,7 +39,7 @@ class PreviousTestRun(ExpectationDatabase):
 
     def __init__(self, **args):
 
-        super(PreviousTestRun, self).__init__(**args)
+        super().__init__(**args)
         if not self.results_file:
             self.results_file = open(self.file_name, "rb")
         results = load_results(self.results_file, self.test_database)

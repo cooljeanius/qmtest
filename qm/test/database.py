@@ -18,17 +18,18 @@
 ########################################################################
 
 import os.path
+
 import qm
-from   qm.common import *
 import qm.extension
 import qm.fields
-from   qm.label import *
-from   qm.test.base import *
-from   qm.test.directory_suite import DirectorySuite
-from   qm.test.runnable import Runnable
-from   qm.test.resource import Resource
-from   qm.test.suite import Suite
-from   qm.test.test import Test
+from qm.common import *
+from qm.label import *
+from qm.test.base import *
+from qm.test.directory_suite import DirectorySuite
+from qm.test.resource import Resource
+from qm.test.runnable import Runnable
+from qm.test.suite import Suite
+from qm.test.test import Test
 
 ########################################################################
 # Variables
@@ -985,7 +986,7 @@ class Database(qm.extension.Extension):
 
         Derived classes may override this method."""
 
-        return None
+        return
 
 
     def GetClassPaths(self):

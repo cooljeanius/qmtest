@@ -17,12 +17,12 @@
 # Imports
 ########################################################################
 
+import re
+
 from qm.fields import TextField
 from qm.test.expectation_database import ExpectationDatabase
 from qm.test.result import Result
-from qm.test.base import load_results
 from qm.xmlutil import *
-import re
 
 ########################################################################
 # Classes
@@ -37,7 +37,7 @@ class XMLExpectationDatabase(ExpectationDatabase):
 
     def __init__(self, **args):
 
-        super(XMLExpectationDatabase, self).__init__(**args)
+        super().__init__(**args)
         self._expectations = []
         document = load_xml(open(self.file_name))
         root = document.documentElement

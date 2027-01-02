@@ -18,11 +18,9 @@
 ########################################################################
 
 from qm.common import *
-from qm.diagnostic import error, warning, message
-from qm.config import version
-from qm.config import data_dir
-from qm.config import doc_dir
-from qm.config import extension_path
+from qm.config import data_dir, doc_dir, extension_path, version
+from qm.diagnostic import error, message, warning
+
 # The prefix variable is only available after QMTest is built.
 # Compute it, if it isn't available.
 try:

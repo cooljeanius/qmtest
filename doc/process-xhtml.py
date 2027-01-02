@@ -72,7 +72,7 @@ def make_label(klass, term):
 
 def clean_up_term(term):
     """Clean up whitespace and such to canonicalize a term."""
-    return string.strip(re.sub('\s+', ' ', term))
+    return string.strip(re.sub(r'\s+', ' ', term))
 
 
 # Load terms from the cache file, if it exists.
@@ -86,15 +86,15 @@ except:
 # Read input from the specified file.
 input_file = sys.argv[1]
 input = open(input_file, 'r').read()
-input_file = re.sub('\.xhtml', '.html', input_file)
+input_file = re.sub(r'\.xhtml', '.html', input_file)
 
 # Regular expression for definitions of terms.
-term_definition_re = re.compile('<span\s*class="(?P<class>%s)">'
+term_definition_re = re.compile(r'<span\s*class="(?P<class>%s)">'
                                 % string.join(terms_def_classes, '|')
                                 + '(?P<term>[^<]*)</a>')
 
 # Regular expression for uses of terms.
-term_use_re = re.compile('<span\s*class="(?P<class>%s)">'
+term_use_re = re.compile(r'<span\s*class="(?P<class>%s)">'
                          % string.join(terms_classes, '|')
                          + '(?P<term>[^<]*)</span>')
 

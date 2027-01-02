@@ -18,22 +18,17 @@
 ########################################################################
 
 import os
+
 import qm.common
-from   qm.extension import get_class_arguments
 import qm.fields
 import qm.label
 import qm.structured_text
 import qm.test.base
-from   qm.test.database import *
-from   qm.test.file_database import *
-from   qm.test.suite import *
-from   qm.test.classes.explicit_suite import ExplicitSuite
 import qm.xmlutil
-import shutil
-import string
-import xml
-import xml.dom
-import xml.sax
+from qm.test.classes.explicit_suite import ExplicitSuite
+from qm.test.database import *
+from qm.test.file_database import *
+from qm.test.suite import *
 
 ########################################################################
 # classes
@@ -42,7 +37,6 @@ import xml.sax
 class TestFileError(RuntimeError):
     """An error in the format or contents of an XML test file."""
 
-    pass
 
 
 

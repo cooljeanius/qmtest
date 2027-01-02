@@ -17,23 +17,20 @@
 # imports
 ########################################################################
 
-import pickle
-import io
 import os
-import qm
-import qm.attachment
-from   qm.common import *
-from   qm.test.file_result_reader import FileResultReader
-from   qm.test.expectation_database import ExpectationDatabase
-import qm.platform
-import qm.structured_text
-from   qm.test.context import *
-from   qm.test.result import *
-import qm.xmlutil
 import string
 import sys
-import tempfile
-import types
+
+import qm
+import qm.attachment
+import qm.platform
+import qm.structured_text
+import qm.xmlutil
+from qm.common import *
+from qm.test.context import *
+from qm.test.expectation_database import ExpectationDatabase
+from qm.test.file_result_reader import FileResultReader
+from qm.test.result import *
 
 ########################################################################
 # Exceptions
@@ -476,18 +473,18 @@ def _result_from_dom(node):
 # variables
 ########################################################################
 
-import qm.test.database
-import qm.label
 import qm.host
+import qm.label
+import qm.test.database
+import qm.test.expectation_database
 import qm.test.resource
 import qm.test.result_reader
 import qm.test.result_stream
 import qm.test.run_database
-import qm.test.expectation_database
 import qm.test.suite
 import qm.test.target
 import qm.test.test
-from   qm.test.classes.previous_testrun import PreviousTestRun
+from qm.test.classes.previous_testrun import PreviousTestRun
 
 __extension_bases = {
     'database' : qm.test.database.Database,

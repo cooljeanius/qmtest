@@ -107,7 +107,4 @@ Document Templates may be created 4 ways:
 
 __version__='$Revision$'[11:-2]
 
-from .DT_String import String, File
-from .DT_HTML import HTML, HTMLFile, HTMLDefault
 # import DT_UI # Install HTML editing
-from .DT_Util import ParseError, html_quote

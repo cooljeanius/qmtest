@@ -104,4 +104,3 @@ class Resource(qm.test.runnable.Runnable):
 
         Derived classes may override this method."""
 
-        pass

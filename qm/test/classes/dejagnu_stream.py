@@ -18,12 +18,14 @@
 ########################################################################
 
 import cgi
-from   .dejagnu_test import DejaGNUTest
-import qm.fields
-from   qm.test.file_result_stream import FileResultStream
-from   qm.test.result import Result
-from   qm.test.file_result_reader import FileResultReader
 import re
+
+import qm.fields
+from qm.test.file_result_reader import FileResultReader
+from qm.test.file_result_stream import FileResultStream
+from qm.test.result import Result
+
+from .dejagnu_test import DejaGNUTest
 
 ########################################################################
 # Classes
@@ -88,7 +90,7 @@ class DejaGNUStream(FileResultStream):
 
     def __init__(self, arguments = None, **args):
 
-        super(DejaGNUStream, self).__init__(arguments, **args)
+        super().__init__(arguments, **args)
         self.__outcomes = {}
         for o in DejaGNUTest.dejagnu_outcomes:
             self.__outcomes[o] = 0
@@ -201,7 +203,7 @@ class DejaGNUReader(FileResultReader):
     def __init__(self, arguments = None, **args):
 
         # Initialize the base class.
-        super(DejaGNUReader, self).__init__(arguments, **args)
+        super().__init__(arguments, **args)
         # DejaGNU files start with "Test Run".
         if self.file.read(len("Test Run")) != "Test Run":
             raise FileResultReader.InvalidFile("file is not a DejaGNU result stream")
@@ -378,4 +380,4 @@ class DejaGNUReader(FileResultReader):
 # Miscellaneous
 ########################################################################
 
-__all__ = ["DejaGNUStream", "DejaGNUReader"]
+__all__ = ["DejaGNUReader", "DejaGNUStream"]

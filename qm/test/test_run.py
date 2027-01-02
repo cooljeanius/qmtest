@@ -23,7 +23,7 @@ from qm.test.result import Result
 # Classes
 ########################################################################
 
-class TestRun(object):
+class TestRun:
     """A 'TestRun' stores the 'Result's from a single test run.
 
     The primary contents of a 'TestRun' are the the 'Result's of the

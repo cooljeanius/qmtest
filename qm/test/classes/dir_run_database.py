@@ -17,8 +17,9 @@
 # Imports
 ########################################################################
 
-from glob import glob
 import os.path
+from glob import glob
+
 from qm.test import base
 from qm.test.reader_test_run import ReaderTestRun
 from qm.test.run_database import RunDatabase

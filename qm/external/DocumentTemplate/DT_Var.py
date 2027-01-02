@@ -148,8 +148,11 @@ Evaluating expressions without rendering results
 __rcs_id__='$Id$'
 __version__='$Revision$'[11:-2]
 
-from .DT_Util import parse_params, name_param, html_quote, str
-import string, re, sys
+import re
+import sys
+
+from .DT_Util import html_quote, name_param, parse_params, str
+
 try:
     from urllib.parse import quote, quote_plus
 except ImportError:

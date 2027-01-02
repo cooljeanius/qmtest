@@ -17,11 +17,12 @@
 # Imports
 ########################################################################
 
+import random
+
 from qm.fields import *
 from qm.test.database import *
 from qm.test.result import *
 from qm.test.test import *
-import random
 
 ########################################################################
 # Classes
@@ -46,7 +47,7 @@ class ThroughputDatabase(Database):
     def GetIds(self, kind, directory = "", scan_subdirs = 1):
 
         if kind != Database.TEST:
-            return super(ThroughputDatabase, self).GetIds(kind,
+            return super().GetIds(kind,
                                                           directory,
                                                           scan_subdirs)
 

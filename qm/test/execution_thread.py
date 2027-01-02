@@ -17,16 +17,13 @@
 # Imports
 ########################################################################
 
-import os
-import qm.common
-from   qm.test.base import *
-from   qm.test.context import *
-from   qm.test.execution_engine import *
-import qm.xmlutil
-import queue
-from   .result import *
-import sys
-from   threading import *
+from threading import *
+
+from qm.test.base import *
+from qm.test.context import *
+from qm.test.execution_engine import *
+
+from .result import *
 
 ########################################################################
 # Classes

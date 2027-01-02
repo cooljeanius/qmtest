@@ -15,12 +15,12 @@
 # Imports
 ########################################################################
 
-import types
 import pickle
 import struct
+
 import qm.fields
-from   qm.test.file_result_stream import FileResultStream
-from   qm.test.file_result_reader import FileResultReader
+from qm.test.file_result_reader import FileResultReader
+from qm.test.file_result_stream import FileResultStream
 
 ########################################################################
 # Constants
@@ -120,7 +120,7 @@ class PickleResultStream(FileResultStream):
     def __init__(self, arguments = None, **args):
 
         # Initialize the base class.
-        super(PickleResultStream, self).__init__(arguments, **args)
+        super().__init__(arguments, **args)
         # Create initial pickler.
         self._ResetPickler()
         # We haven't processed any `Result's yet.
@@ -178,7 +178,7 @@ class PickleResultReader(FileResultReader):
 
     def __init__(self, arguments = None, **args):
 
-        super(PickleResultReader, self).__init__(arguments, **args)
+        super().__init__(arguments, **args)
         self._ResetUnpickler()
 
         self._annotations = {}

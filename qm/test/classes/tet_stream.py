@@ -17,12 +17,14 @@
 # Imports
 ########################################################################
 
-from   .dejagnu_test import DejaGNUTest
-import qm.fields
-import qm.common
-from   qm.test.file_result_stream import FileResultStream
-from   qm.test.result import Result
 import time
+
+import qm.common
+import qm.fields
+from qm.test.file_result_stream import FileResultStream
+from qm.test.result import Result
+
+from .dejagnu_test import DejaGNUTest
 
 ########################################################################
 # Classes
@@ -130,7 +132,7 @@ class TETStream(FileResultStream):
 
     def __init__(self, arguments = None, **args):
 
-        super(TETStream, self).__init__(arguments, **args)
+        super().__init__(arguments, **args)
         
         self._start_time = "<unknown_start_time>"
         self._finish_time = "<unknown_finish_time>"

@@ -17,12 +17,14 @@
 # Imports
 ########################################################################
 
-from   .dejagnu_test import DejaGNUTest
 import fnmatch
 import os
-from   qm.test.result import Result
-from   qm.fields import BooleanField
 import re
+
+from qm.fields import BooleanField
+from qm.test.result import Result
+
+from .dejagnu_test import DejaGNUTest
 
 ########################################################################
 # Classes
@@ -40,7 +42,6 @@ class DGTest(DejaGNUTest):
         When a 'DGTest' method detects an error situation, it raises
         an exception of this type."""
 
-        pass
 
 
 

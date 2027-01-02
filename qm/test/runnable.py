@@ -19,7 +19,7 @@
 
 import qm
 import qm.extension
-from   qm.fields import AttachmentField, TupleField, SetField
+from qm.fields import AttachmentField, SetField, TupleField
 
 ########################################################################
 # Classes
@@ -79,7 +79,7 @@ class Runnable(qm.extension.Extension):
         self.__id = args.pop(self.EXTRA_ID)
         self.__database = args.pop(self.EXTRA_DATABASE)
         if arguments: args.update(arguments)
-        super(Runnable, self).__init__(**args)
+        super().__init__(**args)
         
         
         
@@ -140,5 +140,4 @@ class Runnable(qm.extension.Extension):
                 self.__GetAttachments(subfield, value[i],
                                       attachments)
 
-        return
                 

@@ -16,8 +16,10 @@ __doc__='''short description
 $Id$'''
 __version__='$Revision$'[11:-2]
 
-from .DocumentTemplate import *
 import sys
+
+from .DocumentTemplate import *
+
 
 def test1():
     print(HTML('area code=<!--#var expr="phone[:3]"-->')(phone='7035551212'))

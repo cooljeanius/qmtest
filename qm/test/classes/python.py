@@ -19,14 +19,14 @@
 # imports
 ########################################################################
 
+import string
+import sys
+
 import qm
 import qm.fields
 import qm.test.base
-from   qm.test.result import *
-from   qm.test.test import *
-import string
-import sys
-import types
+from qm.test.result import *
+from qm.test.test import *
 
 ########################################################################
 # classes
@@ -195,7 +195,6 @@ class BaseExceptionTest(Test):
 
         'result' -- The result object for this test."""
 
-        pass
 
 
 

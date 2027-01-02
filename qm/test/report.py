@@ -17,14 +17,15 @@
 # Imports
 ########################################################################
 
+import sys
+import xml.sax
+
 import qm
 import qm.xmlutil
 from qm.common import PythonException
 from qm.test import base
-from qm.test.result import Result
 from qm.test.reader_test_run import ReaderTestRun
-import xml.sax
-import sys
+from qm.test.result import Result
 
 ########################################################################
 # Classes
@@ -119,7 +120,7 @@ class ReportGenerator:
                     file = exp_file
                     reader = base.load_results(file, self.database)
                     expectations = ReaderTestRun(reader)
-            except IOError as e:
+            except OSError as e:
                 raise PythonException("Error reading '%s'"%file, IOError, e)
             except xml.sax.SAXException as e:
                 raise PythonException("Error loading '%s'"%file,

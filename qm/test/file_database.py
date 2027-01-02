@@ -20,8 +20,9 @@
 
 import os
 import os.path
-from   qm.test.database import *
-from   qm.test.directory_suite import *
+
+from qm.test.database import *
+from qm.test.directory_suite import *
 
 ########################################################################
 # Classes
@@ -458,7 +459,7 @@ class ExtensionDatabase(FileDatabase):
 
     def __init__(self, path, arguments = None, **args):
 
-        super(ExtensionDatabase, self).__init__(path, arguments, **args)
+        super().__init__(path, arguments, **args)
         self._extensions = { Database.TEST : self.test_extension,
                              Database.RESOURCE : self.resource_extension,
                              Database.SUITE : self.suite_extension }

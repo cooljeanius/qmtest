@@ -32,10 +32,10 @@
 
 import copy
 import getopt
+
 import qm
-import string
+
 from . import structured_text
-import sys
 
 ########################################################################
 # classes
@@ -112,7 +112,7 @@ class CommandParser:
             self.CheckOptions(command[4])
 
         self.__commands = copy.deepcopy(commands)
-        for i in range(0, len(self.__commands)):
+        for i in range(len(self.__commands)):
             command = self.__commands[i]
             map = {}
             for option in command[4]:
@@ -319,7 +319,7 @@ class CommandParser:
         except getopt.error as msg:
             raise CommandError(msg)
         
-        for i in range(0, len(options)):
+        for i in range(len(options)):
             option = options[i]
             new_option = (self.__option_to_long[option[0]], option[1])
             options[i] = new_option
@@ -360,7 +360,7 @@ class CommandParser:
         except getopt.error as msg:
             raise CommandError("%s: %s" % (command, msg))
 
-        for i in range(0, len(command_options)):
+        for i in range(len(command_options)):
             option = command_options[i]
             new_option = (command_item[5][option[0]], option[1])
             command_options[i] = new_option

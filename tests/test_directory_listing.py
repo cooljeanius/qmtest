@@ -1,7 +1,7 @@
 import os
 import unittest
-
 from distutils.core import Distribution
+
 from qm.dist.command.build_extensions import build_extensions
 
 

@@ -16,12 +16,14 @@
 $Id$"""
 __version__='$Revision$'[11:-2]
 
-import string, sys, types
+import sys
+import types
+
 
 def join(sequence, separator=' '):
     return separator.join(sequence)
 
-StringType=type('')
+StringType=str
 TupleType=type(())
 isFunctionType={}
 for name in ['BuiltinFunctionType', 'BuiltinMethodType', 'ClassType',
@@ -92,7 +94,7 @@ class MultiMapping:
     def __getitem__(self, key):
         for d in self.dicts:
             try: return d[key]
-            except KeyError as AttributeError: pass
+            except KeyError: pass
         raise KeyError(key)
 
     def push(self,d): self.dicts.insert(0,d)

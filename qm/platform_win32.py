@@ -17,12 +17,7 @@
 # imports
 ########################################################################
 
-from . import common
 import os
-import qm
-import signal
-import string
-import sys
 
 ########################################################################
 # constants

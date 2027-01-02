@@ -17,7 +17,7 @@
 
 import qm.extension
 import qm.fields
-from   qm.test.test import Test
+from qm.test.test import Test
 
 ########################################################################
 # Classes

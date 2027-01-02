@@ -17,15 +17,20 @@
 # Imports
 ########################################################################
 
-from   distutils.core import setup, Extension
-from   qmdist.command.build import build
-from   qmdist.command.build_py import build_py
-from   qmdist.command.build_scripts import build_scripts
-from   qmdist.command.build_doc import *
-from   qmdist.command.install_lib import install_lib
-from   qmdist.command.bdist_wininst import bdist_wininst
-from   qmdist.command.check import check
-import sys, os, os.path, glob, shutil
+import glob
+import os
+import os.path
+import shutil
+import sys
+from distutils.core import Extension, setup
+
+from qmdist.command.bdist_wininst import bdist_wininst
+from qmdist.command.build import build
+from qmdist.command.build_doc import *
+from qmdist.command.build_py import build_py
+from qmdist.command.build_scripts import build_scripts
+from qmdist.command.check import check
+from qmdist.command.install_lib import install_lib
 
 version='2.4.1'
 

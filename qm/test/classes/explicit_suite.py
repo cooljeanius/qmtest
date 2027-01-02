@@ -17,8 +17,8 @@
 # Imports
 ########################################################################
 
-from   qm.fields import BooleanField, SetField, TextField
 import qm.test.suite
+from qm.fields import BooleanField, SetField, TextField
 
 ########################################################################
 # Classes

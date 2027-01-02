@@ -15,10 +15,10 @@
 # Imports
 ########################################################################
 
-from   distutils.core import setup
 import os
 import os.path
 import string
+from distutils.core import setup
 
 ########################################################################
 # Functions

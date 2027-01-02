@@ -23,13 +23,14 @@ GNU Compiler Collection and the Edison Design Group compilers."""
 # Imports
 ########################################################################
 
-from   qm.executable import *
+import io
 import os
 import os.path
-import qm
-import io
 import re
 import sys
+
+from qm.executable import *
+
 if sys.platform != "win32":
     import resource
 
@@ -61,7 +62,7 @@ class CompilerExecutable(RedirectedExecutable):
         closed in the child."""
 
         # The compiler should not need the standard input.
-        return None
+        return
 
 
     def _StderrPipe(self):
@@ -74,7 +75,7 @@ class CompilerExecutable(RedirectedExecutable):
         will be closed in the child."""
 
         # The standard output and standard error are combined.
-        return None
+        return
 
 
 
@@ -460,11 +461,11 @@ class GCC(Compiler):
     _severity_regexps = {
         'warning' :
           re.compile('^(?P<file>[^:]*):((?P<line>[^:]*):)?'
-                     '(\s*(?P<column>[0-9]+):)? '
+                     r'(\s*(?P<column>[0-9]+):)? '
                      'warning: (?P<message>.*)$'),
         'error':
           re.compile('^(?P<file>[^:]*):((?P<line>[^:]*):)?'
-                     '(\s*(?P<column>[0-9]+):)? '
+                     r'(\s*(?P<column>[0-9]+):)? '
                      '(?P<message>.*)$')
         }
     """A map from severities to compiled regular expressions.  If the

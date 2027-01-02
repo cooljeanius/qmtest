@@ -19,7 +19,6 @@
 
 from qm.test.result import Result
 from qm.test.test_run import TestRun
-from qm.test.result_reader import ResultReader
 
 ########################################################################
 # Classes

@@ -17,11 +17,12 @@
 # Imports
 ########################################################################
 
-import qm
-from   qm.test.context import ContextException
-import sys, os
-import types
 import cgi
+import os
+import sys
+
+import qm
+from qm.test.context import ContextException
 
 ########################################################################
 # Classes

@@ -18,11 +18,11 @@
 ########################################################################
 
 import qm.fields
-from qm.extension          import Extension
-from qm.test.result_stream import ResultStream
+from qm.db import Connection, quote_string
+from qm.extension import Extension
+from qm.test.result import Result
 from qm.test.result_reader import ResultReader
-from qm.db                 import quote_string, Connection
-from qm.test.result        import Result
+from qm.test.result_stream import ResultStream
 
 ########################################################################
 # Classes
@@ -51,7 +51,7 @@ class _SQLConnected(Extension):
     def __init__(self, arguments = None, **args):
 
         if arguments: args.update(arguments)
-        super(_SQLConnected, self).__init__(**args)
+        super().__init__(**args)
 
         if not self.connection:
             self.connection = Connection(self.db_module,
@@ -67,7 +67,7 @@ class SQLResultStream(ResultStream, _SQLConnected):
 
     def __init__(self, arguments = None, **args):
 
-        super(SQLResultStream, self).__init__(arguments, **args)
+        super().__init__(arguments, **args)
 
         run_id_cursor = self.connection.execute("""
             SELECT nextval('run_id_seq');
@@ -184,7 +184,7 @@ class SQLResultReader(ResultReader, _SQLConnected):
 
     def __init__(self, arguments = None, **args):
 
-        super(SQLResultReader, self).__init__(arguments, **args)
+        super().__init__(arguments, **args)
 
         self._batch_size = 1000
 

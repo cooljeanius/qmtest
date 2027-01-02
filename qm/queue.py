@@ -26,7 +26,6 @@
 # must always be zero.
 
 try:
-    import _thread
 
     # If we successfully imported the thread module, we can just use
     # the builtin Queue.
@@ -36,7 +35,6 @@ except:
     # the threading calls.
     class Empty(Exception):
         "Exception raised by Queue.get(block=0)/get_nowait()."
-        pass
 
     class Queue:
         def __init__(self, maxsize=0):

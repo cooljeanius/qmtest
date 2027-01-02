@@ -15,9 +15,10 @@
 # Imports
 #######################################################################
 
-from   qm.executable import RedirectedExecutable
-from   qm.extension import Extension
 import os.path
+
+from qm.executable import RedirectedExecutable
+from qm.extension import Extension
 
 ########################################################################
 # Classes
@@ -61,7 +62,7 @@ class Host(Extension):
     def __init__(self, arguments = None, **args):
 
         if arguments: args.update(arguments)
-        super(Host, self).__init__(**args)
+        super().__init__(**args)
 
 
     def Run(self, path, arguments, environment = None, timeout = -1,

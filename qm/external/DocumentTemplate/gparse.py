@@ -12,14 +12,45 @@
 ##############################################################################
 "$Id$"
 try:
-    import parser, symbol, token
-    from symbol import test, suite, argument, arith_expr, shift_expr
-    from symbol import subscriptlist, subscript, comparison, trailer, xor_expr
-    from symbol import term, not_test, factor, atom, expr, arglist
-    from symbol import power, and_test, and_expr
-    from token import STAR, NAME, RPAR, LPAR, NUMBER, DOT, STRING, COMMA
-    from token import ISTERMINAL, LSQB, COLON
-    from parser import sequence2ast, compileast, ast2list
+    import token
+    from token import (
+        COLON,
+        COMMA,
+        DOT,
+        ISTERMINAL,
+        LPAR,
+        LSQB,
+        NAME,
+        NUMBER,
+        RPAR,
+        STAR,
+        STRING,
+    )
+
+    import parser
+    import symbol
+    from parser import ast2list, compileast, sequence2ast
+    from symbol import (
+        and_expr,
+        and_test,
+        arglist,
+        argument,
+        arith_expr,
+        atom,
+        comparison,
+        expr,
+        factor,
+        not_test,
+        power,
+        shift_expr,
+        subscript,
+        subscriptlist,
+        suite,
+        term,
+        test,
+        trailer,
+        xor_expr,
+    )
     _modern_python = False
 except ImportError:
     import ast as _ast
@@ -69,16 +100,16 @@ def munge(ast, STAR=STAR, DOT=DOT, LSQB=LSQB, COLON=COLON, trailer=trailer):
                         if a[1][0]==LSQB:
                             if (a[2][0] != subscriptlist or
                                 a[2][1][0] != subscript):
-                                raise ParseError((
-                                    'Unexpected form after left square brace'))
+                                raise ParseError(
+                                    'Unexpected form after left square brace')
 
                             slist=a[2]
                             if len(slist)==2:
                                 # One subscript, check for range and ...
                                 sub=slist[1]
                                 if sub[1][0]==DOT:
-                                    raise ParseError((
-                                        'ellipses are not supported'))
+                                    raise ParseError(
+                                        'ellipses are not supported')
                                 l=len(sub)
                                 if l < 3 and sub[1][0] != COLON:
                                     ast[:i+1]=item_munge(ast, i)

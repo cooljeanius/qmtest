@@ -17,13 +17,12 @@
 # imports
 ########################################################################
 
-import os
 import qm.common
 import qm.fields
-from   qm.test.result import *
-from   qm.test.test import *
-from   qm.test.resource import *
 import qm.temporary_directory
+from qm.test.resource import *
+from qm.test.result import *
+from qm.test.test import *
 
 ########################################################################
 # classes

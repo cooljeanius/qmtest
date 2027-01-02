@@ -17,27 +17,28 @@
 # imports
 ########################################################################
 
+import io
 import os
+import string
+import sys
+import time
+
 import qm
 import qm.attachment
 import qm.common
-from   qm.extension import *
 import qm.fields
 import qm.label
 import qm.test.base
 import qm.test.cmdline
-from   qm.test.context import *
-from   qm.test.database import *
-from   qm.test.classes.previous_testrun import PreviousTestRun
-from   qm.test.execution_thread import *
-from   qm.test.result import *
-from   qm.test.result_stream import *
-from   qm.test.suite import *
 import qm.web
-import string
-import io
-import sys
-import time
+from qm.extension import *
+from qm.test.classes.previous_testrun import PreviousTestRun
+from qm.test.context import *
+from qm.test.database import *
+from qm.test.execution_thread import *
+from qm.test.result import *
+from qm.test.result_stream import *
+from qm.test.suite import *
 
 ########################################################################
 # classes
@@ -1572,7 +1573,7 @@ class StorageResultsStream(ResultStream):
     def __init__(self):
         """Construct a 'StorageResultsStream'."""
 
-        super(StorageResultsStream, self).__init__({})
+        super().__init__({})
         self.__test_results = {}
         self.__test_results_in_order = []
         self.__resource_results = {}

@@ -40,7 +40,7 @@ class DirectorySuite(Suite):
         this suite."""
 
         # Construct the base class.
-        super(DirectorySuite, self).__init__({},
+        super().__init__({},
                                              qmtest_id = directory,
                                              qmtest_database = database)
 

@@ -15,12 +15,13 @@
 # Imports
 #######################################################################
 
-from   qm.host import Host
 import os
 import os.path
-from   qm.fields import TextField, SetField
-import qm.common
 import sys
+
+import qm.common
+from qm.fields import SetField, TextField
+from qm.host import Host
 
 ########################################################################
 # Classes
@@ -85,7 +86,7 @@ class SSHHost(Host):
             path = os.path.join(default_dir, path)
         path, arguments = self._FormSSHCommandLine(path, arguments,
                                                    environment)
-        return super(SSHHost, self).Run(path, arguments, None, timeout)
+        return super().Run(path, arguments, None, timeout)
 
 
     def UploadFile(self, local_file, remote_file = None):
@@ -94,7 +95,7 @@ class SSHHost(Host):
             remote_file = os.path.basename(local_file)
         if self.nfs_dir:
             remote_file = os.path.join(self.nfs_dir, remote_file)
-            super(SSHHost, self).UploadFile(local_file, remote_file)
+            super().UploadFile(local_file, remote_file)
         else:    
             if self.default_dir:
                 remote_file = os.path.join(self.default_dir, remote_file)
@@ -115,7 +116,7 @@ class SSHHost(Host):
             local_file = os.path.basename(remote_file)
         if self.nfs_dir:
             remote_file = os.path.join(self.nfs_dir, remote_file)
-            super(SSHHost, self).DownloadFile(remote_file, local_file)
+            super().DownloadFile(remote_file, local_file)
         else:
             if self.default_dir:
                 remote_file = os.path.join(self.default_dir, remote_file)
@@ -208,7 +209,7 @@ class RSHHost(SSHHost):
     def Run(self, path, arguments, environment = None, timeout = -1):
 
         status, output = \
-                super(RSHHost, self).Run(path, arguments,
+                super().Run(path, arguments,
                                          environment, timeout)
         # The exit status of 'rsh' is not the exit status of the
         # remote program.  The exit status of the remote program is

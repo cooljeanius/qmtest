@@ -334,10 +334,20 @@
 __rcs_id__='$Id$'
 __version__='$Revision$'[11:-2]
 
-from .DT_Util import ParseError, parse_params, name_param, str
-from .DT_Util import render_blocks, InstanceDict, ValidationError, VSEval, expr_globals
 import re
-from .DT_InSV import sequence_variables, opt
+
+from .DT_InSV import opt, sequence_variables
+from .DT_Util import (
+    InstanceDict,
+    ParseError,
+    ValidationError,
+    VSEval,
+    expr_globals,
+    name_param,
+    parse_params,
+    render_blocks,
+)
+
 TupleType=type(())
 
 class InFactory:
@@ -396,7 +406,7 @@ class InClass:
 
         if has_key('start'):
             v=args['start']
-            if type(v)==type(''):
+            if type(v)==str:
                 try: int(v)
                 except:
 
@@ -436,7 +446,7 @@ class InClass:
             if self.elses: return render_blocks(self.elses, md)
             return ''
 
-        if type(sequence) is type(''):
+        if type(sequence) is str:
             raise ValueError(
                 'Strings are not allowed as input to the in tag.')
 
@@ -452,9 +462,7 @@ class InClass:
         elif self.sort is not None:
             sequence=self.sort_sequence(sequence)
 
-        if self.reverse_expr is not None and self.reverse_expr.eval(md):
-            sequence=self.reverse_sequence(sequence)
-        elif self.reverse is not None:
+        if self.reverse_expr is not None and self.reverse_expr.eval(md) or self.reverse is not None:
             sequence=self.reverse_sequence(sequence)
 
         next=previous=0
@@ -558,8 +566,7 @@ class InClass:
                         try: vv=validate(sequence,sequence,None,client,md)
                         except: vv=0
                         if not vv:
-                            if ('skip_unauthorized' in params and
-                                params['skip_unauthorized']):
+                            if (params.get('skip_unauthorized')):
                                 if index==first: kw['sequence-start']=0
                                 continue
                             raise ValidationError(index)
@@ -600,7 +607,7 @@ class InClass:
             if self.elses: return render_blocks(self.elses, md)
             return ''
 
-        if type(sequence) is type(''):
+        if type(sequence) is str:
             raise ValueError(
                 'Strings are not allowed as input to the in tag.')
 
@@ -614,9 +621,7 @@ class InClass:
         elif self.sort is not None:
             sequence=self.sort_sequence(sequence)
 
-        if self.reverse_expr is not None and self.reverse_expr.eval(md):
-            sequence=self.reverse_sequence(sequence)
-        elif self.reverse is not None:
+        if self.reverse_expr is not None and self.reverse_expr.eval(md) or self.reverse is not None:
             sequence=self.reverse_sequence(sequence)
 
         vars=sequence_variables(sequence)
@@ -644,8 +649,7 @@ class InClass:
                         try: vv=validate(sequence,sequence,None,client,md)
                         except: vv=0
                         if not vv:
-                            if ('skip_unauthorized' in self.args and
-                                self.args['skip_unauthorized']):
+                            if (self.args.get('skip_unauthorized')):
                                 if index==1: kw['sequence-start']=0
                                 continue
                             raise ValidationError(index)
@@ -698,7 +702,7 @@ class InClass:
                          try:
                              if mapping: akey = v[sk]
                              else: akey = getattr(v, sk)
-                         except AttributeError as KeyError: akey = None
+                         except AttributeError: akey = None
                          if not basic_type(akey):
                              try: akey = akey()
                              except: pass
@@ -707,7 +711,7 @@ class InClass:
                      try:
                          if mapping: k = v[sort]
                          else: k = getattr(v, sort)
-                     except AttributeError as KeyError: k = None
+                     except AttributeError: k = None
                      if not basic_type(k):           
                          try: k = k()
                          except: pass
@@ -727,10 +731,10 @@ class InClass:
         return s
 
 
-basic_type={type(''): 1, type(0): 1, type(0.0): 1, type(()): 1, type([]): 1,
+basic_type={str: 1, int: 1, float: 1, type(()): 1, type([]): 1,
             type(None) : 1 }.__contains__
 
-def int_param(params,md,name,default=0, st=type('')):
+def int_param(params,md,name,default=0, st=str):
     try: v=params[name]
     except: v=default
     if v:

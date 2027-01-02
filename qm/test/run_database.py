@@ -17,9 +17,9 @@
 # Imports
 ########################################################################
 
+from qm.common import parse_time_iso
 from qm.extension import Extension
 from qm.test.result import Result
-from qm.common import parse_time_iso
 
 ########################################################################
 # Classes

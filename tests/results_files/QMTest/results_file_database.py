@@ -17,7 +17,8 @@
 
 import glob
 import os.path
-from   qm.test.database import *
+
+from qm.test.database import *
 
 ########################################################################
 # Classes

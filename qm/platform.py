@@ -17,11 +17,9 @@
 # imports
 ########################################################################
 
-from . import common
-import os
-import qm
-import string
 import sys
+
+from . import common
 
 ########################################################################
 # classes

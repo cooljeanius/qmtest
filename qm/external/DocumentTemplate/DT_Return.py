@@ -12,7 +12,8 @@
 ##############################################################################
 __version__='$Revision$'[11:-2]
 
-from .DT_Util import parse_params, name_param, html_quote, str
+from .DT_Util import name_param, parse_params
+
 
 class ReturnTag: 
     name='return'

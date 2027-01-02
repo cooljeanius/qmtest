@@ -13,15 +13,10 @@
 #
 ########################################################################
 
-from distutils.cmd import Command
-from distutils.spawn import spawn, find_executable
-from distutils.dep_util import newer, newer_group
-from distutils.dir_util import copy_tree, remove_tree
-from distutils.file_util import copy_file
 import os
 import os.path
-import string
-import glob
+from distutils.cmd import Command
+from distutils.spawn import spawn
 
 norm = os.path.normpath
 

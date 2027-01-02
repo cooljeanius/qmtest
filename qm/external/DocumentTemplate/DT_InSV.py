@@ -17,6 +17,7 @@ $Id$'''
 __version__='$Revision$'[11:-2]
 
 from math import sqrt
+
 TupleType=type(())
 try:
     import Missing
@@ -169,7 +170,7 @@ class sequence_variables:
                 try:
                     if item is mv:
                         item = None
-                    if type(item)==type(1):
+                    if type(item)==int:
                         s=item*int(item)
                     else:
                         s=item*item
@@ -354,7 +355,7 @@ def opt(start,end,size,orphan,sequence):
         # if start > l: start=l
 
         if end > 0:
-            if end < start: end=start
+            end = max(end, start)
         else:
             end=start+size-1
             try: sequence[end+orphan-1]

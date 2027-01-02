@@ -55,7 +55,7 @@ class Suite(qm.extension.Extension):
         self.__id = args.pop(self.EXTRA_ID)
         self.__database = args.pop(self.EXTRA_DATABASE)
         if arguments: args.update(arguments)
-        super(Suite, self).__init__(**args)
+        super().__init__(**args)
         
         
         

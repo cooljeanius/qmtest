@@ -26,8 +26,9 @@ try:
     from threading import Lock, RLock
 except:
     try:
-        import thread as _thread
         from threading import Lock, RLock
+
+        import thread as _thread
     except ImportError:
         class Lock:
 

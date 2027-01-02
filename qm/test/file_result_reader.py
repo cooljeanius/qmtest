@@ -17,10 +17,11 @@
 # Imports
 ########################################################################
 
-from qm.fields import TextField, PythonField
-from qm.common import QMException
-from qm.test.result_reader import ResultReader
 import sys
+
+from qm.common import QMException
+from qm.fields import PythonField, TextField
+from qm.test.result_reader import ResultReader
 
 ########################################################################
 # Classes
@@ -41,7 +42,6 @@ class FileResultReader(ResultReader):
         If the constructor for a 'FileResultStream' detects an invalid
         file, it must raise an instance of this exception."""
 
-        pass
 
         
     
@@ -74,7 +74,7 @@ class FileResultReader(ResultReader):
         result reader, the derived class '__init__' function must raise
         an 'InvalidStream' exception."""
 
-        super(FileResultReader, self).__init__(arguments, **args)
+        super().__init__(arguments, **args)
 
         if not self.file:
             if self.filename and self.filename != "-":

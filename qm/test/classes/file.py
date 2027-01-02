@@ -19,13 +19,13 @@
 # imports
 ########################################################################
 
+import re
+
 import qm.fields
 import qm.test.base
-from   qm.test.result import *
-from   qm.test.test import *
 import qm.web
-import re
-import string
+from qm.test.result import *
+from qm.test.test import *
 
 ########################################################################
 # classes

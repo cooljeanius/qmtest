@@ -13,10 +13,12 @@
 #
 ########################################################################
 
-from   .compiler import *
-from   qm.test.result import *
-from   qm.test.test import *
 import os
+
+from qm.test.result import *
+from qm.test.test import *
+
+from .compiler import *
 
 ########################################################################
 # Classes
@@ -290,7 +292,7 @@ class CompilerTest(Test, CompilerBase):
         returns -- The environment dictionary to use for test execution."""
 
 
-        return None
+        return
 
 
     def _GetLibraryDirectories(self, context):
@@ -458,7 +460,6 @@ class CompilerTest(Test, CompilerBase):
         If the output is unsatisfactory, 'result' is modified
         appropriately."""
         
-        pass
 
     
     def _IsDiagnosticExpected(self, emitted, expected):

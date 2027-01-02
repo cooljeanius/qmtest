@@ -17,9 +17,10 @@
 # Imports
 ########################################################################
 
+import os
 from distutils.command.build_py import build_py as base
+
 from qmdist.command import reset_config_variables
-import os, sys
 
 ########################################################################
 # Classes

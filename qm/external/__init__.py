@@ -16,6 +16,7 @@
 # DocumentTemplate uses regex and regsub, which are obsolete.  Prevent
 # Python from warning about these modules.
 import warnings
+
 warnings.filterwarnings("ignore",
                         r".*(regex|regsub).*",
                         DeprecationWarning,

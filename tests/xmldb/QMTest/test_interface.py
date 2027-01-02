@@ -15,9 +15,9 @@
 # Imports
 ########################################################################
 
+
 from qm.test.database import Database
 from qm.test.test import Test
-import types
 
 ########################################################################
 # Classes

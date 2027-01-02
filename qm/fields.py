@@ -40,28 +40,25 @@ of test names."""
 # imports
 ########################################################################
 
-from . import attachment
-from . import common
-import os
-import re
-import qm
-import string
 import io
-from . import structured_text
-import sys
+import re
+import string
 import time
 import tokenize
-import types
-import urllib.request, urllib.parse, urllib.error
-from . import web
+import urllib.error
+import urllib.parse
+import urllib.request
 import xml.dom
-from . import xmlutil
+
+import qm
+
+from . import attachment, common, structured_text, web, xmlutil
 
 ########################################################################
 # classes
 ########################################################################
 
-class Field(object):
+class Field:
     """A 'Field' is a named, typed component of a data structure."""
 
     form_field_prefix = "_field_"
@@ -315,7 +312,7 @@ class Field(object):
         should be processed by 'Validate' to ensure that it is valid
         before it is returned."""
 
-        raise NotImplemented
+        raise NotImplementedError
     
         
     def ParseFormValue(self, request, name, attachment_stores):
@@ -392,7 +389,7 @@ class IntegerField(Field):
         'properties' -- Other keyword arguments for 'Field.__init__'."""
 
         # Perform base class initialization.
-        super(IntegerField, self).__init__(name, default_value, **properties)
+        super().__init__(name, default_value, **properties)
 
 
     def GetHelp(self):
@@ -496,7 +493,7 @@ class TextField(Field):
         are provided to the base class constructor."""
 
         # Initialize the base class.
-        super(TextField, self).__init__(name, default_value, **properties)
+        super().__init__(name, default_value, **properties)
 
         self.__multiline = multiline == "true"
         self.__structured = structured == "true"
@@ -806,7 +803,7 @@ class DictionaryField(Field):
 
         self.__key_field = key_field
         self.__value_field = value_field
-        super(DictionaryField, self).__init__(**properties)
+        super().__init__(**properties)
 
 
     def GetHelp(self):
@@ -1010,7 +1007,7 @@ class SetField(Field):
         if 'description' not in properties:
             properties['description'] = contained.GetDescription()
 
-        super(SetField, self).__init__(
+        super().__init__(
             contained.GetName(),
             default_value or [],
             title = contained.GetTitle(),
@@ -1668,7 +1665,7 @@ class ChoiceField(TextField):
 
     def Validate(self, value):
 
-        value = super(ChoiceField, self).Validate(value)
+        value = super().Validate(value)
         if value == "":
             raise ValueError("No choice specified for %s." % self.GetTitle())
         return value
@@ -1707,7 +1704,7 @@ class EnumerationField(ChoiceField):
         if not default_value in enumerals and len(enumerals) > 0:
             default_value = enumerals[0]
         # Perform base class initialization.
-        super(EnumerationField, self).__init__(name, default_value, 
+        super().__init__(name, default_value, 
                                                **properties)
         # Remember the enumerals.
         self.__enumerals = enumerals
@@ -1780,7 +1777,7 @@ class BooleanField(EnumerationField):
             value = "true"
         else:
             value = "false"
-        return super(BooleanField, self).Validate(value)
+        return super().Validate(value)
         
 
 ########################################################################
@@ -1801,7 +1798,7 @@ class TimeField(IntegerField):
         created."""
 
         # Perform base class initalization.
-        super(TimeField, self).__init__(name, None, **properties)
+        super().__init__(name, None, **properties)
 
 
     def GetHelp(self):
@@ -1871,7 +1868,7 @@ class TimeField(IntegerField):
 
     def GetDefaultValue(self):
 
-        default_value = super(TimeField, self).GetDefaultValue()
+        default_value = super().GetDefaultValue()
         if default_value is not None:
             return default_value
 

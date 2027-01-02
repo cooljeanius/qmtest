@@ -17,10 +17,11 @@
 # Imports
 ########################################################################
 
-from distutils.command.install_lib import install_lib as base
-from qmdist.command import reset_config_variables
 import sys
+from distutils.command.install_lib import install_lib as base
 from os.path import join
+
+from qmdist.command import reset_config_variables
 
 ########################################################################
 # Classes

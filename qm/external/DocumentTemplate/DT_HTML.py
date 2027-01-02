@@ -14,16 +14,18 @@
 
 $Id$"""
 
-from .DT_String import String, FileMixin
-from . import DT_String
 import re
+
+from . import DT_String
+from .DT_String import FileMixin
 from .DT_Util import ParseError, str
+
 
 class dtml_re_class:
     """ This needs to be replaced before 2.4.  It's a hackaround. """
     def search(self, text, start=0,
                name_match=re.compile('[\000- ]*[a-zA-Z]+[\000- ]*').match,
-               end_match=re.compile('[\000- ]*(/|end)', re.I).match,
+               end_match=re.compile('[\000- ]*(/|end)', re.IGNORECASE).match,
                start_search=re.compile('[<&]').search,
                ent_name=re.compile('[-a-zA-Z0-9_.]+').match,
                ):

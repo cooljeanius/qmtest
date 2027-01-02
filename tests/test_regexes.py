@@ -6,7 +6,6 @@ import sys
 import time
 import unittest
 
-
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -45,8 +44,8 @@ class RegexTests(unittest.TestCase):
                          "2. item \n\n")
         self.assertEqual(self.structured["to_html"]("Hello **world**"),
                          "<p>Hello <strong>world</strong> </p>\n")
-        self.assertEqual(self.structured["to_html"](u"caf\u00e9"),
-                         u"<p>caf&eacute; </p>\n")
+        self.assertEqual(self.structured["to_html"]("caf\u00e9"),
+                         "<p>caf&eacute; </p>\n")
         self.assertEqual(self.structured["to_html"]("one\ttwo"),
                          "<p>one    two </p>\n")
         self.assertEqual(self.structured["get_first"]("first\nsecond"),
@@ -87,11 +86,13 @@ class RegexTests(unittest.TestCase):
                              if match else None, expected, text)
 
     def test_template_parser_integration(self):
-        import qm.structured_text
         from qm.common import html_to_text, load_module, wrap_lines
         from qm.external.DocumentTemplate import HTML, String
         from qm.external.DocumentTemplate.DT_Util import (
-            Eval, TemplateDict, expr_globals)
+            Eval,
+            TemplateDict,
+            expr_globals,
+        )
 
         self.assertEqual(String("hello %(name)s")(name="world"),
                          "hello world")

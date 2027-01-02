@@ -17,17 +17,17 @@
 # imports
 ########################################################################
 
+import re
+import signal
+
 import qm
 import qm.common
 import qm.extension
 import qm.platform
 import qm.test.base
-from   qm.test.context import *
-from   qm.test.result import *
-from   qm.test.database import NoSuchResourceError
-import re
-import signal
-import sys
+from qm.test.context import *
+from qm.test.database import NoSuchResourceError
+from qm.test.result import *
 
 ########################################################################
 # classes
@@ -100,7 +100,7 @@ class Target(qm.extension.Extension):
         'args' -- As for 'Extension.__init__'."""
 
         if arguments: args.update(arguments)
-        super(Target, self).__init__(**args)
+        super().__init__(**args)
         
         self.__database = database
 

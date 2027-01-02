@@ -15,9 +15,11 @@
 # Imports
 #######################################################################
 
-from qm.fields import TextField, SetField
+import os
+import os.path
+
+from qm.fields import SetField, TextField
 from qm.test.classes import local_host
-import sys, os, os.path
 
 ########################################################################
 # Classes

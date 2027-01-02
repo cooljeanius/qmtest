@@ -13,13 +13,15 @@
 #
 ########################################################################
 
+import os
+import os.path
 from distutils.command import build
-from distutils.spawn import spawn, find_executable
 from distutils.dep_util import newer, newer_group
 from distutils.dir_util import copy_tree, remove_tree
-from distutils.file_util import copy_file, move_file
-import os, os.path
-from   shutil import *
+from distutils.file_util import copy_file
+from distutils.spawn import find_executable, spawn
+from shutil import *
+
 
 class build_html_tutorial(build.build):
     """Defines the procedure to build the html tutorial."""
@@ -285,5 +287,10 @@ class build_doc(build.build):
                     ('build_man_page', build_man_page)]
 
 
-__all__ = ['build_html_tutorial', 'build_pdf_tutorial',
-           'build_ref_manual', 'build_man_page', 'build_doc']
+__all__ = [
+    'build_doc',
+    'build_html_tutorial',
+    'build_man_page',
+    'build_pdf_tutorial',
+    'build_ref_manual',
+]

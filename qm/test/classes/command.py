@@ -17,18 +17,15 @@
 # Imports
 ########################################################################
 
-import pickle
-import errno
 import os
+import string
+import sys
+
 import qm.common
 import qm.executable
 import qm.fields
 import qm.test.base
-from   qm.test.test import Test
-from   qm.test.result import Result
-import string
-import sys
-import types
+from qm.test.test import Test
 
 ########################################################################
 # Classes

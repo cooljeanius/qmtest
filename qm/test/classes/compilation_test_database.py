@@ -18,20 +18,15 @@
 ########################################################################
 
 import os
-from   qm.common import parse_string_list
-from   qm.extension import get_class_arguments
-from   qm.fields import *
-import qm.label
-import qm.structured_text
-import qm.test.base
-from   qm.test.database import *
-from   qm.test.suite import *
-from   qm.test import context
-from   qm.test.classes.explicit_suite import ExplicitSuite
-from   qm.test.classes import compilation_test
-from   qm.test.classes.compiler import Compiler
-from   qm.test.classes.compiler_test import CompilationStep
-from   qm.test.classes.compiler_table import CompilerTable
+
+from qm.common import parse_string_list
+from qm.fields import *
+from qm.test.classes import compilation_test
+from qm.test.classes.compiler import Compiler
+from qm.test.classes.compiler_table import CompilerTable
+from qm.test.classes.compiler_test import CompilationStep
+from qm.test.database import *
+from qm.test.suite import *
 
 ########################################################################
 # classes
@@ -97,7 +92,7 @@ class CompilationTestDatabase(Database):
         self.label_class = "file_label.FileLabel"
         self.modifiable = "false"
         # Initialize the base class.
-        super(CompilationTestDatabase, self).__init__(path, **arguments)
+        super().__init__(path, **arguments)
 
         
     def GetSubdirectories(self, directory):

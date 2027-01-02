@@ -21,11 +21,12 @@ based on context variables provided by the user."""
 # Imports
 ########################################################################
 
-from . import compiler
 import qm
-from   qm.test.database import get_database
-from   qm.test.resource import Resource
-from   .local_host import LocalHost
+from qm.test.database import get_database
+from qm.test.resource import Resource
+
+from . import compiler
+from .local_host import LocalHost
 
 ########################################################################
 # Classes

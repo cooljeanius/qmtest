@@ -11,11 +11,13 @@
 #
 ##############################################################################
 
-import  sys, traceback
+import sys
+import traceback
 from io import StringIO
-from .DT_Util import ParseError, parse_params, render_blocks
-from .DT_Util import namespace, InstanceDict
+
 from .DT_Return import DTReturn
+from .DT_Util import InstanceDict, ParseError, namespace, parse_params, render_blocks
+
 
 class Try:
     """Zope DTML Exception handling
@@ -152,7 +154,7 @@ class Try:
         except:
             # but an error occurs.. save the info.
             t,v = sys.exc_info()[:2]
-            if type(t)==type(''):
+            if type(t)==str:
                 errname = t
             else:
                 errname = t.__name__
@@ -194,12 +196,11 @@ class Try:
 
     def find_handler(self,exception):
         "recursively search for a handler for a given exception"
-        if type(exception)==type(''):
+        if type(exception)==str:
             for e,h in self.handlers:
                 if exception==e or e=='':
                     return h
-            else:
-                return None
+            return None
         for e,h in self.handlers:
             if e==exception.__name__ or e=='' or self.match_base(exception,e):
                 return h

@@ -17,13 +17,15 @@
 # Imports
 ########################################################################
 
-from   .dejagnu_base import DejaGNUBase
 import os
+
 import qm
-from   qm.common import QMException
-from   qm.executable import RedirectedExecutable
-from   qm.test.test import Test
-from   qm.test.result import Result
+from qm.common import QMException
+from qm.executable import RedirectedExecutable
+from qm.test.result import Result
+from qm.test.test import Test
+
+from .dejagnu_base import DejaGNUBase
 
 ########################################################################
 # Classes
@@ -272,7 +274,7 @@ class DejaGNUTest(Test, DejaGNUBase):
         This method may be overridden by derived classes, but they
         must call this version."""
 
-        super(DejaGNUTest, self)._SetUp(context)
+        super()._SetUp(context)
         # The next DejaGNU result will be the first.
         self.__next_result = 1
 
@@ -404,7 +406,7 @@ class DejaGNUTest(Test, DejaGNUBase):
                 # If it's a control character, use the same character
                 # in Python.
                 if c in ["a", "b", "f", "n", "r", "t", "v"]:
-                    c = eval('"\%s"' % c)
+                    c = eval(r'"\%s"' % c)
                     n += 1
                 # "\x" indicates a hex literal.
                 elif c == "x":

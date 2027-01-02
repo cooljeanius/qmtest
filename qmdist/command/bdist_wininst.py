@@ -17,8 +17,9 @@
 # Imports
 ########################################################################
 
+import os
+import os.path
 from distutils.command.bdist_wininst import bdist_wininst as base
-import os, os.path
 
 ########################################################################
 # Classes

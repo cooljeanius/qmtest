@@ -26,7 +26,8 @@
 __rcs_id__='$Id$'
 __version__='$Revision$'[11:-2]
 
-from .DT_Util import parse_params, name_param, render_blocks, str
+from .DT_Util import name_param, parse_params, render_blocks
+
 
 class Raise:
     blockContinuations=()
