@@ -7,7 +7,7 @@
 # Contents:
 #   Common code for implementing web user interfaces.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -56,25 +56,21 @@ session_id_field = "session"
 # exception classes
 ########################################################################
 
+
 class AddressInUseError(common.QMException):
     pass
-
 
 
 class PrivilegedPortError(common.QMException):
     pass
 
 
-
 class NoSessionError(common.QMException):
     pass
 
 
-
 class InvalidSessionError(common.QMException):
     pass
-
-
 
 
 ########################################################################
@@ -116,10 +112,9 @@ class DtmlPage:
     """The URL for the cascading stylesheet to use with generated pages."""
 
     common_javascript = "/common.js"
-    
+
     qm_bug_system_url = "mailto:qmtest@codesourcery.com"
     """The public URL for the bug tracking system for the QM tools."""
-
 
     def __init__(self, dtml_template, **attributes):
         """Create a new page.
@@ -134,7 +129,6 @@ class DtmlPage:
         self.__dtml_template = dtml_template
         for key, value in list(attributes.items()):
             setattr(self, key, value)
-        
 
     def __call__(self, request=None):
         """Generate an HTML page from the DTML template.
@@ -152,24 +146,21 @@ class DtmlPage:
         self.request = request
         # Construct the path to the template file.  DTML templates are
         # stored in the 'dtml' subdirectory of the share directory.
-        template_path = os.path.join(qm.get_share_directory(), "dtml", 
+        template_path = os.path.join(qm.get_share_directory(), "dtml",
                                      self.__dtml_template)
         # Generate HTML from the template.
         html_file = DocumentTemplate.HTMLFile(template_path)
         return html_file(self)
-
 
     def GetProgramName(self):
         """Return the name of this application program."""
 
         return common.program_name
 
-
     def GetMainPageUrl(self):
         """Return the URL for the main page."""
 
         return "/"
-
 
     def WebRequest(self, script_url, **fields):
         """Convenience constructor for 'WebRequest' objects.
@@ -180,7 +171,6 @@ class DtmlPage:
 
         return WebRequest(*(script_url, self.request), **fields)
 
-
     def GenerateXMLHeader(self):
         """Return the XML header for the document."""
 
@@ -189,7 +179,6 @@ class DtmlPage:
                <!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN"
                "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
                <html xmlns="http://www.w3.org/1999/xhtml">'''
-    
 
     def GenerateHtmlHeader(self, description, headers=""):
         """Return the header for an HTML document.
@@ -200,7 +189,7 @@ class DtmlPage:
         '<head>' section of the HTML document."""
 
         return \
-'''<head>
+            '''<head>
  <meta http-equiv="Content-Type" 
        content="text/html; charset=iso-8859-1"/>
  %s      
@@ -214,14 +203,12 @@ class DtmlPage:
  <title>%s: %s</title>
 </head>
 ''' % (headers, self.html_stylesheet, self.GetProgramName(),
-       self.GetProgramName(), description)
-
+                self.GetProgramName(), description)
 
     def GenerateStartBody(self, decorations=1):
         """Return markup to start the body of the HTML document."""
 
         return "<body>"
-
 
     def GenerateEndBody(self, decorations=1):
         """Return markup to end the body of the HTML document."""
@@ -231,14 +218,13 @@ class DtmlPage:
         """
 
         return result + self.GenerateStartScript(self.common_javascript) \
-               + self.GenerateEndScript() + "</body>"
-
+            + self.GenerateEndScript() + "</body>"
 
     def GenerateStartScript(self, uri=None):
         """Return the HTML for beginning a script.
 
         'uri' -- If not None, a string giving the URI of the script.
-        
+
         returns -- A string consisting of HTML for beginning an
         embedded script.
 
@@ -254,7 +240,6 @@ class DtmlPage:
         result = result + '>'
 
         return result
-        
 
     def GenerateEndScript(self):
         """Return the HTML for ending  an embedded script.
@@ -264,7 +249,6 @@ class DtmlPage:
 
         return '</script>'
 
-        
     def MakeLoginForm(self, redirect_request=None, default_user_id=""):
         if redirect_request is None:
             # No redirection specified, so redirect back to this page.
@@ -275,7 +259,7 @@ class DtmlPage:
         # don't appear in web logs.
         form = request.AsForm(method="post", name="login_form")
         form = form + \
-        '''
+            '''
            <table cellpadding="0" cellspacing="0">
             <tr><td>User name:</td></tr>
             <tr><td>
@@ -300,7 +284,6 @@ class DtmlPage:
         ''' % default_user_id
         return form
 
-
     def MakeButton(self, title, script_url, css_class=None, **fields):
         """Generate HTML for a button to load a URL.
 
@@ -317,12 +300,10 @@ class DtmlPage:
         request = WebRequest(*[script_url, self.request], **fields)
         return make_button_for_request(title, request, css_class)
 
-
     def MakeImageUrl(self, image):
         """Generate a URL for an image."""
 
         return "/images/%s" % image
-
 
     def MakeSpacer(self, width=1, height=1):
         """Generate a spacer.
@@ -332,12 +313,11 @@ class DtmlPage:
         'height' -- The height of the spacer, in pixels.
 
         returns -- A transparent image of the requested size."""
-        
+
         # 'clear.gif' is an image file containing a single transparent
         # pixel, used for generating fixed spacers
         return '<img border="0" width="%d" height="%d" src="%s"/>' \
                % (width, height, self.MakeImageUrl("clear.gif"))
-
 
     def MakeRule(self, color="black"):
         """Generate a plain horizontal rule."""
@@ -347,7 +327,6 @@ class DtmlPage:
            <tr bgcolor="%s"><td>%s</td></tr>
           </table>
           ''' % (color, self.MakeSpacer())
-
 
     def UserIsInGroup(self, group_id):
         """Return true if the user is a member of group 'group_id'.
@@ -368,13 +347,11 @@ class DtmlPage:
             return user_id in group
 
 
-
 DtmlPage.default_class = DtmlPage
 """Set the default DtmlPage implementation to the base class."""
 
 DtmlPage.web = sys.modules[DtmlPage.__module__]
 """Make the functions in this module accessible."""
-
 
 
 class HttpRedirect(Exception):
@@ -401,7 +378,6 @@ class HttpRedirect(Exception):
         self.request = redirect_target_request
 
 
-
 class WebRequestHandler(http.server.SimpleHTTPRequestHandler):
     """Handler for HTTP requests.
 
@@ -416,9 +392,9 @@ class WebRequestHandler(http.server.SimpleHTTPRequestHandler):
     # Update the extensions_map so that files are mapped to the correct
     # content-types.
     http.server.SimpleHTTPRequestHandler.extensions_map.update(
-        { '.css' : 'text/css',
-          '.js' : 'text/javascript' }
-        )
+        {'.css': 'text/css',
+         '.js': 'text/javascript'}
+    )
 
     def do_GET(self):
         """Process HTTP GET requests."""
@@ -429,12 +405,12 @@ class WebRequestHandler(http.server.SimpleHTTPRequestHandler):
         request = WebRequest(*(script_url, ), **fields)
         # Store the client's IP address with the request.
         request.client_address = self.client_address[0]
-        
+
         self.__HandleRequest(request)
 
     def do_POST(self):
         """Process HTTP POST requests."""
-        
+
         # Determine the post's content type.
         if self.headers.typeheader is None:
             content_type_header = self.headers.type
@@ -444,7 +420,7 @@ class WebRequestHandler(http.server.SimpleHTTPRequestHandler):
         # We only know how to handle form-data submissions.
         if content_type == "multipart/form-data":
             # Parse the form data.
-            fields = cgi.parse_multipart(self.rfile, params) 
+            fields = cgi.parse_multipart(self.rfile, params)
             # For each field, take the first value, discarding others.
             # We don't support multi-valued fields.
             for name, value in list(fields.items()):
@@ -464,7 +440,6 @@ class WebRequestHandler(http.server.SimpleHTTPRequestHandler):
             self.send_response(400,
                                "Unexpected request (POST of %s)."
                                % content_type)
-
 
     def __HandleScriptRequest(self, request):
         try:
@@ -520,7 +495,6 @@ class WebRequestHandler(http.server.SimpleHTTPRequestHandler):
             # nework problem, or the user cancelled the operation, or
             # the browser crashed...
             pass
-        
 
     def __HandleFileRequest(self, request, path):
         # There should be no query arguments to a request for an
@@ -542,7 +516,6 @@ class WebRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.end_headers()
         self.copyfile(file, self.wfile)
 
-
     def __HandlePageCacheRequest(self, request):
         """Process a retrieval request from the global page cache."""
 
@@ -555,7 +528,6 @@ class WebRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "public")
         self.end_headers()
         self.wfile.write(page)
-        
 
     def __HandleSessionCacheRequest(self, request):
         """Process a retrieval request from the session page cache."""
@@ -576,7 +548,6 @@ class WebRequestHandler(http.server.SimpleHTTPRequestHandler):
         self.send_header("Cache-Control", "private")
         self.end_headers()
         self.wfile.write(page)
-        
 
     def __HandleRequest(self, request):
         """Process a request from a GET or POST operation.
@@ -605,7 +576,6 @@ class WebRequestHandler(http.server.SimpleHTTPRequestHandler):
                 # The server doesn't know about this URL.
                 self.send_error(404, "File not found.")
 
-
     def log_message(self, format, *args):
         """Log a message; overrides 'BaseHTTPRequestHandler.log_message'."""
 
@@ -613,9 +583,8 @@ class WebRequestHandler(http.server.SimpleHTTPRequestHandler):
         message = "%s - - [%s] %s\n" \
                   % (self.address_string(),
                      self.log_date_time_string(),
-                     format%args)
+                     format % args)
         self.server.LogMessage(message)
-
 
 
 class HTTPServer(http.server.HTTPServer):
@@ -642,7 +611,7 @@ class HTTPServer(http.server.HTTPServer):
         # will raise a socket error if reverse lookup on the (primary)
         # host address fails.  So, we use our own method to retrieve the
         # local host name, which fails more gracefully under this
-        # circumstance. 
+        # circumstance.
 
         socketserver.TCPServer.server_bind(self)
         host, port = self.socket.getsockname()
@@ -667,7 +636,6 @@ class HTTPServer(http.server.HTTPServer):
 
         self.server_name = hostname
         self.server_port = port
-    
 
 
 class WebServer(HTTPServer):
@@ -707,7 +675,6 @@ class WebServer(HTTPServer):
 
     Pages may be shared across sessions, or may be specific to a
     particular session."""
-
 
     def __init__(self,
                  port,
@@ -755,7 +722,6 @@ class WebServer(HTTPServer):
         # to create the web server just yet.  Instead, we'll call it
         # when it's time to run the server.
 
-
     def RegisterScript(self, script_path, script):
         """Register a dynamic URL.
 
@@ -783,7 +749,6 @@ class WebServer(HTTPServer):
 
         self.__scripts[script_path] = script
 
-
     def RegisterPathTranslation(self, url_path, file_path):
         """Register a path translation.
 
@@ -802,12 +767,10 @@ class WebServer(HTTPServer):
 
         self.__translations[url_path] = file_path
 
-
     def IsScript(self, request):
         """Return a true value if 'request' corresponds to a script."""
 
         return request.GetUrl() in self.__scripts
-
 
     def ProcessScript(self, request):
         """Process 'request' as a script.
@@ -817,7 +780,6 @@ class WebServer(HTTPServer):
         returns -- The output of the script."""
 
         return self.__scripts[request.GetUrl()](request)
-
 
     def TranslateRequest(self, request):
         """Translate the URL in 'request' to a file system path.
@@ -843,7 +805,6 @@ class WebServer(HTTPServer):
                 return file_path
         # No match was found.
         return None
-
 
     def Bind(self):
         """Bind the server to the specified address and port.
@@ -895,7 +856,6 @@ class WebServer(HTTPServer):
                 # Propagate other exceptions.
                 raise
 
-
     def Run(self):
         """Start the web server.
 
@@ -904,20 +864,17 @@ class WebServer(HTTPServer):
         while not self.__shutdown_requested:
             self.handle_request()
 
-
     def RequestShutdown(self):
         """Shut the server down after processing the current request."""
 
         self.__shutdown_requested = 1
 
-
     def LogMessage(self, message):
         """Log a message."""
-        
+
         if self.__log_file is not None:
             self.__log_file.write(message)
             self.__log_file.flush()
-
 
     def GetServerAddress(self):
         """Return the host address on which this server is running.
@@ -926,15 +883,13 @@ class WebServer(HTTPServer):
 
         return (self.server_name, self.server_port)
 
-
     def GetTemporaryAttachmentStore(self):
         """Return the 'AttachmentStore' used for new 'Attachment's.
 
         returns -- The 'AttachmentStore' used for new 'Attachment's."""
 
         return self.__temporary_store
-    
-        
+
     def MakeButtonForCachedPopup(self,
                                  label,
                                  html_text,
@@ -964,7 +919,6 @@ class WebServer(HTTPServer):
         return make_button_for_popup(label, page_url, window_width,
                                      window_height)
 
-
     def MakeConfirmationDialog(self, message, url):
         """Generate JavaScript for a confirmation dialog box.
 
@@ -975,16 +929,15 @@ class WebServer(HTTPServer):
         and 'message' and information on how to use the return value."""
 
         # If the user clicks the "Yes" button, advance the main browser
-        # page. 
+        # page.
         open_script = "window.opener.document.location = %s;" \
                       % make_javascript_string(url)
         # Two buttons: "Yes" and "No".  "No" doesn't do anything.
         buttons = [
-            ( "Yes", open_script ),
-            ( "No", None ),
-            ]
+            ("Yes", open_script),
+            ("No", None),
+        ]
         return self.MakePopupDialog(message, buttons, title="Confirm")
-
 
     def MakePopupDialog(self, message, buttons, title=""):
         """Generate JavaScript to show a popup dialog box.
@@ -1015,17 +968,16 @@ class WebServer(HTTPServer):
         return "window.open('%s', 'popup', 'width=480,height=200,resizable')" \
                % page_url
 
-
     def CachePage(self, page_text, session_id=None):
         """Cache an HTML page.
-        
+
         'page_text' -- The text of the page.
-        
+
         'session_id' -- The session ID for this page, or 'None'.
-        
+
         returns -- A 'WebRequest' object with which the cached page can be
         retrieved later.
-        
+
         If 'session_id' is 'None', the page is placed in the global page
         cache.  Otherwise, it is placed in the session page cache for that
         session."""
@@ -1059,7 +1011,6 @@ class WebServer(HTTPServer):
             request.SetSessionId(session_id)
         return request
 
-
     def GetCachedPage(self, request, session_id=None):
         """Retrieve a page from the page cache.
 
@@ -1092,7 +1043,6 @@ class WebServer(HTTPServer):
             </html>
             """ % url
 
-
     def __GetPathForCachedPage(self, request, session_id):
         """Return the path for a cached page.
 
@@ -1109,7 +1059,6 @@ class WebServer(HTTPServer):
         # Construct the path to the file containing the page.
         page_name = request["page"]
         return os.path.join(dir_path, page_name)
-
 
     def HandleNoSessionError(self, request, message):
         """Handler when session is absent."""
@@ -1128,18 +1077,15 @@ class WebServer(HTTPServer):
         request.SetSessionId(session.GetId())
         raise HttpRedirect(request)
 
-
     def _HandleProblems(self, request):
         """Handle internal errors."""
-        
+
         return DtmlPage.default_class("problems.dtml")(request)
 
-    
     def _HandleRoot(self, request):
         """Handle the '/' URL."""
-        
-        raise HttpRedirect(WebRequest("/static/index.html"))
 
+        raise HttpRedirect(WebRequest("/static/index.html"))
 
     def handle_error(self, request, client_address):
         """Handle an error gracefully."""
@@ -1149,7 +1095,7 @@ class WebServer(HTTPServer):
         # we have time to finish writing the response to the browser.
         # In that case, we will get EPIPE when trying to write to the
         # pipe.
-        # 
+        #
         # The default behavior (inherited from BaseHTTPServer)
         # is to print the traceback to the standard error, which is
         # definitely not the right behavior for QMTest.  If there
@@ -1157,8 +1103,7 @@ class WebServer(HTTPServer):
         # we will have to add logic to handle them here.
         return
 
-    
-    
+
 class WebRequest:
     """An object representing a request from the web server.
 
@@ -1172,7 +1117,7 @@ class WebRequest:
 
         'script_url' -- The URL of the script that processes this
         query.
-        
+
         'base' -- A request object from which the session ID will be
         duplicated, or 'None'.
 
@@ -1190,20 +1135,17 @@ class WebRequest:
                 self.SetSessionId(session)
                 self.client_address = base.client_address
 
-
     def __str__(self):
         str = "WebRequest for %s\n" % self.__url
         for name, value in list(self.__fields.items()):
             str = str + "%s=%s\n" % (name, repr(value))
         return str
 
-
     def GetUrl(self):
         """Return the URL of the script that processes this request."""
 
         return self.__url
 
-    
     def GetScriptName(self):
         """Return the name of the script that processes this request.
 
@@ -1211,12 +1153,10 @@ class WebRequest:
 
         return string.split(self.__url, "/")[-1]
 
-
     def SetSessionId(self, session_id):
         """Set the session ID for this request to 'session_id'."""
 
         self[session_id_field] = session_id
-
 
     def GetSessionId(self):
         """Return the session ID for this request.
@@ -1224,7 +1164,6 @@ class WebRequest:
         returns -- A session ID, or 'None'."""
 
         return self.get(session_id_field, None)
-
 
     def GetSession(self):
         """Return the session for this request.
@@ -1241,7 +1180,6 @@ class WebRequest:
         else:
             return get_session(self, session_id)
 
-
     def AsUrl(self, last_argument=None):
         """Return the URL representation of this request.
 
@@ -1256,7 +1194,6 @@ class WebRequest:
         else:
             # Encode query arguments into the URL.
             return "%s?%s" % (self.GetUrl(), urllib.parse.urlencode(self))
-
 
     def AsForm(self, method="get", name=None):
         """Return an opening form tag for this request.
@@ -1291,41 +1228,33 @@ class WebRequest:
         # Add hidden inputs for the request arguments.
         for name, value in list(self.items()):
             result = result \
-                     + '<input type="hidden" name="%s" value="%s">\n' \
-                     % (name, value)
+                + '<input type="hidden" name="%s" value="%s">\n' \
+                % (name, value)
 
         return result
-
 
     # Methods to emulate a mapping.
 
     def __getitem__(self, key):
         return self.__fields[key]
 
-
     def __setitem__(self, key, value):
         self.__fields[key] = value
-
 
     def __delitem__(self, key):
         del self.__fields[key]
 
-
     def get(self, key, default=None):
         return self.__fields.get(key, default)
-    
 
     def keys(self):
         return list(self.__fields.keys())
 
-
     def has_key(self, key):
         return key in self.__fields
 
-
     def items(self):
         return list(self.__fields.items())
-    
 
     def copy(self, url=None, **fields):
         """Return a duplicate of this request.
@@ -1339,7 +1268,7 @@ class WebRequest:
         if url is None:
             url = self.__url
         # Copy fields, and update with any that were specified
-        # additionally. 
+        # additionally.
         new_fields = self.__fields.copy()
         new_fields.update(fields)
         # Make the request.
@@ -1349,7 +1278,6 @@ class WebRequest:
             new_request.client_address = self.client_address
 
         return new_request
-
 
 
 class CGIWebRequest:
@@ -1366,22 +1294,17 @@ class CGIWebRequest:
 
         self.__fields = cgi.FieldStorage()
 
-
     def GetUrl(self):
         return os.environ["SCRIPT_NAME"]
-
 
     def __getitem__(self, key):
         return self.__fields[key].value
 
-
     def keys(self):
         return list(self.__fields.keys())
 
-
     def has_key(self, key):
         return key in self.__fields
-
 
     def copy(self):
         """Return a copy of the request.
@@ -1399,12 +1322,12 @@ def _create_session_id():
 
     # Seed the random number generator with the system time.
     random.seed()
-    try: # hashlib is available since Python 2.5
+    try:  # hashlib is available since Python 2.5
         import hashlib
         md5 = hashlib.md5()
         md5.update("%f" % random.random())
         digest = md5.digest()
-    except: # fall back to md5 on older Python versions
+    except:  # fall back to md5 on older Python versions
         import md5
         # FIXME: Security: Is this OK?
         digest = md5.new("%f" % random.random()).digest()
@@ -1440,30 +1363,26 @@ class Session:
         self.__client_address = request.client_address
 
         self.__id = _create_session_id()
-        
+
         self.Touch()
 
         # Record ourselves in the sessions map.
         sessions[self.__id] = self
 
-
     def Touch(self):
         """Update the last access time on the session to now."""
-        
-        self.__last_access_time = time.time()
 
+        self.__last_access_time = time.time()
 
     def GetId(self):
         """Return the session ID."""
 
         return self.__id
-    
 
     def GetUserId(self):
         """Return the ID of the user who owns this session."""
 
         return self.__user_id
-
 
     def GetUser(self):
         """Return the user record for the owning user.
@@ -1471,20 +1390,17 @@ class Session:
         returns -- A 'qm.user.User' object."""
 
         return user.database[self.__user_id]
-    
 
     def IsDefaultUser(self):
         """Return true if the owning user is the default user."""
 
         return self.GetUserId() == user.database.GetDefaultUserId()
 
-
     def IsExpired(self):
         """Return true if this session has expired."""
 
         age = time.time() - self.__last_access_time
         return age > self.__expiration_timeout
-
 
     def Validate(self, request):
         """Make sure the session is OK for a request.
@@ -1501,7 +1417,6 @@ class Session:
         # Make sure the session hasn't expired.
         if self.IsExpired():
             raise InvalidSessionError(qm.error("session expired"))
-
 
 
 ########################################################################
@@ -1570,7 +1485,7 @@ def http_return_exception(exc_info=None, stream=sys.stdout):
     if exc_info == None:
         exc_info = sys.exc_info()
 
-    stream.write("Content-type: text/html\n\n");
+    stream.write("Content-type: text/html\n\n")
     stream.write(format_exception(exc_info))
 
 
@@ -1596,7 +1511,6 @@ def format_exception(exc_info):
     # Generate the page.
     return page()
 
-    
 
 def escape(text):
     """Escape special characters in 'text' for formatting as HTML."""
@@ -1877,7 +1791,7 @@ def make_set_control(form_name,
     # Add an option for each initial element.
     for text, value in initial_elements:
         select = select + \
-                 '<option value="%s">%s</option>\n' % (value, escape(text))
+            '<option value="%s">%s</option>\n' % (value, escape(text))
     select = select + '</select>\n'
 
     # Construct the hidden control contianing the set's elements.  Its
@@ -1999,10 +1913,10 @@ def make_properties_control(form_name,
     keys.sort()
     for k in keys:
         select = select + \
-                 '<option value="%s=%s">%s = %s</option>\n' \
-                 % (k, properties[k], k, properties[k])
+            '<option value="%s=%s">%s = %s</option>\n' \
+            % (k, properties[k], k, properties[k])
     select = select + '</select>\n'
-    
+
     # Construct the hidden control contianing the set's elements.  Its
     # initial value is the encoding of the initial elements.
     initial_value = encode_properties(properties)
@@ -2011,7 +1925,7 @@ def make_properties_control(form_name,
 
     # Construct a control for the property name.
     name_control = \
-    '''<input type="text"
+        '''<input type="text"
            name="%s"
            size="32"
            onkeydown="document.%s.%s.value = ' Add ';"
@@ -2020,19 +1934,19 @@ def make_properties_control(form_name,
     value_control = '<input type="text" name="%s" size="32"/>' \
                     % value_control_name
 
-    vars = { 'form' : form_name,
-             'button' : add_change_button_name,
-             'select' : select_name,
-             'field' : field_name,
-             'name' : name_control_name,
-             'value' : value_control_name }
-    
+    vars = {'form': form_name,
+            'button': add_change_button_name,
+            'select': select_name,
+            'field': field_name,
+            'name': name_control_name,
+            'value': value_control_name}
+
     # Construct the "Change" button.  When it's clicked, call
     # 'property_update', passing the select control and the hidden
     # control whose value should be updated with the new encoded
     # property list.
     add_change_button = \
-    '''<input type="button"
+        '''<input type="button"
               name="%(button)s"
               size="12"
               value=" Add "
@@ -2045,7 +1959,7 @@ def make_properties_control(form_name,
 
     # Construct the "Remove" button.
     remove_button = \
-    '''<input type="button"
+        '''<input type="button"
            size="12"
            value=" Remove "
            onclick="property_remove(document.%(form)s.%(select)s,
@@ -2091,11 +2005,12 @@ def encode_properties(properties):
     This function is the inverse of 'decode_properties'."""
 
     # Construct a list of property assignment strings.  The RHS is
-    # URL-quoted. 
-    result = ["%s=%s" % (p[0], urllib.parse.quote_plus(p[1])) for p in list(properties.items())]
+    # URL-quoted.
+    result = ["%s=%s" % (p[0], urllib.parse.quote_plus(p[1]))
+              for p in list(properties.items())]
     # Join them into a comma-delimited list.
     return string.join(result, ",")
-        
+
 
 def decode_properties(properties):
     """Decode a URL-encoded representation of a set of properties.
@@ -2134,7 +2049,7 @@ def make_javascript_string(text):
     text = string.replace(text, "\"", r'\"')
     text = string.replace(text, "\n", r"\n")
     # Escape less-than signs so browsers don't look for HTML tags
-    # inside the literal. 
+    # inside the literal.
     text = string.replace(text, "<", r"\074")
     return "'" + text + "'"
 
@@ -2147,9 +2062,10 @@ def make_help_link(help_text_tag, label="Help", **substitutions):
     'label' -- The help link label.
 
     'substitutions' -- Substitutions to the help diagnostic."""
-    
+
     # Construct the help text.
-    help_text = diagnostic.get_help_set().Generate(*(help_text_tag, "help", None), **substitutions)
+    help_text = diagnostic.get_help_set().Generate(
+        *(help_text_tag, "help", None), **substitutions)
     # Convert it to HTML.
     help_text = qm.structured_text.to_html(help_text)
     # Make the link.
@@ -2171,13 +2087,13 @@ def make_help_link_html(help_text, label="Help"):
     help_page_string = make_javascript_string(help_page())
 
     # Construct the name for the JavaScript variable which will hold the
-    # help page. 
+    # help page.
     help_variable_name = "_help_text_%d" % _counter
     _counter = _counter + 1
 
     # Construct the link.
     return \
-    '''<a class="help-link"
+        '''<a class="help-link"
           href="javascript: void(0)"
           onclick="show_help(%s);">%s</a>
     %s
@@ -2194,9 +2110,9 @@ def make_popup_page(message, buttons, title=""):
 
     See 'make_popup_dialog_script' for an explanation of the
     parameters."""
-    
+
     page = \
-    '''<html>
+        '''<html>
      <head>
       <title>%s</title>
       <meta http-equiv="Content-Style-Type" content="text/css"/>
@@ -2216,7 +2132,7 @@ def make_popup_page(message, buttons, title=""):
         <input type="button"
                value=" %s "''' % caption
         # Whether a script was specified for the button, close the popup
-        # window. 
+        # window.
         if script is None:
             page = page + '''
                onclick="window.close();"'''
@@ -2284,7 +2200,7 @@ def make_choose_control(field_name,
 
     returns -- HTML source for the items.  Must be placed in a
     form."""
-    
+
     # We'll construct an array of buttons.  Each element is an HTML
     # input control.
     buttons = []

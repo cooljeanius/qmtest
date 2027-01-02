@@ -7,7 +7,7 @@
 # Contents:
 #   General type system for user-defined data constructs.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -58,19 +58,20 @@ from . import attachment, common, structured_text, web, xmlutil
 # classes
 ########################################################################
 
+
 class Field:
     """A 'Field' is a named, typed component of a data structure."""
 
     form_field_prefix = "_field_"
-    
+
     def __init__(self,
-                 name = "",
-                 default_value = None,
-                 title = "",
-                 description = "",
-                 hidden = "false",
-                 read_only = "false",
-                 computed = "false"):
+                 name="",
+                 default_value=None,
+                 title="",
+                 description="",
+                 hidden="false",
+                 read_only="false",
+                 computed="false"):
         """Create a new (generic) field.
 
         'name' -- The name of the field.
@@ -117,7 +118,6 @@ class Field:
 
         self.__default_value = default_value
 
-
     def SetName(self, name):
         """Set the name of the field."""
 
@@ -128,24 +128,20 @@ class Field:
             self.__title = name
         self.__name = name
 
-
     def GetName(self):
         """Return the name of the field."""
 
         return self.__name
-
 
     def GetDefaultValue(self):
         """Return the default value for this field."""
 
         return common.copy(self.__default_value)
 
-
     def GetTitle(self):
         """Return the user-friendly title of the field."""
 
         return self.__title
-
 
     def GetDescription(self):
         """Return a description of this field.
@@ -154,7 +150,6 @@ class Field:
         information about the field."""
 
         return self.__description
-
 
     def GetBriefDescription(self):
         """Return a brief description of this field.
@@ -167,12 +162,10 @@ class Field:
         # Return the first paragraph.
         return structured_text.get_first(description)
 
-        
     def GetHelp(self):
         """Generate help text about this field in structured text format."""
 
         raise NotImplementedError
-        
 
     def GetHtmlHelp(self, edit=0):
         """Generate help text about this field in HTML format.
@@ -194,7 +187,6 @@ class Field:
         <p>Refer to this field as <tt>%s</tt> in Python expressions.</p>
         ''' % (self.GetTitle(), description, help, self.GetName(), )
 
-
     def GetSubfields(self):
         """Returns the sequence of subfields contained in this field.
 
@@ -203,7 +195,6 @@ class Field:
 
         return ()
 
-        
     def IsComputed(self):
         """Returns true if this field is computed automatically.
 
@@ -214,7 +205,6 @@ class Field:
 
         return self.__computed
 
-
     def IsHidden(self):
         """Returns true if this 'Field' should be hidden from users.
 
@@ -222,7 +212,6 @@ class Field:
         The value of a hidden field is not displayed in the GUI."""
 
         return self.__hidden
-
 
     def IsReadOnly(self):
         """Returns true if this 'Field' cannot be modified by users.
@@ -232,8 +221,8 @@ class Field:
 
         return self.__read_only
 
-    ### Output methods.
-    
+    # Output methods.
+
     def FormatValueAsText(self, value, columns=72):
         """Return a plain text rendering of a 'value' for this field.
 
@@ -245,14 +234,13 @@ class Field:
         html = self.FormatValueAsHtml(None, value, "brief")
         # Share HTML parsing and width-aware wrapping with other text output.
         return common.html_to_text(html, columns)
-    
 
     def FormatValueAsHtml(self, server, value, style, name=None):
         """Return an HTML rendering of a 'value' for this field.
 
         'server' -- The 'WebServer' in which the HTML will be
         displayed.
-        
+
         'value' -- The value for this field.  May be 'None', which
         renders a default value (useful for blank forms).
 
@@ -269,7 +257,6 @@ class Field:
 
         raise NotImplementedError
 
-
     def MakeDomNodeForValue(self, value, document):
         """Generate a DOM element node for a value of this field.
 
@@ -279,8 +266,8 @@ class Field:
 
         raise NotImplementedError
 
-    ### Input methods.
-    
+    # Input methods.
+
     def Validate(self, value):
         """Validate a field value.
 
@@ -302,7 +289,6 @@ class Field:
 
         raise NotImplementedError
 
-
     def ParseTextValue(self, value):
         """Parse a value represented as a string.
 
@@ -313,8 +299,7 @@ class Field:
         before it is returned."""
 
         raise NotImplementedError
-    
-        
+
     def ParseFormValue(self, request, name, attachment_stores):
         """Convert a value submitted from an HTML form.
 
@@ -326,7 +311,7 @@ class Field:
         'attachment_stores' -- A dictionary mapping 'AttachmentStore' ids
         (in the sense of Python's 'id' built-in) to the
         'AttachmentStore's themselves.
-        
+
         returns -- A pair '(value, redisplay)'.  'value' is the value
         for this field, as indicated in 'request'.  'redisplay' is true
         if and only if the form should be redisplayed, rather than
@@ -337,7 +322,6 @@ class Field:
         # Treat the result as we would if it were provided on the
         # command-line.
         return (self.ParseTextValue(value), 0)
-
 
     def GetValueFromDomNode(self, node, attachment_store):
         """Return a value for this field represented by DOM 'node'.
@@ -350,14 +334,14 @@ class Field:
 
         'attachment_store' -- For attachments, the store that should be
         used.
-        
+
         If the 'node' is incorrectly formed, this method should raise an
         exception."""
 
         raise NotImplementedError
 
     # Other methods.
-    
+
     def GetHtmlFormFieldName(self):
         """Return the form field name corresponding this field.
 
@@ -365,7 +349,6 @@ class Field:
         field when used in an HTML form."""
 
         return self.form_field_prefix + self.GetName()
-
 
     def __repr__(self):
 
@@ -391,19 +374,17 @@ class IntegerField(Field):
         # Perform base class initialization.
         super().__init__(name, default_value, **properties)
 
-
     def GetHelp(self):
 
         return """This field stores an integer.
 
                The default value of this field is %d."""
-    
-    ### Output methods.
+
+    # Output methods.
 
     def FormatValueAsText(self, value, columns=72):
 
         return str(value)
-    
 
     def FormatValueAsHtml(self, server, value, style, name=None):
         # Use default value if requested.
@@ -420,17 +401,15 @@ class IntegerField(Field):
             return '<tt>%d</tt>' % value
         elif style == "hidden":
             return '<input type="hidden" name="%s" value="%d" />' \
-                   % (name, value)            
+                   % (name, value)
         else:
             assert None
-
 
     def MakeDomNodeForValue(self, value, document):
         return xmlutil.create_dom_text_element(document, "integer",
                                                str(value))
 
-
-    ### Input methods.
+    # Input methods.
 
     def Validate(self, value):
 
@@ -439,14 +418,13 @@ class IntegerField(Field):
 
         return value
 
-
     def ParseTextValue(self, value):
 
         try:
             return self.Validate(int(value))
         except:
-            raise qm.common.QMException(qm.error("invalid integer field value"))
-
+            raise qm.common.QMException(
+                qm.error("invalid integer field value"))
 
     def GetValueFromDomNode(self, node, attachment_store):
 
@@ -454,9 +432,9 @@ class IntegerField(Field):
         if node.nodeType != xml.dom.Node.ELEMENT_NODE \
            or node.tagName != "integer":
             raise qm.QMException(qm.error("dom wrong tag for field",
-                           name=self.GetName(),
-                           right_tag="integer",
-                           wrong_tag=node.tagName))
+                                          name=self.GetName(),
+                                          right_tag="integer",
+                                          wrong_tag=node.tagName))
         # Retrieve the contained text.
         value = xmlutil.get_dom_text(node)
         # Convert it to an integer.
@@ -469,12 +447,12 @@ class TextField(Field):
     """A field that contains text."""
 
     def __init__(self,
-                 name = "",
-                 default_value = "",
-                 multiline = "false",
-                 structured = "false",
-                 verbatim = "false",
-                 not_empty_text = "false",
+                 name="",
+                 default_value="",
+                 multiline="false",
+                 structured="false",
+                 verbatim="false",
+                 not_empty_text="false",
                  **properties):
         """Construct a new 'TextField'.
 
@@ -485,7 +463,7 @@ class TextField(Field):
 
         'verbatim' -- If true, the contents of the field are treated as
         preformatted text.
-            
+
         'not_empty_text' -- The value of this field is considered
         invalid if it empty or composed only of whitespace.
 
@@ -499,7 +477,6 @@ class TextField(Field):
         self.__structured = structured == "true"
         self.__verbatim = verbatim == "true"
         self.__not_empty_text = not_empty_text == "true"
-
 
     def GetHelp(self):
 
@@ -524,7 +501,7 @@ class TextField(Field):
             """ % self.GetDefaultValue()
         return help
 
-    ### Output methods.
+    # Output methods.
 
     def FormatValueAsText(self, value, columns=72):
 
@@ -534,7 +511,6 @@ class TextField(Field):
             return value
         else:
             return common.wrap_lines(value, columns)
-    
 
     def FormatValueAsHtml(self, server, value, style, name=None):
 
@@ -560,16 +536,16 @@ class TextField(Field):
             # effect, so users aren't surprised.
             if self.__structured:
                 result = result \
-                + '<br><font size="-1">This is a ' \
-                + qm.web.make_help_link_html(
-                    qm.structured_text.html_help_text,
-                    "structured text") \
-                + 'field.</font>'
+                    + '<br><font size="-1">This is a ' \
+                    + qm.web.make_help_link_html(
+                        qm.structured_text.html_help_text,
+                        "structured text") \
+                    + 'field.</font>'
             return result
 
         elif style == "hidden":
             return '<input type="hidden" name="%s" value="%s" />' \
-                   % (name, web.escape(value))            
+                   % (name, web.escape(value))
 
         elif style == "brief":
             if self.__structured:
@@ -600,7 +576,7 @@ class TextField(Field):
                 # HTML.  Use a special tag to indicate line breaks.  If
                 # we were to escape first, line lengths would be
                 # computed using escape codes rather than visual
-                # characters. 
+                # characters.
                 break_delimiter = "#@LINE$BREAK@#"
                 value = common.wrap_lines(value, columns=80,
                                           break_delimiter=break_delimiter)
@@ -625,18 +601,17 @@ class TextField(Field):
         else:
             raise ValueError(style)
 
-
     def MakeDomNodeForValue(self, value, document):
 
         return xmlutil.create_dom_text_element(document, "text", value)
 
-    ### Input methods.
+    # Input methods.
 
     def Validate(self, value):
 
         if not isinstance(value, (str,)):
             raise ValueError(value)
-        
+
         # Clean up unless it's a verbatim string.
         if not self.__verbatim:
             # Remove leading whitespace.
@@ -645,13 +620,12 @@ class TextField(Field):
         # value complies.
         if self.__not_empty_text and value == "":
             raise ValueError(qm.error("empty text field value",
-                           field_title=self.GetTitle())) 
+                                      field_title=self.GetTitle()))
         # If this is not a multi-line text field, remove line breaks
         # (and surrounding whitespace).
         if not self.__multiline:
             value = re.sub(" *\n+ *", " ", value)
         return value
-
 
     def ParseFormValue(self, request, name, attachment_stores):
 
@@ -659,22 +633,20 @@ class TextField(Field):
         # the One True Text Format (TM).
         return (self.ParseTextValue(qm.convert_from_dos_text(request[name])),
                 0)
-    
 
     def ParseTextValue(self, value):
 
         return self.Validate(value)
 
-    
     def GetValueFromDomNode(self, node, attachment_store):
 
         # Make sure 'node' is a '<text>' element.
         if node.nodeType != xml.dom.Node.ELEMENT_NODE \
            or node.tagName != "text":
             raise qm.QMException(qm.error("dom wrong tag for field",
-                           name=self.GetName(),
-                           right_tag="text",
-                           wrong_tag=node.tagName))
+                                          name=self.GetName(),
+                                          right_tag="text",
+                                          wrong_tag=node.tagName))
         return self.Validate(xmlutil.get_dom_text(node))
 
 
@@ -689,7 +661,7 @@ class TupleField(Field):
     example, '["abc", 3]' would be a valid value for a 'TupleField'
     containing a 'TextField' and an 'IntegerField'."""
 
-    def __init__(self, name = "", fields = None, **properties):
+    def __init__(self, name="", fields=None, **properties):
         """Construct a new 'TupleField'.
 
         'name' -- The name of the field.
@@ -702,7 +674,6 @@ class TupleField(Field):
         self.__fields = fields == None and [] or fields
         default_value = [f.GetDefaultValue() for f in self.__fields]
         Field.__init__(self, name, default_value, **properties)
-
 
     def GetHelp(self):
 
@@ -718,32 +689,29 @@ class TupleField(Field):
 
         return help
 
-
     def GetSubfields(self):
 
         return self.__fields
 
-    
-    ### Output methods.
+    # Output methods.
 
-    def FormatValueAsHtml(self, server, value, style, name = None):
+    def FormatValueAsHtml(self, server, value, style, name=None):
 
         # Use the default name if none is specified.
         if name is None:
             name = self.GetHtmlFormFieldName()
-            
+
         # Format the field as a multi-column table.
         html = '<table border="0" cellpadding="0">\n <tr>\n'
         for f, v in map(None, self.__fields, value):
             element_name = name + "_" + f.GetName()
             html += "  <td><b>" + f.GetTitle() + "</b>:</td>\n"
-            html += ("  <td>\n" 
+            html += ("  <td>\n"
                      + f.FormatValueAsHtml(server, v, style, element_name)
                      + "  </td>\n")
         html += " </tr>\n</table>\n"
 
         return html
-
 
     def MakeDomNodeForValue(self, value, document):
 
@@ -753,14 +721,13 @@ class TupleField(Field):
 
         return element
 
-    ### Input methods.
-    
+    # Input methods.
+
     def Validate(self, value):
 
         assert len(value) == len(self.__fields)
         return list(map(lambda f, v: f.Validate(v),
-                   self.__fields, value))
-
+                        self.__fields, value))
 
     def ParseFormValue(self, request, name, attachment_stores):
 
@@ -776,9 +743,8 @@ class TupleField(Field):
         # Now that we've computed the value of the entire tuple, make
         # sure it is valid.
         value = self.Validate(value)
-        
+
         return (value, redisplay)
-            
 
     def GetValueFromDomNode(self, node, attachment_store):
 
@@ -787,9 +753,8 @@ class TupleField(Field):
             values.append(f.GetValueFromDomNode(element, attachment_store))
 
         return self.Validate(values)
-    
 
-    
+
 class DictionaryField(Field):
     """A 'DictionaryField' maps keys to values."""
 
@@ -805,39 +770,37 @@ class DictionaryField(Field):
         self.__value_field = value_field
         super().__init__(**properties)
 
-
     def GetHelp(self):
 
         help = """
         A dictionary field. A dictionary maps keys to values. The key type:
         %s
         The value type:
-        %s"""%(self.__key_field.GetHelp(), self.__value_field.GetHelp())
+        %s""" % (self.__key_field.GetHelp(), self.__value_field.GetHelp())
         return help
 
-    
     def GetKeyField(self): return self.__key_field
     def GetValueField(self): return self.__value_field
 
-    ### Output methods.
+    # Output methods.
 
-    def FormatValueAsHtml(self, server, content, style, name = None):
+    def FormatValueAsHtml(self, server, content, style, name=None):
 
         if content is None:
             content = {}
         # Use the default name if none is specified.
         if name is None:
             name = self.GetHtmlFormFieldName()
-            
+
         if style == 'brief' or style == 'full':
             if len(content) == 0:
                 # An empty set.
                 return 'None'
             body = ['<th>%s</th><td>%s</td>\n'
-                    %(self.__key_field.FormatValueAsHtml(server, key, style),
-                      self.__value_field.FormatValueAsHtml(server, value, style))
+                    % (self.__key_field.FormatValueAsHtml(server, key, style),
+                       self.__value_field.FormatValueAsHtml(server, value, style))
                     for (key, value) in content.items()]
-            return '<table><tr>%s</tr>\n</table>\n'%'</tr>\n<tr>'.join(body)
+            return '<table><tr>%s</tr>\n</table>\n' % '</tr>\n<tr>'.join(body)
 
         elif style in ['new', 'edit', 'hidden']:
             html = ''
@@ -857,14 +820,14 @@ class DictionaryField(Field):
                                  % checkbox_name)
                     element_name = name + '_key_%d' % element_number
                     html += ('   <th>%s</th>\n'
-                             %self.__key_field.FormatValueAsHtml(server, key,
-                                                                 style,
-                                                                 element_name))
+                             % self.__key_field.FormatValueAsHtml(server, key,
+                                                                  style,
+                                                                  element_name))
                     element_name = name + '_value_%d' % element_number
                     html += ('   <td>%s</td>\n'
-                             %self.__value_field.FormatValueAsHtml(server, value,
-                                                                   style,
-                                                                   element_name))
+                             % self.__value_field.FormatValueAsHtml(server, value,
+                                                                    style,
+                                                                    element_name))
                     html += '  </tr>\n'
                     element_number += 1
                 html += ' </tbody>\n</table>\n'
@@ -894,32 +857,30 @@ class DictionaryField(Field):
                          % (name, name, name, name))
             return html
 
-
     def MakeDomNodeForValue(self, value, document):
 
         element = document.createElement('dictionary')
         for k, v in value.items():
             item = element.appendChild(document.createElement('item'))
             item.appendChild(self.__key_field.MakeDomNodeForValue(k, document))
-            item.appendChild(self.__value_field.MakeDomNodeForValue(v, document))
+            item.appendChild(
+                self.__value_field.MakeDomNodeForValue(v, document))
         return element
 
+    # Input methods.
 
-    ### Input methods.
-    
     def Validate(self, value):
 
         valid = {}
         for k, v in list(value.items()):
-            valid[self.__key_field.Validate(k)] = self.__value_field.Validate(v)
+            valid[self.__key_field.Validate(
+                k)] = self.__value_field.Validate(v)
 
         return valid
-
 
     def ParseTextValue(self, value):
 
         raise NotImplementedError
-
 
     def ParseFormValue(self, request, name, attachment_stores):
 
@@ -930,12 +891,12 @@ class DictionaryField(Field):
 
         for i in range(int(request[name + '_count'])):
             if not (action == 'remove'
-                    and request.get(name + '_%d_remove'%i) == 'on'):
+                    and request.get(name + '_%d_remove' % i) == 'on'):
                 key, rk = self.__key_field.ParseFormValue(request,
-                                                          name + '_key_%d'%i,
+                                                          name + '_key_%d' % i,
                                                           attachment_stores)
                 value, rv = self.__value_field.ParseFormValue(request,
-                                                              name + '_value_%d'%i,
+                                                              name + '_value_%d' % i,
                                                               attachment_stores)
                 content[key] = value
                 if rk or rv:
@@ -951,16 +912,15 @@ class DictionaryField(Field):
             del request[n]
 
         content = self.Validate(content)
-        
+
         if action == 'add':
             redisplay = 1
             content[self.__key_field.GetDefaultValue()] =\
-            self.__value_field.GetDefaultValue()
+                self.__value_field.GetDefaultValue()
         elif action == 'remove':
             redisplay = 1
 
         return (content, redisplay)
-            
 
     def GetValueFromDomNode(self, node, attachment_store):
 
@@ -973,12 +933,11 @@ class DictionaryField(Field):
                             if c.nodeType == xml.dom.Node.ELEMENT_NODE]
                 values[self.__key_field.GetValueFromDomNode
                        (children[0], attachment_store)] =\
-                       self.__value_field.GetValueFromDomNode(children[1],
-                                                              attachment_store)
+                    self.__value_field.GetValueFromDomNode(children[1],
+                                                           attachment_store)
         return self.Validate(values)
-    
 
-    
+
 class SetField(Field):
     """A field containing zero or more instances of some other field.
 
@@ -987,7 +946,7 @@ class SetField(Field):
 
     The default field value is set to an empty set."""
 
-    def __init__(self, contained, not_empty_set = "false", default_value = None,
+    def __init__(self, contained, not_empty_set="false", default_value=None,
                  **properties):
         """Create a set field.
 
@@ -1010,7 +969,7 @@ class SetField(Field):
         super().__init__(
             contained.GetName(),
             default_value or [],
-            title = contained.GetTitle(),
+            title=contained.GetTitle(),
             **properties)
 
         # A set field may not contain a set field.
@@ -1022,7 +981,6 @@ class SetField(Field):
         self.__contained = contained
         self.__not_empty_set = not_empty_set == "true"
 
-
     def GetHelp(self):
         return """
         A set field.  A set contains zero or more elements, all of the
@@ -1030,11 +988,9 @@ class SetField(Field):
 
         """ + self.__contained.GetHelp()
 
-
     def GetSubfields(self):
 
         return (self.__contained,)
-    
 
     def GetHtmlHelp(self, edit=0):
         help = Field.GetHtmlHelp(self)
@@ -1053,14 +1009,14 @@ class SetField(Field):
             """
         return help
 
-    ### Output methods.
-    
+    # Output methods.
+
     def FormatValueAsText(self, value, columns=72):
         # If the set is empty, indicate this specially.
         if len(value) == 0:
             return "None"
         # Format each element of the set, and join them into a
-        # comma-separated list. 
+        # comma-separated list.
         contained_field = self.__contained
         formatted_items = []
         for item in value:
@@ -1068,7 +1024,6 @@ class SetField(Field):
             formatted_items.append(repr(formatted_item))
         result = "[ " + string.join(formatted_items, ", ") + " ]"
         return qm.common.wrap_lines(result, columns)
-
 
     def FormatValueAsHtml(self, server, value, style, name=None):
         # Use default value if requested.
@@ -1085,7 +1040,7 @@ class SetField(Field):
                 return "None"
             formatted \
                 = [contained_field.FormatValueAsHtml(server,
-                                                                  v, style) for v in value]
+                                                     v, style) for v in value]
             if style == "brief":
                 # In the brief style, list elements separated by commas.
                 separator = ", "
@@ -1108,9 +1063,9 @@ class SetField(Field):
                     checkbox_name = element_name + "_remove"
                     if style == "edit":
                         html += \
-                           ('<input type="checkbox" name="%s" /></td>\n'
-                            '   <td>\n'
-                            % checkbox_name)
+                            ('<input type="checkbox" name="%s" /></td>\n'
+                             '   <td>\n'
+                             % checkbox_name)
                     html += contained_field.FormatValueAsHtml(server,
                                                               element,
                                                               style,
@@ -1144,7 +1099,6 @@ class SetField(Field):
                          % (name, name, name, name))
             return html
 
-
     def MakeDomNodeForValue(self, value, document):
 
         # Create a set element.
@@ -1158,36 +1112,36 @@ class SetField(Field):
             element.appendChild(item_node)
         return element
 
-    ### Input methods.
-    
+    # Input methods.
+
     def Validate(self, value):
 
         # If this field has the not_empty_set property set, make sure
         # the value complies.
         if self.__not_empty_set and len(value) == 0:
             raise ValueError(qm.error("empty set field value",
-                           field_title=self.GetTitle())) 
+                                      field_title=self.GetTitle()))
         # Assume 'value' is a sequence.  Copy it, simultaneously
         # validating each element in the contained field.
         return [self.__contained.Validate(v) for v in value]
-
 
     def ParseTextValue(self, value):
 
         def invalid(tok):
             """Raise an exception indicating a problem with 'value'.
-            
+
             'tok' -- A token indicating the position of the problem.
 
             This function does not return; instead, it raises an
             appropriate exception."""
 
-            raise qm.QMException(qm.error("invalid set value", start = value[tok[2][1]:]))
-            
+            raise qm.QMException(
+                qm.error("invalid set value", start=value[tok[2][1]:]))
+
         # Use the Python parser to handle the elements of the set.
         s = io.StringIO(value)
         g = tokenize.generate_tokens(s.readline)
-        
+
         # Read the opening square bracket.
         tok = next(g)
         if tok[0] != tokenize.OP or tok[1] != "[":
@@ -1222,13 +1176,12 @@ class SetField(Field):
             invalid(tok)
 
         return self.Validate(elements)
-        
-                       
+
     def ParseFormValue(self, request, name, attachment_stores):
 
         values = []
         redisplay = 0
-        
+
         # See if the user wants to add or remove elements from the set.
         action = request[name]
         # Loop over the entries for each of the elements, adding them to
@@ -1246,7 +1199,7 @@ class SetField(Field):
                 if r:
                     redisplay = 1
             element += 1
-        
+
         # Remove entries from the request that might cause confusion
         # when the page is redisplayed.
         names = []
@@ -1258,7 +1211,7 @@ class SetField(Field):
 
         # Validate the values.
         values = self.Validate(values)
-        
+
         # If the user requested another element, add to the set.
         if action == "add":
             redisplay = 1
@@ -1274,24 +1227,22 @@ class SetField(Field):
 
         return (values, redisplay)
 
-
     def GetValueFromDomNode(self, node, attachment_store):
         # Make sure 'node' is a '<set>' element.
         if node.nodeType != xml.dom.Node.ELEMENT_NODE \
            or node.tagName != "set":
             raise qm.QMException(qm.error("dom wrong tag for field",
-                           name=self.GetName(),
-                           right_tag="set",
-                           wrong_tag=node.tagName))
+                                          name=self.GetName(),
+                                          right_tag="set",
+                                          wrong_tag=node.tagName))
         # Use the contained field to extract values for the children of
         # this node, which are the set elements.
         contained_field = self.__contained
-        fn = lambda n, f=contained_field, s=attachment_store: \
-             f.GetValueFromDomNode(n, s)
+        def fn(n, f=contained_field, s=attachment_store): return \
+            f.GetValueFromDomNode(n, s)
         values = list(map(fn,
-                     [n for n in node.childNodes if n.nodeType == xml.dom.Node.ELEMENT_NODE]))
+                          [n for n in node.childNodes if n.nodeType == xml.dom.Node.ELEMENT_NODE]))
         return self.Validate(values)
-
 
 
 ########################################################################
@@ -1309,7 +1260,7 @@ class UploadAttachmentPage(web.DtmlPage):
 
         'attachment_store' -- The AttachmentStore in which the new
         attachment will be placed.
-        
+
         'field_name' -- The user-visible name of the field for which an
         attachment is being uploaded.
 
@@ -1332,12 +1283,10 @@ class UploadAttachmentPage(web.DtmlPage):
         self.summary_field_name = summary_field_name
         self.in_set = in_set
 
-
     def MakeSubmitUrl(self):
         """Return the URL for submitting this form."""
 
         return self.request.copy(AttachmentField.upload_url).AsUrl()
-
 
 
 class AttachmentField(Field):
@@ -1369,15 +1318,13 @@ class AttachmentField(Field):
 
     """
 
-
-    def __init__(self, name = "", **properties):
+    def __init__(self, name="", **properties):
         """Create an attachment field.
 
         Sets the default value of the field to 'None'."""
 
-        # Perform base class initialization. 
+        # Perform base class initialization.
         Field.__init__(*(self, name, None), **properties)
-
 
     def GetHelp(self):
         return """
@@ -1388,7 +1335,6 @@ class AttachmentField(Field):
 
         An attachment need not be provided.  The field may be left
         empty."""
-
 
     def GetHtmlHelp(self, edit=0):
         help = Field.GetHtmlHelp(self)
@@ -1410,24 +1356,23 @@ class AttachmentField(Field):
             <i>Clear</i> button.</p>
             """
         return help
-    
-    ### Output methods.
-    
+
+    # Output methods.
+
     def FormatValueAsText(self, value, columns=72):
 
         return self._FormatSummary(value)
 
-
     def FormatValueAsHtml(self, server, value, style, name=None):
-        
+
         field_name = self.GetName()
 
         if value is None:
             # The attachment field value may be 'None', indicating no
-            # attachment. 
+            # attachment.
             pass
         elif isinstance(value, attachment.Attachment):
-            location = value.GetLocation() 
+            location = value.GetLocation()
             mime_type = value.GetMimeType()
             description = value.GetDescription()
             file_name = value.GetFileName()
@@ -1451,8 +1396,8 @@ class AttachmentField(Field):
             # slash character.  So, we add this bogus-looking argument
             # to fool the browser into using our file name.
             download_url = download_url + \
-                           "&=/" + urllib.parse.quote_plus(file_name)
-            
+                "&=/" + urllib.parse.quote_plus(file_name)
+
             result = '<a href="%s">%s</a>' \
                      % (download_url, description)
             # For the full style, display the MIME type.
@@ -1480,7 +1425,7 @@ class AttachmentField(Field):
             # attachment data should be uploaded already.  The uploaded
             # attachment data is stored in the temporary attachment
             # area; it's copied into the IDB when the issue revision is
-            # submitted. 
+            # submitted.
 
             summary_field_name = "_attachment" + name
 
@@ -1504,9 +1449,9 @@ class AttachmentField(Field):
                                      self.GetTitle(),
                                      name,
                                      summary_field_name)()
-            
+
             # Generate controls for this form.
-            
+
             # A text control for the user-visible summary of the
             # attachment.  The "readonly" property isn't supported in
             # Netscape, so prevent the user from typing into the form by
@@ -1551,10 +1496,8 @@ class AttachmentField(Field):
         else:
             raise ValueError(style)
 
-
     def MakeDomNodeForValue(self, value, document):
         return attachment.make_dom_node(value, document)
-
 
     def _FormatSummary(self, attachment):
         """Generate a user-friendly summary for 'attachment'.
@@ -1570,16 +1513,15 @@ class AttachmentField(Field):
                       attachment.GetFileName(),
                       attachment.GetMimeType())
 
+    # Input methods.
 
-    ### Input methods.
-        
     def Validate(self, value):
 
         # The value should be an instance of 'Attachment', or 'None'.
         if value != None and not isinstance(value, attachment.Attachment):
-            raise ValueError("the value of an attachment field must be an 'Attachment'")
+            raise ValueError(
+                "the value of an attachment field must be an 'Attachment'")
         return value
-
 
     def ParseFormValue(self, request, name, attachment_stores):
 
@@ -1603,16 +1545,15 @@ class AttachmentField(Field):
                                       store)
         return (self.Validate(value), 0)
 
-
     def GetValueFromDomNode(self, node, attachment_store):
 
         # Make sure 'node' is an "attachment" element.
         if node.nodeType != xml.dom.Node.ELEMENT_NODE \
            or node.tagName != "attachment":
             raise qm.QMException(qm.error("dom wrong tag for field",
-                           name=self.GetName(),
-                           right_tag="attachment",
-                           wrong_tag=node.tagName))
+                                          name=self.GetName(),
+                                          right_tag="attachment",
+                                          wrong_tag=node.tagName))
         return self.Validate(attachment.from_dom_node(node, attachment_store))
 
 
@@ -1634,8 +1575,7 @@ class ChoiceField(TextField):
 
         raise NotImplementedError
 
-
-    def FormatValueAsHtml(self, server, value, style, name = None):
+    def FormatValueAsHtml(self, server, value, style, name=None):
 
         if style not in ("new", "edit"):
             return qm.fields.TextField.FormatValueAsHtml(self, server,
@@ -1661,7 +1601,6 @@ class ChoiceField(TextField):
         result += "</select>\n"
 
         return result
-    
 
     def Validate(self, value):
 
@@ -1670,8 +1609,7 @@ class ChoiceField(TextField):
             raise ValueError("No choice specified for %s." % self.GetTitle())
         return value
 
-        
-        
+
 class EnumerationField(ChoiceField):
     """A field that contains an enumeral value.
 
@@ -1685,7 +1623,7 @@ class EnumerationField(ChoiceField):
     ordered by value."""
 
     def __init__(self,
-                 name = "",
+                 name="",
                  default_value=None,
                  enumerals=[],
                  **properties):
@@ -1704,11 +1642,10 @@ class EnumerationField(ChoiceField):
         if not default_value in enumerals and len(enumerals) > 0:
             default_value = enumerals[0]
         # Perform base class initialization.
-        super().__init__(name, default_value, 
-                                               **properties)
+        super().__init__(name, default_value,
+                         **properties)
         # Remember the enumerals.
         self.__enumerals = enumerals
-
 
     def GetItems(self):
         """Return a sequence of enumerals.
@@ -1717,7 +1654,6 @@ class EnumerationField(ChoiceField):
         the appropriate order."""
 
         return self.__enumerals
-
 
     def GetHelp(self):
         enumerals = self.GetItems()
@@ -1734,29 +1670,27 @@ class EnumerationField(ChoiceField):
         ''' % str(self.GetDefaultValue())
         return help
 
-    ### Output methods.
-    
+    # Output methods.
+
     def MakeDomNodeForValue(self, value, document):
 
         # Store the name of the enumeral.
-        return xmlutil.create_dom_text_element(document, "enumeral", 
+        return xmlutil.create_dom_text_element(document, "enumeral",
                                                str(value))
 
+    # Input methods.
 
-    ### Input methods.
-    
     def GetValueFromDomNode(self, node, attachment_store):
 
         # Make sure 'node' is an '<enumeral>' element.
         if node.nodeType != xml.dom.Node.ELEMENT_NODE \
            or node.tagName != "enumeral":
             raise qm.QMException(qm.error("dom wrong tag for field",
-                           name=self.GetName(),
-                           right_tag="enumeral",
-                           wrong_tag=node.tagName))
+                                          name=self.GetName(),
+                                          right_tag="enumeral",
+                                          wrong_tag=node.tagName))
         # Extract the value.
         return self.Validate(xmlutil.get_dom_text(node))
-
 
 
 class BooleanField(EnumerationField):
@@ -1764,12 +1698,11 @@ class BooleanField(EnumerationField):
 
     The enumeration contains two values: true and false."""
 
-    def __init__(self, name = "", default_value = None, **properties):
+    def __init__(self, name="", default_value=None, **properties):
 
         # Construct the base class.
         EnumerationField.__init__(self, name, default_value,
                                   ["true", "false"], **properties)
-
 
     def Validate(self, value):
 
@@ -1778,7 +1711,7 @@ class BooleanField(EnumerationField):
         else:
             value = "false"
         return super().Validate(value)
-        
+
 
 ########################################################################
 
@@ -1790,7 +1723,7 @@ class TimeField(IntegerField):
     one-second precision.  User representations of 'TimeField' fields
     show one-minue precision."""
 
-    def __init__(self, name = "", **properties):
+    def __init__(self, name="", **properties):
         """Create a time field.
 
         The field is given a default value for this field is 'None', which
@@ -1799,7 +1732,6 @@ class TimeField(IntegerField):
 
         # Perform base class initalization.
         super().__init__(name, None, **properties)
-
 
     def GetHelp(self):
         if time.daylight:
@@ -1828,14 +1760,13 @@ class TimeField(IntegerField):
             """ % self.FormatValueAsText(default_value)
         return help
 
-    ### Output methods.
-    
+    # Output methods.
+
     def FormatValueAsText(self, value, columns=72):
         if value is None:
             return "now"
         else:
             return qm.common.format_time(value, local_time_zone=1)
-
 
     def FormatValueAsHtml(self, server, value, style, name=None):
 
@@ -1858,13 +1789,12 @@ class TimeField(IntegerField):
         else:
             raise ValueError(style)
 
-    ### Input methods.
-        
+    # Input methods.
+
     def ParseTextValue(self, value):
 
         return self.Validate(qm.common.parse_time(value,
                                                   default_local_time_zone=1))
-
 
     def GetDefaultValue(self):
 
@@ -1875,7 +1805,6 @@ class TimeField(IntegerField):
         return int(time.time())
 
 
-
 class PythonField(Field):
     """A 'PythonField' stores a Python value.
 
@@ -1884,10 +1813,10 @@ class PythonField(Field):
     where the value of the field is specified programatically by the
     system."""
 
-    def __init__(self, name = "", default_value = None):
+    def __init__(self, name="", default_value=None):
 
-        Field.__init__(self, name, default_value, computed = "true")
-    
+        Field.__init__(self, name, default_value, computed="true")
+
 ########################################################################
 # Local Variables:
 # mode: python

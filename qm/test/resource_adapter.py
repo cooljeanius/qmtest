@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest ResourceAdapter class.
 #
-# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -23,6 +23,7 @@ from qm.test.resource import Resource
 # Classes
 ########################################################################
 
+
 class ResourceAdapter(Resource):
     """A 'ResourceAdapter' converts test classes to resource classes.
 
@@ -32,8 +33,6 @@ class ResourceAdapter(Resource):
     'Test' class 'Run' method.  The 'CleanUp' action is empty."""
 
     def SetUp(self, context, result):
-        
+
         # To set up the resource, just run the underlying test class.
         self.Run(context, result)
-
-    

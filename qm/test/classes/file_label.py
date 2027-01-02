@@ -7,7 +7,7 @@
 # Contents:
 #   FileLabel
 #
-# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -22,6 +22,7 @@ from qm.label import *
 ########################################################################
 # Classes
 ########################################################################
+
 
 class FileLabel(Label):
     """A 'FileLabel' is a 'Label' that uses the filesystem's naming scheme.
@@ -42,8 +43,7 @@ class FileLabel(Label):
         last is treated as a basename."""
 
         return self.__class__(os.path.join(*(self._label,) + labels))
-    
-        
+
     def Split(self):
         """Split the label into a pair '(directory, basename)'.
 
@@ -55,7 +55,6 @@ class FileLabel(Label):
 
         return os.path.split(self._label)
 
-
     def Basename(self):
         """Return the basename for the label.
 
@@ -64,8 +63,7 @@ class FileLabel(Label):
         'l.split()[1]'."""
 
         return os.path.basename(self._label)
-    
-    
+
     def Dirname(self):
         """Return the directory name for the 'label'.
 

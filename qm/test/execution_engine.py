@@ -7,7 +7,7 @@
 # Contents:
 #   ExecutionEngine
 #
-# Copyright (c) 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -37,10 +37,9 @@ from .result import *
 # Classes
 ########################################################################
 
+
 class TerminationRequested(qm.common.QMException):
     """A target requested termination of the test loop."""
-    
-
 
 
 class ExecutionEngine:
@@ -55,7 +54,6 @@ class ExecutionEngine:
     based on which targets are idle and which are not.  Therefore, the
     testing load should be reasonably well balanced, even across a
     heterogeneous network of testing machines."""
-
 
     class __TestStatus:
         """A '__TestStatus' indicates whether or not a test has been run.
@@ -107,22 +105,19 @@ class ExecutionEngine:
             self.outcome = None
             self.dependants = None
 
-
         def GetState(self):
             """Return the state of this test.
 
             returns -- The state of this test, using the representation
             documented above."""
-            
+
             return self.outcome
-        
-        
+
         def NoteQueued(self):
             """Place the test into the "queued" state."""
 
             assert self.outcome is None
             self.outcome = self.QUEUED
-
 
         def HasBeenQueued(self):
             """Returns true if the test was ever queued.
@@ -133,13 +128,11 @@ class ExecutionEngine:
 
             return self.outcome == self.QUEUED or self.HasBeenReady()
 
-
         def NoteReady(self):
             """Place the test into the "ready" state."""
 
             assert self.outcome is self.QUEUED
             self.outcome = self.READY
-            
 
         def HasBeenReady(self):
             """Returns true if the test was ever ready.
@@ -149,7 +142,6 @@ class ExecutionEngine:
 
             return self.outcome == self.READY or self.IsFinished()
 
-
         def IsFinished(self):
             """Returns true if the test is in the "finished" state.
 
@@ -158,7 +150,6 @@ class ExecutionEngine:
             return not (self.outcome is None
                         or self.outcome is self.READY
                         or self.outcome is self.QUEUED)
-
 
         def NoteDependant(self, test_id):
             """Note that 'test_id' depends on 'self'.
@@ -171,7 +162,6 @@ class ExecutionEngine:
             else:
                 self.dependants.append(test_id)
 
-
     # Every target is in one of three states: busy, idle, or starving.
     # A busy target is running tests, an idle target is ready to run
     # tests, and a starving target is ready to run tests, but no tests
@@ -180,22 +170,21 @@ class ExecutionEngine:
     __TARGET_BUSY = "BUSY"
     __TARGET_STARVING = "STARVING"
 
-
     def __init__(self,
                  database,
                  test_ids,
                  context,
                  targets,
-                 result_streams = None,
-                 expectations = None):
+                 result_streams=None,
+                 expectations=None):
         """Set up a test run.
 
         'database' -- The 'Database' containing the tests that will be
         run.
-        
+
         'test_ids' -- A sequence of IDs of tests to run.  Where
         possible, the tests are started in the order specified.
-        
+
         'context' -- The context object to use when running tests.
 
         'targets' -- A sequence of 'Target' objects, representing
@@ -217,21 +206,20 @@ class ExecutionEngine:
         if expectations is not None:
             self.__expectations = expectations
         else:
-            self.__expectations = ExpectationDatabase(test_database = database)
+            self.__expectations = ExpectationDatabase(test_database=database)
 
         # There are no input handlers.
         self.__input_handlers = {}
-        
+
         # There are no responses from the targets yet.
         self.__response_queue = qm.queue.Queue(0)
         # There no pending or ready tests yet.
         self.__running = 0
 
         self.__any_unexpected_outcomes = 0
-        
+
         # Termination has not yet been requested.
         self.__terminated = 0
-        
 
     def RequestTermination(self):
         """Request that the execution engine stop executing tests.
@@ -243,7 +231,6 @@ class ExecutionEngine:
         self._Trace("Test loop termination requested.")
         self.__terminated = 1
 
-
     def _IsTerminationRequested(self):
         """Returns true if termination has been requested.
 
@@ -252,7 +239,6 @@ class ExecutionEngine:
         gracefully."""
 
         return self.__terminated
-    
 
     def Run(self):
         """Run the tests.
@@ -292,7 +278,7 @@ class ExecutionEngine:
             self._Trace("Checking for final responses.")
             while self.__CheckForResponse(wait=0):
                 pass
-            
+
             # Let all of the result streams know that the test run is
             # complete.
             end_time_str = qm.common.format_time_iso()
@@ -301,7 +287,6 @@ class ExecutionEngine:
                 rs.Summarize()
 
         return self.__any_unexpected_outcomes
-
 
     def AddInputHandler(self, fd, function):
         """Add an input handler for 'fd'.
@@ -314,7 +299,6 @@ class ExecutionEngine:
         is available, it will call 'function' passing it 'fd'."""
 
         self.__input_handlers[fd] = function
-        
 
     def _RunTests(self):
 
@@ -343,13 +327,13 @@ class ExecutionEngine:
         for target in self.__targets:
             self.__target_state[target] = self.__TARGET_IDLE
         self.__has_idle_targets = 1
-        
+
         # Figure out what target groups are available.
         self.__target_groups = {}
         for target in self.__targets:
             self.__target_groups[target.GetGroup()] = None
         self.__target_groups = list(self.__target_groups.keys())
-        
+
         # A hash-table indicating whether or not a particular target
         # pattern is matched by any of our targets.
         self.__pattern_ok = {}
@@ -358,7 +342,7 @@ class ExecutionEngine:
         # A map from target patterns to lists of test descriptors ready
         # to run.
         self.__target_pattern_queues = {}
-        
+
         while self.__num_tests_started < num_tests:
             # If the user interrupted QMTest, stop executing tests.
             if self._IsTerminationRequested():
@@ -402,7 +386,6 @@ class ExecutionEngine:
         while self.__running:
             self.__CheckForResponse(wait=1)
 
-
     def __FeedTarget(self, target):
         """Run a test on 'target'
 
@@ -426,7 +409,7 @@ class ExecutionEngine:
             if descriptor is None:
                 # There really are no more tests ready to run.
                 return 0
-                
+
         target_name = target.GetName()
         test_id = descriptor.GetId()
         self._Trace("Running %s on %s" % (test_id, target_name))
@@ -436,12 +419,11 @@ class ExecutionEngine:
         target.RunTest(descriptor, self.__context)
         return 1
 
-
     def __FindRunnableTest(self, target):
         """Return a test that is ready to run.
 
         'target' -- The 'Target' on which the test will run.
-        
+
         returns -- the 'TestDescriptor' for the next available ready
         test, or 'None' if no test could be found that will run on
         'target'.
@@ -485,9 +467,8 @@ class ExecutionEngine:
                     if new_test_id in self.__ids_on_stack:
                         self._Trace("Cycle detected (%s)"
                                     % (new_test_id,))
-                        self.__AddUntestedResult \
-                                 (new_test_id,
-                                  qm.message("dependency cycle"))
+                        self.__AddUntestedResult(new_test_id,
+                                                 qm.message("dependency cycle"))
                     continue
                 else:
                     self.__AddTestToStack(new_test_id)
@@ -518,7 +499,7 @@ class ExecutionEngine:
                 if prereqs:
                     for p in prereqs:
                         self.__statuses[p].NoteDependant(test_id)
-                    # Keep looking for a runnable test.                        
+                    # Keep looking for a runnable test.
                     continue
 
                 # This test is ready to run.  See if it can run on
@@ -528,10 +509,9 @@ class ExecutionEngine:
                     # run on another target.
                     self.__AddToTargetPatternQueue(descriptor)
                     continue
-                    
+
                 self.__statuses[descriptor.GetId()].NoteReady()
                 return descriptor
-
 
     def __AddTestToStack(self, test_id):
         """Adds 'test_id' to the stack of current tests.
@@ -539,7 +519,7 @@ class ExecutionEngine:
         returns -- True if the test was added to the stack; false if the
         test could not be loaded.  In the latter case, an 'UNTESTED'
         result is recorded for the test."""
-        
+
         self._Trace("Trying to add %s to stack" % test_id)
 
         # Update test status.
@@ -559,10 +539,10 @@ class ExecutionEngine:
                 self.__AddUntestedResult(
                     test_id,
                     qm.message("prerequisite not in database",
-                               prerequisite = p)
-                    )
+                               prerequisite=p)
+                )
                 return 0
-        
+
         # Ignore prerequisites that are not going to be run at all.
         prereqs_iter = iter(descriptor.GetPrerequisites())
         relevant_prereqs = list(filter(self.__statuses.has_key, prereqs_iter))
@@ -573,7 +553,6 @@ class ExecutionEngine:
 
         return 1
 
-        
     def __AddToTargetPatternQueue(self, descriptor):
         """A a test to the appropriate target pattern queue.
 
@@ -605,12 +584,11 @@ class ExecutionEngine:
         queue = self.__target_pattern_queues.setdefault(pattern, [])
         queue.append(descriptor)
 
-
     def __GetPendingPrerequisites(self, descriptor):
         """Return pending prerequisite tests for 'descriptor'.
 
         'descriptor' -- A 'TestDescriptor'.
-        
+
         returns -- A list of prerequisite test ids that have to
         complete, or 'None' if one of the prerequisites had an
         unexpected outcome."""
@@ -630,12 +608,11 @@ class ExecutionEngine:
                 prereq_outcome = prereq_status.outcome
                 if outcome != prereq_outcome:
                     # Failed prerequisite.
-                    self.__AddUntestedResult \
-                        (descriptor.GetId(),
-                         qm.message("failed prerequisite"),
-                         {'qmtest.prequisite': prereq_id,
-                          'qmtest.outcome': prereq_outcome,
-                          'qmtest.expected_outcome': outcome })
+                    self.__AddUntestedResult(descriptor.GetId(),
+                                             qm.message("failed prerequisite"),
+                                             {'qmtest.prequisite': prereq_id,
+                                              'qmtest.outcome': prereq_outcome,
+                                              'qmtest.expected_outcome': outcome})
                     return None
             else:
                 # This prerequisite has not yet completed.
@@ -643,10 +620,9 @@ class ExecutionEngine:
 
         return needed
 
-
     def __AddResult(self, result):
         """Report the result of running a test or resource.
-        
+
         'result' -- A 'Result' object representing the result of running
         a test or resource."""
 
@@ -678,7 +654,7 @@ class ExecutionEngine:
             self._Trace("Target is now idle.\n")
             self.__target_state[target] = self.__TARGET_IDLE
             self.__has_idle_targets = 1
-            
+
         # Only tests have expectations or scheduling dependencies.
         if result.GetKind() == Result.TEST:
             # Record the outcome for this test.
@@ -706,7 +682,7 @@ class ExecutionEngine:
             # Check for unexpected outcomes.
             if result.GetKind() == Result.TEST:
                 if (self.__expectations.Lookup(id).GetOutcome()
-                    != result.GetOutcome()):
+                        != result.GetOutcome()):
                     self.__any_unexpected_outcomes = 1
 
             # Any targets that were starving may now be able to find
@@ -714,14 +690,13 @@ class ExecutionEngine:
             for t in self.__targets:
                 if self.__target_state[t] == self.__TARGET_STARVING:
                     self.__target_state[t] = self.__TARGET_IDLE
-            
+
         # Output a trace message.
         self._Trace("Writing result for %s to streams." % id)
 
         # Report the result.
         for rs in self.__result_streams:
             rs.WriteResult(result)
-
 
     def __CheckForResponse(self, wait):
         """See if any of the targets have completed a task.
@@ -738,7 +713,7 @@ class ExecutionEngine:
                 result = self.__response_queue.get(0)
                 # Output a trace message.
                 self._Trace("Got %s result for %s from queue."
-                             % (result.GetKind(), result.GetId()))
+                            % (result.GetKind(), result.GetId()))
                 # Record the result.
                 self.__AddResult(result)
                 if result.GetKind() == Result.TEST:
@@ -752,24 +727,23 @@ class ExecutionEngine:
                 # be thrown.
                 if not wait:
                     return None
-                
+
                 # Give other threads and processes a chance to run.
                 if self.__input_handlers:
                     # See if there is any input that might indicate that
                     # work has been done.
                     fds = list(self.__input_handlers.keys())
-                    fds = select.select (fds, [], [], 0.1)[0]
+                    fds = select.select(fds, [], [], 0.1)[0]
                     for fd in fds:
                         self.__input_handlers[fd](fd)
                 else:
                     time.sleep(0.1)
-                
+
                 # There may be a response now.
                 continue
 
-
     def __AddUntestedResult(self, test_name, cause, annotations={},
-                            exc_info = None):
+                            exc_info=None):
         """Add a 'Result' indicating that 'test_name' was not run.
 
         'test_name' -- The label for the test that could not be run.
@@ -787,15 +761,14 @@ class ExecutionEngine:
         self.__num_tests_started += 1
 
         # Create and record the result.
-        result = Result(Result.TEST, test_name, annotations = annotations)
+        result = Result(Result.TEST, test_name, annotations=annotations)
         if exc_info:
             result.NoteException(exc_info, cause, Result.UNTESTED)
         else:
             result.SetOutcome(Result.UNTESTED, cause)
         self.__AddResult(result)
 
-
-    ### Utility methods.
+    # Utility methods.
 
     def __GetTestDescriptor(self, test_id):
         """Return the 'TestDescriptor' for 'test_id'.
@@ -811,10 +784,9 @@ class ExecutionEngine:
         except:
             self.__AddUntestedResult(test_id,
                                      "Could not load test.",
-                                     exc_info = sys.exc_info())
+                                     exc_info=sys.exc_info())
             return None
-        
-        
+
     def _Trace(self, message):
         """Write a trace 'message'.
 
@@ -824,7 +796,6 @@ class ExecutionEngine:
             tracer = qm.test.cmdline.get_qmtest().GetTracer()
             tracer.Write(message, "exec")
 
-    
     def _WriteInitialAnnotations(self):
 
         # Calculate annotations.

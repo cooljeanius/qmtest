@@ -7,7 +7,7 @@
 # Contents:
 #   Executable, RedirectedExecutable
 #
-# Copyright (c) 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -42,10 +42,11 @@ else:
     import select
 
     import qm.sigmask
-    
+
 ########################################################################
 # Classes
 #######################################################################
+
 
 class Executable:
     """An 'Executable' is a program that the operating system can run.
@@ -60,8 +61,8 @@ class Executable:
     'Spawn' or 'Run' more than once), so long as the uses are not
     interleaved."""
 
-    def Spawn(self, arguments=[], environment = None, dir = None,
-              path = None, exception_pipe = None):
+    def Spawn(self, arguments=[], environment=None, dir=None,
+              path=None, exception_pipe=None):
         """Spawn the program.
 
         'arguments' -- The sequence of arguments that should be passed
@@ -137,7 +138,7 @@ class Executable:
         # throws an exception our caller can tell that there is no
         # child process to kill.
         self.__child = None
-        
+
         if sys.platform == "win32":
             # Compute the command line.  The Windows API uses a single
             # string as the command line, rather than an array of
@@ -149,7 +150,7 @@ class Executable:
             # first argument is None, we clear path here.
             if not os.path.isabs(path):
                 path = None
-            
+
             # Windows supports wide-characters in the environment, but
             # the Win32 extensions to Python require that all of the
             # entries in the environment be of the same type,
@@ -162,7 +163,7 @@ class Executable:
                 uses_unicode = 0
                 for (k, v) in environment.items():
                     if (isinstance(k, str)
-                        or isinstance(v, str)):
+                            or isinstance(v, str)):
                         uses_unicode = 1
                         break
                 # If there are Unicode strings in the environment,
@@ -172,7 +173,7 @@ class Executable:
                     for (k, v) in environment.items():
                         new_environment[str(k)] = str(v)
                     environment = new_environment
-                        
+
             # Create the child process.
             self.__child \
                 = win32process.CreateProcess(path,
@@ -208,8 +209,8 @@ class Executable:
                         # cannot be pickled, unfortunately, so we
                         # cannot communicate that information.
                         pickle.dump(exc_info[:2],
-                                     os.fdopen(exception_pipe[1], "w"),
-                                     1)
+                                    os.fdopen(exception_pipe[1], "w"),
+                                    1)
                     # Exit without running cleanups.
                     os._exit(1)
 
@@ -219,16 +220,15 @@ class Executable:
         # Nothing will be written to the exception pipe in the parent.
         if exception_pipe:
             os.close(exception_pipe[1])
-            
+
         # Let the parent take any actions required after creating the
         # child.
         self._HandleChild()
-        
+
         return self.__child
 
-
-    def Run(self, arguments=[], environment = None, dir = None,
-            path = None):
+    def Run(self, arguments=[], environment=None, dir=None,
+            path=None):
         """Spawn the program and wait for it to finish.
 
         'arguments' -- The sequence of arguments that should be passed
@@ -274,7 +274,7 @@ class Executable:
 
         # Give the parent a chance to do whatever it needs to do.
         self._DoParent()
-        
+
         # Wait for the child to exit.
         if sys.platform == "win32":
             win32event.WaitForSingleObject(child, win32event.INFINITE)
@@ -296,7 +296,6 @@ class Executable:
 
             return status
 
-        
     def _InitializeParent(self):
         """Initialize the parent process.
 
@@ -310,7 +309,6 @@ class Executable:
         if sys.platform == "win32":
             return win32process.STARTUPINFO()
 
-
     def Kill(self):
         """Kill the child process.
 
@@ -318,13 +316,12 @@ class Executable:
         orderly shutdown.  In other words, 'SIGKILL' is used under
         UNIX, not 'SIGTERM'.  On Windows, 'TerminateProcess' is used,
         and the exit code from the child process will be '1'."""
-        
+
         if sys.platform == "win32":
             win32process.TerminateProcess(self._GetChildPID(), 1)
         else:
             os.kill(self._GetChildPID(), signal.SIGKILL)
 
-                
     def _HandleChild(self):
         """Run in the parent process after the child has been created.
 
@@ -334,8 +331,6 @@ class Executable:
 
         Derived class versions must call this method."""
 
-    
-        
     def _InitializeChild(self):
         """Initialize the child process.
 
@@ -360,11 +355,8 @@ class Executable:
         if self.__dir:
             os.chdir(self.__dir)
 
-
     def _DoParent(self):
         """Perform actions required in the parent after 'Spawn'."""
-
-    
 
     def _GetChildPID(self):
         """Return the process ID for the child process.
@@ -376,14 +368,13 @@ class Executable:
         exception, this value will return 'None'."""
 
         return self.__child
-    
-        
+
     def _CreateCommandLine(self, arguments):
         """Return a string giving the process command line.
 
         arguments -- A sequence of arguments (including argv[0])
         indicating the command to be run.
-        
+
         returns -- A string that could be provided to the shell in
         order to run the command."""
 
@@ -414,7 +405,6 @@ class Executable:
         return command
 
 
-
 class TimeoutExecutable(Executable):
     """A 'TimeoutExecutable' runs for a limited time.
 
@@ -436,14 +426,14 @@ class TimeoutExecutable(Executable):
     provides access to 'CreateJobObject' and related functions, jobs
     will be used to provide functionality similar to UNIX process
     groups.
-    
+
     The 'Run' method will automatically start the monitoring process.
     The 'Spawn' method does not start the monitoring process.  User's
     of 'Spawn' should invoke '_DoParent' in order to start the
     monitoring process.  Derived class '_DoParent' functions should
     call the version defined in this class."""
 
-    def __init__(self, timeout = -1):
+    def __init__(self, timeout=-1):
         """Construct a new 'TimeoutExecutable'.
 
         'timeout' -- The number of seconds that the child is permitted
@@ -454,13 +444,12 @@ class TimeoutExecutable(Executable):
         the 'SIGKILL' signal.)  If the 'timeout' is -2, the child is
         allowed to run forever, but when it terminates the child's
         process group is killed.
-        
+
         If the 'timeout' is -1, this class behaves exactly like
         'Executable'."""
 
         super().__init__()
         self.__timeout = float(timeout)
-        
 
     def _InitializeChild(self):
 
@@ -473,11 +462,10 @@ class TimeoutExecutable(Executable):
 
         super()._InitializeChild()
 
-
     def _HandleChild(self):
 
         super()._HandleChild()
-        
+
         if self.__UseSeparateProcessGroupForChild():
             # Put the child into its own process group.  This step is
             # performed in both the parent and the child; therefore both
@@ -507,7 +495,7 @@ class TimeoutExecutable(Executable):
                 # Make sure that the monitoring process is placed into the
                 # child's process group before the parent process calls
                 # 'waitpid'.  In this way, we are guaranteed that the process
-                # group as the child 
+                # group as the child
                 os.setpgid(self.__monitor_pid, child_pid)
             else:
                 # Put the monitoring process into the child's process
@@ -515,12 +503,11 @@ class TimeoutExecutable(Executable):
                 # this point because either (a) we are in the process
                 # group, or (b) the parent has not yet called waitpid.
                 os.setpgid(0, child_pid)
-                
+
                 # Allow the monitor to exit normally if woken up by SIGHUP.
                 def terminate(signum, frame):
                     os._exit(0)
                 signal.signal(signal.SIGHUP, terminate)
-
 
                 # Close all open file descriptors.  They are not needed
                 # in the monitor process.  Furthermore, when the parent
@@ -541,36 +528,35 @@ class TimeoutExecutable(Executable):
                 try:
                     if self.__timeout >= 0:
                         # Give the child time to run.
-                        time.sleep (self.__timeout)
+                        time.sleep(self.__timeout)
                         # Kill all processes in the child process group.
                         os.kill(0, signal.SIGKILL)
                     else:
                         # This call to select will never terminate.
-                        select.select ([], [], [])
+                        select.select([], [], [])
                 finally:
                     # Exit.  This code is in a finally clause so that
                     # we are guaranteed to get here no matter what.
                     os._exit(0)
         elif self.__timeout >= 0 and sys.platform == "win32":
             # Create a monitoring thread.
-            self.__monitor_thread = Thread(target = self.__Monitor)
+            self.__monitor_thread = Thread(target=self.__Monitor)
             self.__monitor_thread.start()
 
-
-    def Run(self, arguments=[], environment = None, dir = None,
-            path = None):
+    def Run(self, arguments=[], environment=None, dir=None,
+            path=None):
 
         if self.__UseSeparateProcessGroupForChild():
             self.__monitor_pid = None
         elif self.__timeout >= 0 and sys.platform == "win32":
             self.__monitor_thread = None
-            
+
         # Run the process.
         try:
             status = super().Run(arguments,
-                                                        environment,
-                                                        dir,
-                                                        path)
+                                 environment,
+                                 dir,
+                                 path)
             # At this point we tell the monitor to hang up, as we no longer need it.
             if self.__UseSeparateProcessGroupForChild():
                 os.kill(self.__monitor_pid, signal.SIGHUP)
@@ -583,14 +569,14 @@ class TimeoutExecutable(Executable):
                 if self.__monitor_pid is not None:
                     monitor_status = os.waitpid(self.__monitor_pid, 0)[1]
                     if monitor_status != 0 and self.__timeout != -2:
-                        raise qm.common.Timeout(self._CreateCommandLine(arguments))
+                        raise qm.common.Timeout(
+                            self._CreateCommandLine(arguments))
             elif self.__timeout >= 0 and sys.platform == "win32":
                 # Join the monitoring thread.
                 if self.__monitor_thread is not None:
                     self.__monitor_thread.join()
-                
-        return status
 
+        return status
 
     def __UseSeparateProcessGroupForChild(self):
         """Returns true if the child wil be placed in its own process group.
@@ -605,9 +591,8 @@ class TimeoutExecutable(Executable):
             # functionality is not (yet) provided by the Python Win32
             # extensions.
             return 0
-        
-        return self.__timeout >= 0 or self.__timeout == -2
 
+        return self.__timeout >= 0 or self.__timeout == -2
 
     if sys.platform == "win32":
 
@@ -615,7 +600,7 @@ class TimeoutExecutable(Executable):
             """Kill the child if the timeout expires.
 
             This function is run in the monitoring thread."""
-        
+
             # The timeout may be expressed as a floating-point value
             # on UNIX, but it must be an integer number of
             # milliseconds when passed to WaitForSingleObject.
@@ -627,7 +612,6 @@ class TimeoutExecutable(Executable):
             # If the timeout occurred, kill the child process.
             if result == win32con.WAIT_TIMEOUT:
                 self.Kill()
-            
 
 
 class RedirectedExecutable(TimeoutExecutable):
@@ -636,7 +620,7 @@ class RedirectedExecutable(TimeoutExecutable):
     def _InitializeParent(self):
 
         super()._InitializeParent()
-        
+
         # Create a pipe for each of the streams.
         self._stdin_pipe = self._StdinPipe()
         self._stdout_pipe = self._StdoutPipe()
@@ -672,7 +656,7 @@ class RedirectedExecutable(TimeoutExecutable):
             else:
                 startupinfo.hStdOutput = win32file.INVALID_HANDLE_VALUE
             if self._stderr_pipe:
-                startupinfo.hStdError =  self._stderr_pipe[1]
+                startupinfo.hStdError = self._stderr_pipe[1]
                 self._stderr_pipe[0] \
                     = self.__UninheritableHandle(self._stderr_pipe[0])
             elif self._stdout_pipe:
@@ -684,13 +668,12 @@ class RedirectedExecutable(TimeoutExecutable):
                 startupinfo.hStdError = win32file.INVALID_HANDLE_VALUE
 
             return startupinfo
-        
-        
+
     def _InitializeChild(self):
 
         # Let the base class do any initialization required.
         super()._InitializeChild()
-        
+
         # Redirect the standard I/O streams to the pipes.  Python does
         # not provide STDIN_FILENO, STDOUT_FILENO, and STDERR_FILENO,
         # so we must use the file descriptor numbers directly.
@@ -698,12 +681,12 @@ class RedirectedExecutable(TimeoutExecutable):
             os.dup2(self._stdin_pipe[0], 0)
         else:
             os.close(0)
-            
+
         if self._stdout_pipe:
             os.dup2(self._stdout_pipe[1], 1)
         else:
             os.close(1)
-            
+
         if self._stderr_pipe:
             os.dup2(self._stderr_pipe[1], 2)
         elif self._stdout_pipe:
@@ -727,7 +710,6 @@ class RedirectedExecutable(TimeoutExecutable):
             os.close(self._stderr_pipe[0])
             os.close(self._stderr_pipe[1])
 
-
     def _HandleChild(self):
 
         # Close the pipe ends that we do not need.
@@ -744,8 +726,7 @@ class RedirectedExecutable(TimeoutExecutable):
         # in the parent will not return if the monitor process may
         # still have one of the file descriptors open.
         super()._HandleChild()
-        
-        
+
     def _DoParent(self):
 
         super()._DoParent()
@@ -789,24 +770,24 @@ class RedirectedExecutable(TimeoutExecutable):
             # descriptors at this point, _ReadStdout, _ReadStderr, and
             # _WriteStdin can use the same implementations under
             # Windows that they do under UNIX.
-            
+
             if self._stdin_pipe:
                 h = self._stdin_pipe[1]
                 self._stdin_pipe[1] = msvcrt.open_osfhandle(h, 0)
                 h.Detach()
-                stdin_thread = Thread(target = self.__CallUntilNone,
-                                      args = (self._WriteStdin,
-                                              "_stdin_pipe"))
+                stdin_thread = Thread(target=self.__CallUntilNone,
+                                      args=(self._WriteStdin,
+                                            "_stdin_pipe"))
             else:
                 stdin_thread = None
-                
+
             if self._stdout_pipe:
                 h = self._stdout_pipe[0]
                 self._stdout_pipe[0] = msvcrt.open_osfhandle(h, 0)
                 h.Detach()
-                stdout_thread = Thread(target = self.__CallUntilNone,
-                                       args = (self._ReadStdout,
-                                               "_stdout_pipe"))
+                stdout_thread = Thread(target=self.__CallUntilNone,
+                                       args=(self._ReadStdout,
+                                             "_stdout_pipe"))
             else:
                 stdout_thread = None
 
@@ -814,9 +795,9 @@ class RedirectedExecutable(TimeoutExecutable):
                 h = self._stderr_pipe[0]
                 self._stderr_pipe[0] = msvcrt.open_osfhandle(h, 0)
                 h.Detach()
-                stderr_thread = Thread(target = self.__CallUntilNone,
-                                       args = (self._ReadStderr,
-                                               "_stderr_pipe"))
+                stderr_thread = Thread(target=self.__CallUntilNone,
+                                       args=(self._ReadStderr,
+                                             "_stderr_pipe"))
             else:
                 stderr_thread = None
 
@@ -828,14 +809,13 @@ class RedirectedExecutable(TimeoutExecutable):
             for t in stdin_thread, stdout_thread, stderr_thread:
                 if t:
                     t.join()
-            
-        
+
     def _ReadStdout(self):
         """Read from the standard output pipe."""
 
         # Read some data.
         data = os.read(self._stdout_pipe[0], 64 * 1024)
-        
+
         if not data:
             # If there is no new data, end-of-file has been reached.
             os.close(self._stdout_pipe[0])
@@ -844,7 +824,6 @@ class RedirectedExecutable(TimeoutExecutable):
             # Otherwise, add the data to the output we have already
             # collected.
             self.stdout += data
-        
 
     def _ReadStderr(self):
         """Read from the standard error pipe."""
@@ -861,7 +840,6 @@ class RedirectedExecutable(TimeoutExecutable):
             # collected.
             self.stderr += data
 
-
     def _WriteStdin(self):
         """Write to the standard input pipe.
 
@@ -870,7 +848,6 @@ class RedirectedExecutable(TimeoutExecutable):
         # Close the pipe.
         os.close(self._stdin_pipe[1])
         self._stdin_pipe = None
-
 
     def _StdinPipe(self):
         """Return a pipe to which to redirect the standard input.
@@ -886,7 +863,6 @@ class RedirectedExecutable(TimeoutExecutable):
                         fcntl.fcntl(pipe[1], fcntl.F_GETFL) | os.O_NONBLOCK)
         return pipe
 
-
     def _StdoutPipe(self):
         """Return a pipe to which to redirect the standard output.
 
@@ -894,7 +870,6 @@ class RedirectedExecutable(TimeoutExecutable):
         closed in the child."""
 
         return self._CreatePipe()
-
 
     def _StderrPipe(self):
         """Return a pipe to which to redirect the standard input.
@@ -907,7 +882,6 @@ class RedirectedExecutable(TimeoutExecutable):
 
         return self._CreatePipe()
 
-
     def _ClosePipeEnd(self, fd):
         """Close the file descriptor 'fd', which is one end of a pipe.
 
@@ -918,7 +892,6 @@ class RedirectedExecutable(TimeoutExecutable):
             fd.Close()
         else:
             os.close(fd)
-
 
     def _CreatePipe(self):
         """Return a new pipe.
@@ -945,7 +918,6 @@ class RedirectedExecutable(TimeoutExecutable):
                 qm.common.close_file_on_exec(fd)
             return pipe
 
-
     def __CallUntilNone(self, f, attribute):
         """Call 'f' until 'self.attribute' is 'None'.
 
@@ -955,8 +927,7 @@ class RedirectedExecutable(TimeoutExecutable):
 
         while getattr(self, attribute) is not None:
             f()
-            
-    
+
     def __UninheritableHandle(self, handle):
         """Return a duplicate of a file handle that is not inheritable.
 
@@ -968,7 +939,7 @@ class RedirectedExecutable(TimeoutExecutable):
         This method should only be used under Windows."""
 
         assert sys.platform == "win32"
-        
+
         current_process = win32api.GetCurrentProcess()
         return win32api.DuplicateHandle(current_process,
                                         handle,
@@ -978,7 +949,6 @@ class RedirectedExecutable(TimeoutExecutable):
                                         win32con.DUPLICATE_SAME_ACCESS)
 
 
-
 class Filter(RedirectedExecutable):
     """A 'FilterExecutable' feeds an input string to another proces.
 
@@ -986,7 +956,7 @@ class Filter(RedirectedExecutable):
     standard output and standard error streams from the child process
     are collected in the 'Filter'."""
 
-    def __init__(self, input, timeout = -1):
+    def __init__(self, input, timeout=-1):
         """Create a new 'Filter'.
 
         'input' -- The string containing the input to provide to the
@@ -998,17 +968,15 @@ class Filter(RedirectedExecutable):
         self.__input = input
         self.__next = 0
 
-
     def _WriteStdin(self):
 
         # If there's nothing more to write, stop.
         if self.__next == len(self.__input):
             super()._WriteStdin()
-        else:            
+        else:
             # Write some data.
             self.__next += os.write(self._stdin_pipe[1],
-                                    self.__input[self.__next
-                                                 : self.__next + 64 * 1024])
+                                    self.__input[self.__next: self.__next + 64 * 1024])
 
 
 ########################################################################
@@ -1021,4 +989,3 @@ __all__ = [
     "RedirectedExecutable",
     "TimeoutExecutable",
 ]
-       

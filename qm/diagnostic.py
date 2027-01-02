@@ -7,7 +7,7 @@
 # Contents:
 #   Code for managing and generating diagnostics.
 #
-# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -58,20 +58,19 @@ from . import common
 # classes
 ########################################################################
 
+
 class DiagnosticSet:
 
     # Regular expression to match comment lines.
     __comment_regex = re.compile("^[ \t]*#.*$", re.MULTILINE)
 
-    # Regular express that matches the start of a new diagnostic entry. 
+    # Regular express that matches the start of a new diagnostic entry.
     __separator_regex = re.compile("^@", re.MULTILINE)
-
 
     def __init__(self):
         """Initialize a new set of diagnostics."""
 
         self.__diagnostics = {}
-
 
     def ReadFromFile(self, path):
         """Load diagnostics from a file.
@@ -86,7 +85,7 @@ class DiagnosticSet:
         contents = self.__comment_regex.sub("", contents)
         # Split the file's contents into entries.
         entries = self.__separator_regex.split(contents)
-                
+
         for entry in entries:
             if not "\n" in entry:
                 continue
@@ -97,7 +96,6 @@ class DiagnosticSet:
             message = message.strip()
             # Store it.
             self.__diagnostics[tag] = message
-
 
     def Generate(self, tag, severity="error", output=None, **substitutions):
         """Generate a diagnostic message.
@@ -114,7 +112,7 @@ class DiagnosticSet:
         diagnostic message.
 
         returns -- The bare diagnostic message."""
-        
+
         substitutions = substitutions.copy()
         substitutions["program_name"] = common.program_name
         message = self.__diagnostics[tag] % substitutions
@@ -122,7 +120,7 @@ class DiagnosticSet:
             pass
         else:
             output.write("%s: %s: %s\n"
-                         % (common.program_name, severity, message)) 
+                         % (common.program_name, severity, message))
         return message
 
 
@@ -140,6 +138,7 @@ generated."""
 ########################################################################
 # functions
 ########################################################################
+
 
 def get_diagnostic_set():
     """Return the 'DiagnosticSet' containing warning/error messages.
@@ -168,7 +167,7 @@ def get_help_set():
 
     return __help_set
 
-    
+
 def message(tag, **substitutions):
     """Generate a diagnostic message."""
 
@@ -180,7 +179,7 @@ def error(tag, output=None, **substitutions):
 
     return get_diagnostic_set().Generate(*(tag, "error", output, ), **substitutions)
 
-    
+
 def warning(tag, output=None, **substitutions):
     """Generate or emit a warning diagnostic."""
 
@@ -198,7 +197,7 @@ def load_messages(tool):
     # Load help messages.
     diagnostic_file = qm.get_share_directory('messages', 'help.txt')
     get_help_set().ReadFromFile(diagnostic_file)
-    
+
 ########################################################################
 # Local Variables:
 # mode: python

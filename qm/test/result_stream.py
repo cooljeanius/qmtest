@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest ResultStream class.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -26,6 +26,7 @@ from qm.test.result import Result
 # classes
 ########################################################################
 
+
 class ResultStream(qm.extension.Extension):
     """A 'ResultStream' displays test results.
 
@@ -35,19 +36,18 @@ class ResultStream(qm.extension.Extension):
     choose to write the results to a file for permanent storage.
 
     'ResultStream' is an abstract class.
-    
+
     """
 
     kind = "result_stream"
 
     expected_outcomes = qm.fields.PythonField()
-    
-    
-    def __init__(self, arguments = None, **args):
 
-        if arguments: args.update(arguments)
+    def __init__(self, arguments=None, **args):
+
+        if arguments:
+            args.update(arguments)
         super().__init__(**args)
-
 
     def WriteAnnotation(self, key, value):
         """Output an annotation for this run.
@@ -58,8 +58,6 @@ class ResultStream(qm.extension.Extension):
         'key' -- the key value as a string.
 
         'value' -- the value of this annotation as a string."""
-
-    
 
     def WriteAllAnnotations(self, annotations):
         """Output all annotations in 'annotations' to this stream.
@@ -74,7 +72,6 @@ class ResultStream(qm.extension.Extension):
         for key, value in annotations.items():
             self.WriteAnnotation(key, value)
 
-
     def WriteResult(self, result):
         """Output a test result.
 
@@ -84,7 +81,6 @@ class ResultStream(qm.extension.Extension):
         'result' -- A 'Result'."""
 
         raise NotImplementedError
-
 
     def Summarize(self):
         """Output summary information about the results.
@@ -96,8 +92,6 @@ class ResultStream(qm.extension.Extension):
 
         Derived class methods may override this method.  They should,
         however, invoke this version before returning."""
-        
-
 
     def _GetExpectedOutcome(self, test_id):
         """Return the outcome expected for 'test_id'.

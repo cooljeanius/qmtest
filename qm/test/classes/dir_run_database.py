@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest DirRunDatabase class.
 #
-# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -27,6 +27,7 @@ from qm.test.run_database import RunDatabase
 ########################################################################
 # Classes
 ########################################################################
+
 
 class DirRunDatabase(RunDatabase):
     """A 'DirRunDatabase' reads test runs from a directory.
@@ -58,9 +59,6 @@ class DirRunDatabase(RunDatabase):
             # Add this run to the list.
             self.__runs.append(run)
 
-
     def GetAllRuns(self):
 
         return self.__runs
-    
-    

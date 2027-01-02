@@ -7,7 +7,7 @@
 # Contents:
 #   SerialTarget
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -22,6 +22,7 @@ from qm.test.target import Target
 # Classes
 ########################################################################
 
+
 class SerialTarget(Target):
     """A target that runs tests in serial on the local machine."""
 
@@ -30,7 +31,6 @@ class SerialTarget(Target):
         super().__init__(database, properties)
         self.__temporary_directory = TemporaryDirectory()
 
-            
     def IsIdle(self):
         """Return true if the target is idle.
 
@@ -40,7 +40,6 @@ class SerialTarget(Target):
         # The target is always idle when this method is called since
         # whenever it asked to perform a task it blocks the caller.
         return 1
-
 
     def _GetTemporaryDirectory(self):
 

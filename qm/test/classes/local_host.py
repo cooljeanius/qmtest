@@ -7,7 +7,7 @@
 # Contents:
 #   LocalHost
 #
-# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -25,13 +25,14 @@ from qm.host import Host
 # Classes
 #######################################################################
 
+
 class LocalHost(Host):
     """A 'LocalHost' is the machine on which Python is running.
 
     The default directory for a 'LocalHost' is the current working
     directory for this Python process."""
 
-    def UploadFile(self, local_file, remote_file = None):
+    def UploadFile(self, local_file, remote_file=None):
 
         if remote_file is None:
             remote_file = os.path.basename(local_file)
@@ -39,19 +40,16 @@ class LocalHost(Host):
         if not self._SameFile(local_file, remote_file):
             shutil.copy(local_file, remote_file)
 
-
-    def UploadAndRun(self, path, arguments, environment = None,
-                     timeout = -1):
+    def UploadAndRun(self, path, arguments, environment=None,
+                     timeout=-1):
 
         # There is no need to actually upload the file, since it is
         # running on the local machine.
         return self.Run(path, arguments, environment, timeout)
 
-
-    def DownloadFile(self, remote_file, local_file = None):
+    def DownloadFile(self, remote_file, local_file=None):
 
         return self.UploadFile(remote_file, local_file)
-
 
     def _SameFile(self, file1, file2):
         """Return true iff 'file1' and 'file2' are the same file.
@@ -65,7 +63,6 @@ class LocalHost(Host):
             return os.path.samefile(file1, file2)
         return (os.path.normcase(os.path.abspath(file1))
                 == os.path.normcase(os.path.abspath(file2)))
-
 
     def DeleteFile(self, remote_file):
 

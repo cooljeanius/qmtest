@@ -7,7 +7,7 @@
 # Contents:
 #   Command to build qmtest extensions.
 #
-# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -20,11 +20,13 @@
 import qm.xmlutil
 from distutils.command.build_py import build_py
 from distutils.util import get_platform
-import os, sys
+import os
+import sys
 
 ########################################################################
 # Classes
 ########################################################################
+
 
 class build_extensions(build_py):
     """build extension files."""
@@ -44,18 +46,15 @@ class build_extensions(build_py):
             plat_specifier = ".%s-%s" % (get_platform(), sys.version[0:3])
             self.build_dir += plat_specifier
 
-
         self.extensions = self.distribution.qmtest_extensions
-
 
     def get_input(self):
         """Return all files containing extension classes."""
-    
+
         files = [os.path.join(self.extensions, f)
                  for f in sorted(os.listdir(self.extensions))
                  if f.endswith('.py') or f == 'classes.qmc']
         return files
-    
 
     def run(self):
 

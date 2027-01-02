@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest command processing
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -58,7 +58,8 @@ _the_qmtest = None
 # Functions
 ########################################################################
 
-def _make_comma_separated_string (items, conjunction):
+
+def _make_comma_separated_string(items, conjunction):
     """Return a string consisting of the 'items', separated by commas.
 
     'items' -- A list of strings giving the items in the list.
@@ -68,7 +69,7 @@ def _make_comma_separated_string (items, conjunction):
 
     returns -- A string consisting all of the 'items', separated by
     commas, and with the 'conjunction' before the final item."""
-    
+
     s = ""
     need_comma = 0
     # Go through almost all of the items, adding them to the
@@ -94,11 +95,12 @@ def _make_comma_separated_string (items, conjunction):
 # Classes
 ########################################################################
 
+
 class QMTest:
     """An instance of QMTest."""
 
     __extension_kinds_string \
-         = _make_comma_separated_string(base.extension_kinds, "or")
+        = _make_comma_separated_string(base.extension_kinds, "or")
     """A string listing the available extension kinds."""
 
     db_path_environment_variable = "QMTEST_DB_PATH"
@@ -109,225 +111,225 @@ class QMTest:
 
     context_file_name = "context"
     """The default name of a context file."""
-    
+
     expectations_file_name = "expectations.qmr"
     """The default name of a file containing expectations."""
-    
+
     results_file_name = "results.qmr"
     """The default name of a file containing results."""
 
     target_file_name = "targets"
     """The default name of a file containing targets."""
-    
+
     help_option_spec = (
         "h",
         "help",
         None,
         "Display usage summary."
-        )
+    )
 
     version_option_spec = (
         None,
         "version",
         None,
         "Display version information."
-        )
-    
+    )
+
     db_path_option_spec = (
         "D",
         "tdb",
         "PATH",
         "Path to the test database."
-        )
+    )
 
     extension_output_option_spec = (
         "o",
         "output",
         "FILE",
         "Write the extension to FILE.",
-        )
+    )
 
     extension_id_option_spec = (
         "i",
         "id",
         "NAME",
         "Write the extension to the database as NAME.",
-        )
-        
+    )
+
     output_option_spec = (
         "o",
         "output",
         "FILE",
         "Write test results to FILE (- for stdout)."
-        )
+    )
 
     no_output_option_spec = (
         None,
         "no-output",
         None,
         "Don't generate test results."
-        )
+    )
 
     outcomes_option_spec = (
         "O",
         "outcomes",
         "FILE",
         "Use expected outcomes in FILE."
-        )
+    )
 
     expectations_option_spec = (
         "e",
         "expectations",
         "FILE",
         "Use expectations in FILE."
-        )
+    )
 
     context_option_spec = (
         "c",
         "context",
         "KEY=VALUE",
         "Add or override a context property."
-        )
+    )
 
     context_file_spec = (
         "C",
         "load-context",
         "FILE",
         "Read context from a file (- for stdin)."
-        )
+    )
 
     daemon_option_spec = (
         None,
         "daemon",
         None,
         "Run as a daemon."
-        )
-        
+    )
+
     port_option_spec = (
         "P",
         "port",
         "PORT",
         "Server port number."
-        )
+    )
 
     address_option_spec = (
         "A",
         "address",
         "ADDRESS",
         "Local address."
-        )
+    )
 
     log_file_option_spec = (
         None,
         "log-file",
         "PATH",
         "Log file name."
-        )
+    )
 
     no_browser_option_spec = (
         None,
         "no-browser",
         None,
         "Do not open a new browser window."
-        )
+    )
 
     pid_file_option_spec = (
         None,
         "pid-file",
         "PATH",
         "Process ID file name."
-        )
-    
+    )
+
     concurrent_option_spec = (
         "j",
         "concurrency",
         "COUNT",
         "Execute tests in COUNT concurrent threads."
-        )
+    )
 
     targets_option_spec = (
         "T",
         "targets",
         "FILE",
         "Use FILE as the target specification file."
-        )
+    )
 
     random_option_spec = (
         None,
         "random",
         None,
         "Run the tests in a random order."
-        )
+    )
 
     rerun_option_spec = (
         None,
         "rerun",
         "FILE",
         "Rerun the tests that failed."
-        )
-    
+    )
+
     seed_option_spec = (
         None,
         "seed",
         "INTEGER",
         "Seed the random number generator."
-        )
+    )
 
     format_option_spec = (
         "f",
         "format",
         "FORMAT",
         "Specify the summary format."
-        )
+    )
 
     result_stream_spec = (
         None,
         "result-stream",
         "CLASS-NAME",
         "Specify the results file format."
-        )
-        
+    )
+
     annotation_option_spec = (
         "a",
         "annotate",
         "NAME=VALUE",
         "Set an additional annotation to be written to the result stream(s)."
-        )
+    )
 
     tdb_class_option_spec = (
         "c",
         "class",
         "CLASS-NAME",
         "Specify the test database class.",
-        )
+    )
 
     attribute_option_spec = (
         "a",
         "attribute",
         "NAME",
         "Get an attribute of the extension class."
-        )
+    )
 
     set_attribute_option_spec = (
         "a",
         "attribute",
         "KEY=VALUE",
         "Set an attribute of the extension class."
-        )
+    )
 
     extension_kind_option_spec = (
         "k",
         "kind",
         "EXTENSION-KIND",
         "Specify the kind of extension class."
-        )
+    )
 
     report_output_option_spec = (
         "o",
         "output",
         "FILE",
         "Write test report to FILE (- for stdout)."
-        )
+    )
 
     report_flat_option_spec = (
         "f",
@@ -335,49 +337,49 @@ class QMTest:
         None,
         """Generate a flat listing of test results, instead of reproducing the
         database directory tree in the report."""
-        )
+    )
 
     results_option_spec = (
         "R",
         "results",
         "DIRECTORY",
         "Read in all results (*.qmr) files from DIRECTORY."
-        )
+    )
 
     list_long_option_spec = (
         "l",
         "long",
         None,
         "Use a detailed output format."
-        )
+    )
 
     list_details_option_spec = (
         "d",
         "details",
         None,
         "Display details for individual items."
-        )
+    )
 
     list_recursive_option_spec = (
         "R",
         "recursive",
         None,
         "Recursively list the contents of directories."
-        )
-    
+    )
+
     # Groups of options that should not be used together.
     conflicting_option_specs = (
-        ( output_option_spec, no_output_option_spec ),
-        ( concurrent_option_spec, targets_option_spec ),
-        ( extension_output_option_spec, extension_id_option_spec ),
-        ( expectations_option_spec, outcomes_option_spec ),
-        )
+        (output_option_spec, no_output_option_spec),
+        (concurrent_option_spec, targets_option_spec),
+        (extension_output_option_spec, extension_id_option_spec),
+        (expectations_option_spec, outcomes_option_spec),
+    )
 
     global_options_spec = [
         help_option_spec,
         version_option_spec,
         db_path_option_spec,
-        ]
+    ]
 
     commands_spec = [
         ("create",
@@ -409,30 +411,30 @@ class QMTest:
          extension is written as XML to the file indicated.  If neither
          option is given, the extension is written as XML to the
          standard output.""",
-         ( set_attribute_option_spec,
-           help_option_spec,
-           extension_id_option_spec,
-           extension_output_option_spec
-           ),
+         (set_attribute_option_spec,
+          help_option_spec,
+          extension_id_option_spec,
+          extension_output_option_spec
+          ),
          ),
-           
+
         ("create-target",
          "Create (or update) a target specification.",
          "NAME CLASS [ GROUP ]",
          "Create (or update) a target specification.",
-         ( set_attribute_option_spec,
-           help_option_spec,
-           targets_option_spec
-           )
+         (set_attribute_option_spec,
+          help_option_spec,
+          targets_option_spec
+          )
          ),
 
         ("create-tdb",
          "Create a new test database.",
          "",
          "Create a new test database.",
-         ( help_option_spec,
-           tdb_class_option_spec,
-           set_attribute_option_spec)
+         (help_option_spec,
+          tdb_class_option_spec,
+          set_attribute_option_spec)
          ),
 
         ("gui",
@@ -440,20 +442,20 @@ class QMTest:
          "",
          "Start the QMTest graphical user interface.",
          (
-           address_option_spec,
-           concurrent_option_spec,
-           context_file_spec,
-           context_option_spec,
-           daemon_option_spec,
-           help_option_spec,
-           log_file_option_spec,
-           no_browser_option_spec,
-           pid_file_option_spec,
-           port_option_spec,
-           outcomes_option_spec,
-           targets_option_spec,
-           results_option_spec
-           )
+             address_option_spec,
+             concurrent_option_spec,
+             context_file_spec,
+             context_option_spec,
+             daemon_option_spec,
+             help_option_spec,
+             log_file_option_spec,
+             no_browser_option_spec,
+             pid_file_option_spec,
+             port_option_spec,
+             outcomes_option_spec,
+             targets_option_spec,
+             results_option_spec
+         )
          ),
 
         ("extensions",
@@ -463,24 +465,24 @@ class QMTest:
 List the available extension classes.
 
 Use the '--kind' option to limit the classes displayed to test classes,
-resource classes, etc.  The parameter to '--kind' can be one of """  + \
+resource classes, etc.  The parameter to '--kind' can be one of """ +
          __extension_kinds_string + "\n",
          (
-           extension_kind_option_spec,
-           help_option_spec,
+             extension_kind_option_spec,
+             help_option_spec,
          )
-        ),
+         ),
 
         ("describe",
          "Describe an extension.",
          "EXTENSION-KIND NAME",
          """Display details for the specified extension.""",
          (
-           attribute_option_spec,
-           list_long_option_spec,
-           help_option_spec,
+             attribute_option_spec,
+             list_long_option_spec,
+             help_option_spec,
          )
-        ),
+         ),
 
         ("help",
          "Display usage summary.",
@@ -502,13 +504,13 @@ resource classes, etc.  The parameter to '--kind' can be one of """  + \
          displayed.
          """,
          (
-           help_option_spec,
-           list_long_option_spec,
-           list_details_option_spec,
-           list_recursive_option_spec,
+             help_option_spec,
+             list_long_option_spec,
+             list_details_option_spec,
+             list_recursive_option_spec,
          ),
          ),
-         
+
         ("register",
          "Register an extension class.",
          "KIND CLASS",
@@ -529,7 +531,7 @@ in the directory containing the module to mention your new extension class.
          """,
          (help_option_spec,)
          ),
-        
+
         ("remote",
          "Run QMTest as a remote server.",
          "",
@@ -570,22 +572,22 @@ Use the '--format' option to specify the output format for the summary.
 Valid formats are %s.
          """ % _make_comma_separated_string(summary_formats, "and"),
          (
-           annotation_option_spec,
-           concurrent_option_spec,
-           context_file_spec,
-           context_option_spec,
-           format_option_spec,
-           help_option_spec,
-           no_output_option_spec,
-           outcomes_option_spec,
-           expectations_option_spec,
-           output_option_spec,
-           random_option_spec,
-           rerun_option_spec,
-           result_stream_spec,
-           seed_option_spec,
-           targets_option_spec,
-           )
+             annotation_option_spec,
+             concurrent_option_spec,
+             context_file_spec,
+             context_option_spec,
+             format_option_spec,
+             help_option_spec,
+             no_output_option_spec,
+             outcomes_option_spec,
+             expectations_option_spec,
+             output_option_spec,
+             random_option_spec,
+             rerun_option_spec,
+             result_stream_spec,
+             seed_option_spec,
+             targets_option_spec,
+         )
          ),
 
         ("summarize",
@@ -600,18 +602,18 @@ did not pass.
 Use the '--format' option to specify the output format for the summary.
 Valid formats are %s.
          """ % _make_comma_separated_string(summary_formats, "and"),
-         ( help_option_spec,
-           format_option_spec,
-           outcomes_option_spec,
-           expectations_option_spec,
-           output_option_spec,
-           result_stream_spec)
+         (help_option_spec,
+          format_option_spec,
+          outcomes_option_spec,
+          expectations_option_spec,
+          output_option_spec,
+          result_stream_spec)
          ),
 
-        ]
+    ]
 
     __version_output = \
-        ("QMTest %s\n" 
+        ("QMTest %s\n"
          "Copyright (C) 2002 - 2007 CodeSourcery, Inc.\n"
          "QMTest comes with ABSOLUTELY NO WARRANTY\n"
          "For more information about QMTest visit http://www.qmtest.com\n")
@@ -619,7 +621,7 @@ Valid formats are %s.
 
     There is one fill-in, for a string, which should contain the version
     number."""
-    
+
     def __init__(self, argument_list, path):
         """Construct a new QMTest.
 
@@ -631,13 +633,13 @@ Valid formats are %s.
         'path' -- The path to the QMTest executable."""
 
         global _the_qmtest
-        
+
         _the_qmtest = self
-        
+
         # Use the stadard stdout and stderr streams to emit messages.
         self._stdout = sys.stdout
         self._stderr = sys.stderr
-        
+
         # Build a trace object.
         self.__tracer = Tracer()
 
@@ -650,15 +652,15 @@ Valid formats are %s.
         # Parse the command line.
         components = self.__parser.ParseCommandLine(argument_list)
         # Unpack the results.
-        ( self.__global_options,
-          self.__command,
-          self.__command_options,
-          self.__arguments
-          ) = components
+        (self.__global_options,
+         self.__command,
+         self.__command_options,
+         self.__arguments
+         ) = components
 
         # If available, record the path to the qmtest executable.
         self.__qmtest_path = path
-        
+
         # We have not yet computed the set of available targets.
         self.targets = None
 
@@ -672,12 +674,10 @@ Valid formats are %s.
         # The expected outcomes have not yet been loaded.
         self.__expected_outcomes = None
 
-
     def __del__(self):
         """Clean up global variables."""
-        
-        test.set_targets([])
 
+        test.set_targets([])
 
     def HasGlobalOption(self, option):
         """Return true if 'option' was specified as a global command.
@@ -688,8 +688,7 @@ Valid formats are %s.
         returns -- True if the option is present."""
 
         return option in [x[0] for x in self.__global_options]
-    
-        
+
     def GetGlobalOption(self, option, default=None):
         """Return the value of global 'option', or 'default' if omitted."""
 
@@ -698,7 +697,6 @@ Valid formats are %s.
                 return opt_arg
         return default
 
-
     def HasCommandOption(self, option):
         """Return true if command 'option' was specified."""
 
@@ -706,9 +704,8 @@ Valid formats are %s.
             if opt == option:
                 return 1
         return 0
-    
 
-    def GetCommandOption(self, option, default = None):
+    def GetCommandOption(self, option, default=None):
         """Return the value of command 'option'.
 
         'option' -- The long form of an command-specific option.
@@ -725,7 +722,6 @@ Valid formats are %s.
                 return opt_arg
         return default
 
-
     def Execute(self):
         """Execute the command.
 
@@ -739,8 +735,8 @@ Valid formats are %s.
             self._stdout.write(self.__version_output % qm.version)
             return 0
         # If the global help option was specified, display it and stop.
-        if (self.GetGlobalOption("help") is not None 
-            or self.__command == "help"):
+        if (self.GetGlobalOption("help") is not None
+                or self.__command == "help"):
             self._stdout.write(self.__parser.GetBasicHelp())
             return 0
         # If the command help option was specified, display it and stop.
@@ -773,27 +769,26 @@ Valid formats are %s.
         database.set_path(self.__db_path)
 
         error_occurred = 0
-        
+
         # Dispatch to the appropriate method.
         if self.__command == "create-tdb":
             return self.__ExecuteCreateTdb(db_path)
-        
+
         method = {
-            "create" : self.__ExecuteCreate,
-            "create-target" : self.__ExecuteCreateTarget,
-            "describe" : self.__ExecuteDescribe,
-            "extensions" : self.__ExecuteExtensions,
-            "gui" : self.__ExecuteServer,
-            "ls" : self.__ExecuteList,
-            "register" : self.__ExecuteRegister,
-            "remote" : self.__ExecuteRemote,
-            "run" : self.__ExecuteRun,
-            "report" : self.__ExecuteReport,
+            "create": self.__ExecuteCreate,
+            "create-target": self.__ExecuteCreateTarget,
+            "describe": self.__ExecuteDescribe,
+            "extensions": self.__ExecuteExtensions,
+            "gui": self.__ExecuteServer,
+            "ls": self.__ExecuteList,
+            "register": self.__ExecuteRegister,
+            "remote": self.__ExecuteRemote,
+            "run": self.__ExecuteRun,
+            "report": self.__ExecuteReport,
             "summarize": self.__ExecuteSummarize,
-            }[self.__command]
+        }[self.__command]
 
         return method()
-
 
     def GetDatabase(self):
         """Return the test database to use.
@@ -802,7 +797,6 @@ Valid formats are %s.
         exception if no 'Database' is available."""
 
         return database.get_database()
-
 
     def GetDatabaseIfAvailable(self):
         """Return the test database to use.
@@ -815,7 +809,6 @@ Valid formats are %s.
         except:
             return None
 
-    
     def GetTargetFileName(self):
         """Return the path to the file containing target specifications.
 
@@ -829,7 +822,6 @@ Valid formats are %s.
         # database directory.
         return os.path.join(self.GetDatabase().GetConfigurationDirectory(),
                             self.target_file_name)
-    
 
     def GetTargetsFromFile(self, file_name):
         """Return the 'Target's specified in 'file_name'.
@@ -842,7 +834,7 @@ Valid formats are %s.
             targets_element = document.documentElement
             if targets_element.tagName != "targets":
                 raise QMException(qm.error("could not load target file",
-                               file = file_name))
+                                           file=file_name))
             targets = []
             for node in targets_element.getElementsByTagName("extension"):
                 # Parse the DOM node.
@@ -859,10 +851,8 @@ Valid formats are %s.
             return targets
         except Context:
             raise QMException(qm.error("could not load target file",
-                           file=file_name))
+                                       file=file_name))
 
-        
-        
     def GetTargets(self):
         """Return the 'Target' objects specified by the user.
 
@@ -884,7 +874,7 @@ Valid formats are %s.
                         concurrency = int(concurrency)
                     except ValueError:
                         raise qm.cmdline.CommandError(qm.error("concurrency not integer",
-                                       value=concurrency))
+                                                               value=concurrency))
                 # Construct the target.
                 arguments = {}
                 arguments["name"] = "local"
@@ -897,9 +887,8 @@ Valid formats are %s.
                 target_class = get_extension_class(class_name,
                                                    'target', self.GetDatabase())
                 test.set_targets([target_class(self.GetDatabase(), arguments)])
-            
+
         return test.get_targets()
-        
 
     def GetTracer(self):
         """Return the 'Tracer' associated with this instance of QMTest.
@@ -908,7 +897,6 @@ Valid formats are %s.
 
         return self.__tracer
 
-    
     def MakeContext(self):
         """Construct a 'Context' object for running tests."""
 
@@ -924,9 +912,9 @@ Valid formats are %s.
 
         # If there is no context file, read the default context file.
         if (use_implicit_context_file
-            and os.path.isfile(self.context_file_name)):
+                and os.path.isfile(self.context_file_name)):
             context.Read(self.context_file_name)
-                
+
         for option, argument in self.__command_options:
             # Look for the '--load-context' option.
             if option == "load-context":
@@ -935,7 +923,7 @@ Valid formats are %s.
             elif option == "context":
                 # Parse the argument.
                 name, value = qm.common.parse_assignment(argument)
-            
+
                 try:
                     # Insert it into the context.
                     context[name] = value
@@ -946,7 +934,6 @@ Valid formats are %s.
 
         return context
 
-
     def GetExecutablePath(self):
         """Return the path to the QMTest executable.
 
@@ -956,7 +943,6 @@ Valid formats are %s.
         executable is uknown."""
 
         return self.__qmtest_path
-    
 
     def GetFileResultStreamClass(self):
         """Return the 'ResultStream' class used for results files.
@@ -976,9 +962,8 @@ Valid formats are %s.
         return get_extension_class(self.__text_result_stream_class_name,
                                    "result_stream",
                                    self.GetDatabaseIfAvailable())
-        
 
-    def __GetAttributeOptions(self, expect_value = True):
+    def __GetAttributeOptions(self, expect_value=True):
         """Return the attributes specified on the command line.
 
         'expect_value' -- True if the attribute is to be parsed as
@@ -1002,7 +987,6 @@ Valid formats are %s.
                 else:
                     attributes[argument] = None
         return attributes
-    
 
     def __GetAnnotateOptions(self):
         """Return all annotate options.
@@ -1015,7 +999,6 @@ Valid formats are %s.
                 name, value = qm.common.parse_assignment(argument)
                 annotations[name] = value
         return annotations
-    
 
     def __ExecuteCreate(self):
         """Create a new extension file."""
@@ -1027,7 +1010,7 @@ Valid formats are %s.
 
         # Figure out what database (if any) we are using.
         database = self.GetDatabaseIfAvailable()
-        
+
         # Get the extension kind.
         kind = self.__arguments[0]
         self.__CheckExtensionKind(kind)
@@ -1042,12 +1025,12 @@ Valid formats are %s.
         else:
             extension_loader = None
 
-        class_loader = lambda n: get_extension_class(n, kind, database)
-        
+        def class_loader(n): return get_extension_class(n, kind, database)
+
         # Process the descriptor.
         (extension_class, more_arguments) \
-             = (qm.extension.parse_descriptor
-                (self.__arguments[1], class_loader, extension_loader))
+            = (qm.extension.parse_descriptor
+               (self.__arguments[1], class_loader, extension_loader))
 
         # Validate the --attribute options.
         arguments = self.__GetAttributeOptions()
@@ -1061,8 +1044,8 @@ Valid formats are %s.
             # Create the extension instance.  Objects derived from
             # Runnable require magic additional arguments.
             if issubclass(extension_class, (Runnable, Suite)):
-                extras = { extension_class.EXTRA_ID : extension_id, 
-                           extension_class.EXTRA_DATABASE : database }
+                extras = {extension_class.EXTRA_ID: extension_id,
+                          extension_class.EXTRA_DATABASE: database}
             else:
                 extras = {}
             extension = extension_class(arguments, **extras)
@@ -1080,8 +1063,7 @@ Valid formats are %s.
                                               file)
 
         return 0
-    
-        
+
     def __ExecuteCreateTdb(self, db_path):
         """Handle the command for creating a new test database.
 
@@ -1090,7 +1072,7 @@ Valid formats are %s.
         if len(self.__arguments) != 0:
             self.__WriteCommandHelp("create-tdb")
             return 2
-        
+
         # Create the directory if it does not already exists.
         if not os.path.isdir(db_path):
             os.mkdir(db_path)
@@ -1116,7 +1098,6 @@ Valid formats are %s.
 
         return 0
 
-    
     def __ExecuteCreateTarget(self):
         """Create a new target file."""
 
@@ -1153,13 +1134,13 @@ Valid formats are %s.
             targets_element = document.documentElement
             duplicates = []
             for target_element \
-                in targets_element.getElementsByTagName("extension"):
+                    in targets_element.getElementsByTagName("extension"):
                 for attribute \
-                    in target_element.getElementsByTagName("argument"):
+                        in target_element.getElementsByTagName("argument"):
                     if attribute.getAttribute("name") == "name":
                         name = field_dictionary["name"].\
-                               GetValueFromDomNode(attribute.childNodes[0],
-                                                   None)
+                            GetValueFromDomNode(attribute.childNodes[0],
+                                                None)
                         if name == target_name:
                             duplicates.append(target_element)
                             break
@@ -1168,17 +1149,17 @@ Valid formats are %s.
                 duplicate.unlink()
         else:
             document = (qm.xmlutil.create_dom_document
-                        (public_id = "QMTest/Target",
-                         document_element_tag = "targets"))
+                        (public_id="QMTest/Target",
+                         document_element_tag="targets"))
             targets_element = document.documentElement
-            
+
         # Get the attributes.
         attributes = self.__GetAttributeOptions()
         attributes["name"] = target_name
         attributes["group"] = target_group
         attributes = qm.extension.validate_arguments(target_class,
                                                      attributes)
-        
+
         # Create the target element.
         target_element = qm.extension.make_dom_element(target_class,
                                                        attributes,
@@ -1187,10 +1168,9 @@ Valid formats are %s.
 
         # Write out the XML file.
         document.writexml(open(self.GetTargetFileName(), "w"))
-        
+
         return 0
 
-    
     def __ExecuteExtensions(self):
         """List the available extension classes."""
 
@@ -1228,11 +1208,10 @@ Valid formats are %s.
                     description += ("No description available: "
                                     "could not load class.")
                 description += "\n\n"
-                
+
             self._stdout.write(qm.structured_text.to_text(description))
 
         return 0
-            
 
     def __ExecuteDescribe(self):
         """Describe an extension."""
@@ -1260,14 +1239,13 @@ Valid formats are %s.
         for name in attributes:
             field = class_._argument_dictionary.get(name)
             if not field:
-                self._stderr.write("Unknown attribute '%s'.\n"%name)
+                self._stderr.write("Unknown attribute '%s'.\n" % name)
                 return 2
             value = field.GetDefaultValue()
             description = field.GetDescription()
             if not long_format:
                 description = qm.structured_text.get_first(description)
-            print("   %-*s     %s"%(tab, name, description))
-
+            print("   %-*s     %s" % (tab, name, description))
 
     def __ExecuteList(self):
         """List the contents of the database."""
@@ -1286,7 +1264,7 @@ Valid formats are %s.
         for arg in args:
             extension = database.GetExtension(arg)
             if not extension:
-                raise QMException(qm.error("no such ID", id = arg))
+                raise QMException(qm.error("no such ID", id=arg))
             if isinstance(extension, qm.test.suite.Suite):
                 if recursive:
                     test_ids, suite_ids = extension.GetAllTestAndSuiteIds()
@@ -1326,7 +1304,7 @@ Valid formats are %s.
                 else:
                     kind = extension.__class__.kind
                     class_name = extension.GetClassName()
-                    
+
                 if i == 0:
                     kind_len = len(kind) + 1
                     longest_kind = max(longest_kind, kind_len)
@@ -1340,11 +1318,10 @@ Valid formats are %s.
                                    for name in extension._argument_dictionary])
                         for name in extension._argument_dictionary:
                             value = str(getattr(extension, name))
-                            print("   %-*s     %s"%(tab, name, value))
+                            print("   %-*s     %s" % (tab, name, value))
 
         return 0
-        
-        
+
     def __ExecuteRegister(self):
         """Register a new extension class."""
 
@@ -1361,7 +1338,7 @@ Valid formats are %s.
         # Check that the CLASS_NAME is well-formed.
         if class_name.count('.') != 1:
             raise qm.cmdline.CommandError(qm.error("invalid class name",
-                           class_name = class_name))
+                                                   class_name=class_name))
         module, name = class_name.split('.')
 
         # Try to load the database.  It may provide additional
@@ -1384,7 +1361,7 @@ Valid formats are %s.
         # If we could not find the module, issue an error message.
         if not found:
             raise qm.QMException(qm.error("module does not exist",
-                           module = module))
+                                          module=module))
 
         # Inform the user of the location in which QMTest found the
         # module.  (Sometimes, there might be another module with the
@@ -1392,9 +1369,9 @@ Valid formats are %s.
         # the module will help the user to deal with this situation.)
         self._stdout.write(qm.structured_text.to_text
                            (qm.message("loading class",
-                                       class_name = name,
-                                       file_name = found)))
-        
+                                       class_name=name,
+                                       file_name=found)))
+
         # We have found the module.  Try loading it.
         extension_class = get_extension_class_from_directory(class_name,
                                                              kind,
@@ -1403,12 +1380,12 @@ Valid formats are %s.
 
         # Create or update the classes.qmc file.
         classes_file_name = os.path.join(directory, "classes.qmc")
-        
+
         # Create a new DOM document for the class directory.
         document = (qm.xmlutil.create_dom_document
-                    (public_id = "Class-Directory",
+                    (public_id="Class-Directory",
                      document_element_tag="class-directory"))
-        
+
         # Copy entries from the old file to the new one.
         extensions = get_extension_class_names_in_directory(directory)
         for k, ns in extensions.items():
@@ -1425,15 +1402,14 @@ Valid formats are %s.
         element = document.createElement("class")
         element.setAttribute("kind", kind)
         element.setAttribute("name", class_name)
-        document.documentElement.appendChild(element)        
+        document.documentElement.appendChild(element)
 
         # Write out the file.
         document.writexml(open(classes_file_name, "w"),
-                          addindent = " ", newl = "\n")
+                          addindent=" ", newl="\n")
 
         return 0
 
-        
     def __ExecuteSummarize(self):
         """Read in test run results and summarize."""
 
@@ -1456,7 +1432,8 @@ Valid formats are %s.
                 for id in id_arguments:
                     extension = database.GetExtension(id)
                     if not extension:
-                        raise qm.cmdline.CommandError(qm.error("no such ID", id = id))
+                        raise qm.cmdline.CommandError(
+                            qm.error("no such ID", id=id))
                     if extension.kind == database.SUITE:
                         ids.update(extension.GetAllTestAndSuiteIds()[0])
                     else:
@@ -1473,8 +1450,8 @@ Valid formats are %s.
             results = base.load_results(results_path, database)
         except Exception as exception:
             raise QMException(qm.error("invalid results file",
-                           path=results_path,
-                           problem=str(exception)))
+                                       path=results_path,
+                                       problem=str(exception)))
 
         any_unexpected_outcomes = 0
 
@@ -1508,25 +1485,24 @@ Valid formats are %s.
             # resource result here.
             if (ids is not None
                 and r.GetOutcome() == Result.UNTESTED
-                and Result.RESOURCE in r):
+                    and Result.RESOURCE in r):
                 rid = r[Result.RESOURCE]
                 rres = resource_results.get(rid)
                 if rres:
                     del resource_results[rid]
                     for s in streams:
                         s.WriteResult(rres)
-            # Write out the test result.             
+            # Write out the test result.
             for s in streams:
                 s.WriteResult(r)
                 if (not any_unexpected_outcomes
-                    and r.GetOutcome() != expectations.Lookup(r.GetId())):
+                        and r.GetOutcome() != expectations.Lookup(r.GetId())):
                     any_unexpected_outcomes = 1
-        # Shut down the streams.            
+        # Shut down the streams.
         for s in streams:
             s.Summarize()
 
         return any_unexpected_outcomes
-        
 
     def __ExecuteRemote(self):
         """Execute the 'remote' command."""
@@ -1538,18 +1514,18 @@ Valid formats are %s.
         target_class = get_extension_class("serial_target.SerialTarget",
                                            'target', database)
         # Build the target.
-        target = target_class(database, { "name" : "child" })
+        target = target_class(database, {"name": "child"})
 
         # Start the target.
         response_queue = queue.Queue(0)
         target.Start(response_queue)
-        
+
         # Read commands from standard input, and reply to standard
         # output.
         while 1:
             # Read the command.
             command = cPickle.load(sys.stdin)
-            
+
             # If the command is just a string, it should be
             # the 'Stop' command.
             if isinstance(command, bytes):
@@ -1582,7 +1558,6 @@ Valid formats are %s.
 
         return 0
 
-
     def __ExecuteReport(self):
         """Execute a 'report' command."""
 
@@ -1603,11 +1578,10 @@ Valid formats are %s.
 
         report_generator = ReportGenerator(output, database)
         report_generator.GenerateReport(flat, self.__arguments)
-        
 
     def __ExecuteRun(self):
         """Execute a 'run' command."""
-        
+
         database = self.GetDatabase()
 
         # Handle the 'seed' option.  First create the random number
@@ -1618,7 +1592,8 @@ Valid formats are %s.
             try:
                 seed = int(seed)
             except ValueError:
-                raise qm.cmdline.CommandError(qm.error("seed not integer", seed=seed))
+                raise qm.cmdline.CommandError(
+                    qm.error("seed not integer", seed=seed))
             # Use the specified seed.
             random.seed(seed)
 
@@ -1633,12 +1608,13 @@ Valid formats are %s.
         # Expand arguments in test IDs.
         try:
             test_ids, test_suites \
-                      = self.GetDatabase().ExpandIds(self.__arguments)
+                = self.GetDatabase().ExpandIds(self.__arguments)
         except (qm.test.database.NoSuchTestError,
                 qm.test.database.NoSuchSuiteError) as exception:
             raise qm.cmdline.CommandError(str(exception))
         except ValueError as exception:
-            raise qm.cmdline.CommandError(qm.error("no such ID", id=str(exception)))
+            raise qm.cmdline.CommandError(
+                qm.error("no such ID", id=str(exception)))
 
         # Handle the --annotate options.
         annotations = self.__GetAnnotateOptions()
@@ -1652,7 +1628,7 @@ Valid formats are %s.
         # Filter the set of tests to be run, eliminating any that should
         # be skipped.
         test_ids = self.__FilterTestsToRun(test_ids, expectations)
-        
+
         # Figure out which targets to use.
         targets = self.GetTargets()
         # Compute the context in which the tests will be run.
@@ -1688,7 +1664,6 @@ Valid formats are %s.
             return 1
 
         return 0
-                                                    
 
     def __ExecuteServer(self):
         """Process the server command."""
@@ -1735,7 +1710,7 @@ Valid formats are %s.
                 raise qm.cmdline.CommandError(str(e))
         else:
             pid_file = None
-            
+
         # Create a run database, if requested.
         run_db = None
         directory = self.GetCommandOption("results", default="")
@@ -1762,7 +1737,7 @@ Valid formats are %s.
                               expectations,
                               run_db)
         port_number = server.GetServerAddress()[1]
-        
+
         # Construct the URL to the main page on the server.
         if address == "":
             url_address = qm.platform.get_host_name()
@@ -1772,12 +1747,12 @@ Valid formats are %s.
             url = "http://%s:%d/report/dir" % (url_address, port_number)
         else:
             url = "http://%s:%d/test/dir" % (url_address, port_number)
-            
+
         if not self.HasCommandOption("no-browser"):
             # Now that the server is bound to its address, start the
             # web browser.
             qm.platform.open_in_browser(url)
-            
+
         message = qm.message("server url", url=url)
         sys.stderr.write(message + "\n")
 
@@ -1797,7 +1772,7 @@ Valid formats are %s.
             if pid_file:
                 pid_file.write(str(os.getpid()))
                 pid_file.close()
-                
+
             # Accept requests.
             try:
                 server.Run()
@@ -1814,9 +1789,8 @@ Valid formats are %s.
         finally:
             if pid_file:
                 os.remove(pid_file_path)
-                
-        return 0
 
+        return 0
 
     def __WriteCommandHelp(self, command):
         """Write out help information about 'command'.
@@ -1849,9 +1823,8 @@ Valid formats are %s.
             test_ids = [t for t in test_ids
                         if outcomes.get(t, Result.PASS)
                         != expectations.Lookup(t).GetOutcome()]
-        
-        return test_ids
 
+        return test_ids
 
     def __CheckExtensionKind(self, kind):
         """Check that 'kind' is a valid extension kind.
@@ -1862,9 +1835,8 @@ Valid formats are %s.
 
         if kind not in base.extension_kinds:
             raise qm.cmdline.CommandError(qm.error("invalid extension kind",
-                           kind = kind))
+                                                   kind=kind))
 
-                       
     def __CreateResultStreams(self, output_file, annotations, expectations):
         """Return the result streams to use.
 
@@ -1874,7 +1846,7 @@ Valid formats are %s.
         'annotations' -- A dictionary with annotations for this test run.
 
         'expectations' -- An ExpectationDatabase.
-        
+
         returns -- A list of 'ResultStream' objects, as indicated by the
         user."""
 
@@ -1892,16 +1864,16 @@ Valid formats are %s.
             valid_format_string = string.join(
                 ['"%s"' % f for f in self.summary_formats], ", ")
             raise qm.cmdline.CommandError(qm.error("invalid results format",
-                           format=format,
-                           valid_formats=valid_format_string))
+                                                   format=format,
+                                                   valid_formats=valid_format_string))
         if format != "none":
-            args = { "format" : format }
+            args = {"format": format}
             args.update(arguments)
             stream = self.GetTextResultStreamClass()(args)
             result_streams.append(stream)
 
-        f = lambda n: get_extension_class(n, "result_stream", database)
-        
+        def f(n): return get_extension_class(n, "result_stream", database)
+
         # Look for all of the "--result-stream" options.
         for opt, opt_arg in self.__command_options:
             if opt == "result-stream":
@@ -1913,7 +1885,7 @@ Valid formats are %s.
         # that file.
         if output_file is not None:
             rs = (self.GetFileResultStreamClass()
-                  ({ "filename" : output_file}))
+                  ({"filename": output_file}))
             result_streams.append(rs)
 
         for name, value in annotations.items():
@@ -1921,10 +1893,11 @@ Valid formats are %s.
                 rs.WriteAnnotation(name, value)
 
         return result_streams
-    
+
 ########################################################################
 # Functions
 ########################################################################
+
 
 def get_qmtest():
     """Returns the global QMTest object.
@@ -1937,7 +1910,7 @@ def get_qmtest():
     will return different values in different threads."""
 
     return _the_qmtest
-    
+
 ########################################################################
 # Local Variables:
 # mode: python

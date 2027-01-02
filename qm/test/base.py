@@ -7,7 +7,7 @@
 # Contents:
 #   Base interfaces and classes.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -17,6 +17,18 @@
 # imports
 ########################################################################
 
+from qm.test.classes.previous_testrun import PreviousTestRun
+import qm.test.test
+import qm.test.target
+import qm.test.suite
+import qm.test.run_database
+import qm.test.result_stream
+import qm.test.result_reader
+import qm.test.resource
+import qm.test.expectation_database
+import qm.test.database
+import qm.label
+import qm.host
 import os
 import string
 import sys
@@ -36,6 +48,7 @@ from qm.test.result import *
 # Exceptions
 ########################################################################
 
+
 class CouldNotLoadExtensionError(QMException):
     """An exception indicating that an extension class could not be loaded."""
 
@@ -45,18 +58,19 @@ class CouldNotLoadExtensionError(QMException):
         'class_name' -- The name of the class.
 
         'exc_info' -- An exception tuple, as returned by 'sys.exc_info'."""
-        
+
         self.exc_info = exc_info
         message = qm.common.format_exception(exc_info)
         message += "\n" + qm.error("could not load extension class",
-                                   class_name = class_name)
+                                   class_name=class_name)
         QMException.__init__(self, message)
-            
+
 ########################################################################
 # Functions
 ########################################################################
 
-def get_extension_directories(kind, database, database_path = None):
+
+def get_extension_directories(kind, database, database_path=None):
     """Return the directories to search for QMTest extensions.
 
     'kind' -- A string giving kind of extension for which we are looking.
@@ -67,7 +81,7 @@ def get_extension_directories(kind, database, database_path = None):
 
     'database_path' -- The path from which the database will be loaded.
     If 'None', 'database.GetPath()' is used.
-    
+
     returns -- A sequence of strings.  Each string is the path to a
     directory that should be searched for QMTest extensions.  The
     directories must be searched in order; the first directory
@@ -93,7 +107,7 @@ def get_extension_directories(kind, database, database_path = None):
 
     # The kind should be one of the extension_kinds.
     assert kind in extension_kinds
-        
+
     # Start with the directories that the user has specified in the
     # QMTEST_CLASS_PATH environment variable.
     if 'QMTEST_CLASS_PATH' in os.environ:
@@ -105,7 +119,7 @@ def get_extension_directories(kind, database, database_path = None):
     # Search directories specified by the database.
     if database:
         dirs = dirs + database.GetClassPaths()
-        
+
     # Search the database configuration directory.
     if database:
         dirs.append(database.GetConfigurationDirectory())
@@ -132,12 +146,12 @@ def get_extension_class_names_in_directory(directory):
     extension class, using the form 'module.class'"""
 
     global extension_kinds
-    
+
     # Assume that there are no extension classes in this directory.
     extensions = {}
     for kind in extension_kinds:
         extensions[kind] = []
-        
+
     # Look for a file named 'classes.qmc' in this directory.
     file = os.path.join(directory, 'classes.qmc')
     # If the file does not exist, there are no extension classes in
@@ -175,7 +189,7 @@ def get_extension_class_names_in_directory(directory):
     return extensions
 
 
-def get_extension_class_names(kind, database, database_path = None):
+def get_extension_class_names(kind, database, database_path=None):
     """Return the names of extension classes.
 
     'kind' -- The kind of extension class.  This value must be one
@@ -212,10 +226,10 @@ def get_extension_class_from_directory(class_name, kind, directory, path):
     module.
 
     returns -- The class loaded."""
-    
+
     global __class_caches
     global __extension_bases
-    
+
     # If this class is already in the cache, we can just return it.
     cache = __class_caches[kind]
     if class_name in cache:
@@ -231,17 +245,17 @@ def get_extension_class_from_directory(class_name, kind, directory, path):
     # Make sure the class is derived from the appropriate base class.
     if not issubclass(klass, __extension_bases[kind]):
         raise QMException(qm.error("extension class not subclass",
-                       kind = kind,
-                       class_name = class_name,
-                       base_name = __extension_bases[kind].__name__))
-                      
+                                   kind=kind,
+                                   class_name=class_name,
+                                   base_name=__extension_bases[kind].__name__))
+
     # Cache it.
     cache[class_name] = klass
 
     return klass
 
-                                     
-def get_extension_class(class_name, kind, database, database_path = None):
+
+def get_extension_class(class_name, kind, database, database_path=None):
     """Return the extension class named 'class_name'.
 
     'class_name' -- The name of the class, in the form 'module.class'.
@@ -258,7 +272,7 @@ def get_extension_class(class_name, kind, database, database_path = None):
     returns -- The class object with the indicated 'class_name'."""
 
     global __class_caches
-    
+
     # If this class is already in the cache, we can just return it.
     cache = __class_caches[kind]
     if class_name in cache:
@@ -270,7 +284,7 @@ def get_extension_class(class_name, kind, database, database_path = None):
     if kind == "database" and class_name in ("xmldb.Database",
                                              "qm.test.xmldb.Database"):
         class_name = "xml_database.XMLDatabase"
-        
+
     # Look for the class in each of the extension directories.
     directories = get_extension_directories(kind, database, database_path)
     directory = None
@@ -282,7 +296,7 @@ def get_extension_class(class_name, kind, database, database_path = None):
     # If the class could not be found, issue an error.
     if not directory:
         raise QMException(qm.error("extension class not found",
-                                    klass=class_name))
+                                   klass=class_name))
 
     # Load the class.
     return get_extension_class_from_directory(class_name, kind,
@@ -296,7 +310,7 @@ def get_test_class(class_name, database):
     'module.class'.
 
     returns -- The test class object with the indicated 'class_name'."""
-    
+
     return get_extension_class(class_name, 'test', database)
 
 
@@ -308,11 +322,11 @@ def get_resource_class(class_name, database):
 
     returns -- The resource class object with the indicated
     'class_name'."""
-    
+
     return get_extension_class(class_name, 'resource', database)
 
 
-def get_extension_classes(kind, database = None):
+def get_extension_classes(kind, database=None):
     """Return the extension classes for the given 'kind'.
 
     'kind' -- The kind of extensions being sought.  The value must be
@@ -333,8 +347,8 @@ def get_extension_classes(kind, database = None):
         classes.extend(d_classes)
 
     return classes
-    
-    
+
+
 def load_results(file, database):
     """Read test results from a file.
 
@@ -360,7 +374,7 @@ def load_results(file, database):
         for c in get_extension_classes("result_reader", database):
             if issubclass(c, FileResultReader):
                 try:
-                    return c({"file" : f})
+                    return c({"file": f})
                 except FileResultReader.InvalidFile:
                     # Go back to the beginning of the file.
                     f.seek(0)
@@ -370,16 +384,17 @@ def load_results(file, database):
         extension_loader = database.GetExtension
     else:
         extension_loader = None
-    class_loader = lambda n: get_extension_class(n,
-                                                 "result_reader",
-                                                 database)
+
+    def class_loader(n): return get_extension_class(n,
+                                                    "result_reader",
+                                                    database)
     cl, args = qm.extension.parse_descriptor(file,
                                              class_loader,
                                              extension_loader)
     return cl(args)
-        
 
-def load_expectations(file, database, annotations = None):
+
+def load_expectations(file, database, annotations=None):
     """Read expectations from a file.
 
     'file' -- The filename or file object from which to read the
@@ -404,23 +419,24 @@ def load_expectations(file, database, annotations = None):
     else:
         f = file
     if f:
-        return PreviousTestRun(test_database = database, results_file = f)
+        return PreviousTestRun(test_database=database, results_file=f)
     if not isinstance(file, str):
         raise QMException("not a valid expectation database")
     if database:
         extension_loader = database.GetExtension
     else:
         extension_loader = None
-    class_loader = lambda n: get_extension_class(n,
-                                                 "expectation_database",
-                                                 database)
+
+    def class_loader(n): return get_extension_class(n,
+                                                    "expectation_database",
+                                                    database)
     cl, args = qm.extension.parse_descriptor(file,
                                              class_loader,
                                              extension_loader)
     args['test_database'] = database
     args['testrun_parameters'] = annotations or {}
     return cl(**args)
-        
+
 
 def load_outcomes(file, database):
     """Load test outcomes from a file.
@@ -473,32 +489,20 @@ def _result_from_dom(node):
 # variables
 ########################################################################
 
-import qm.host
-import qm.label
-import qm.test.database
-import qm.test.expectation_database
-import qm.test.resource
-import qm.test.result_reader
-import qm.test.result_stream
-import qm.test.run_database
-import qm.test.suite
-import qm.test.target
-import qm.test.test
-from qm.test.classes.previous_testrun import PreviousTestRun
 
 __extension_bases = {
-    'database' : qm.test.database.Database,
-    'host' : qm.host.Host,
-    'label' : qm.label.Label,
-    'resource' : qm.test.resource.Resource,
-    'result_reader' : qm.test.result_reader.ResultReader,
-    'result_stream' : qm.test.result_stream.ResultStream,
-    'run_database' : qm.test.run_database.RunDatabase,
-    'expectation_database' : qm.test.expectation_database.ExpectationDatabase,
-    'suite' : qm.test.suite.Suite,
-    'target' : qm.test.target.Target,
-    'test' : qm.test.test.Test
-    }
+    'database': qm.test.database.Database,
+    'host': qm.host.Host,
+    'label': qm.label.Label,
+    'resource': qm.test.resource.Resource,
+    'result_reader': qm.test.result_reader.ResultReader,
+    'result_stream': qm.test.result_stream.ResultStream,
+    'run_database': qm.test.run_database.RunDatabase,
+    'expectation_database': qm.test.expectation_database.ExpectationDatabase,
+    'suite': qm.test.suite.Suite,
+    'target': qm.test.target.Target,
+    'test': qm.test.test.Test
+}
 """A map from extension class kinds to base classes.
 
 An extension class of a particular 'kind' must be derived from

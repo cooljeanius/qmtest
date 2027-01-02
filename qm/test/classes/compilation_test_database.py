@@ -7,7 +7,7 @@
 # Contents:
 #   CompilationTestDatabase.
 #
-# Copyright (c) 2006 by CodeSourcery, Inc.  All rights reserved. 
+# Copyright (c) 2006 by CodeSourcery, Inc.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -32,6 +32,7 @@ from qm.test.suite import *
 # classes
 ########################################################################
 
+
 class CompilationTest(compilation_test.CompilationTest):
     """A CompilationTest fetches compilation parameters from environment
     variables CPPFLAGS, <lang>_options, and <lang>_ldflags in addition
@@ -43,7 +44,6 @@ class CompilationTest(compilation_test.CompilationTest):
     executable = TextField(computed="true")
     language = TextField()
 
-
     def _GetCompilationSteps(self, c):
 
         lang = self.language
@@ -53,11 +53,12 @@ class CompilationTest(compilation_test.CompilationTest):
         selector = '.'.join(label_components)
         path = c.GetDerivedValue(selector, lang + '_path')
         if path:
-            compiler = Compiler(path, compiler.GetOptions(), compiler.GetLDFlags())
+            compiler = Compiler(path, compiler.GetOptions(),
+                                compiler.GetLDFlags())
         options = (parse_string_list(c.GetDerivedValue(
             selector, 'CPPFLAGS', '')) +
-                   parse_string_list(c.GetDerivedValue(
-            selector, lang + '_options', '')))
+            parse_string_list(c.GetDerivedValue(
+                selector, lang + '_options', '')))
         ldflags = (parse_string_list(c.GetDerivedValue(
             selector, lang + '_ldflags', '')))
 
@@ -72,20 +73,20 @@ class CompilationTestDatabase(Database):
     """A 'CompilationTestDatabase' test database maps source code files to
     compilation tests."""
 
-    srcdir = TextField(title = "Source Directory",
-                       description = "The root of the test suite's source tree.")
+    srcdir = TextField(title="Source Directory",
+                       description="The root of the test suite's source tree.")
     excluded_subdirs = SetField(TextField(),
-                                default_value = ['QMTest', 'CVS', '.svn', 'build'])
+                                default_value=['QMTest', 'CVS', '.svn', 'build'])
     test_extensions = DictionaryField(TextField(),
-                                      EnumerationField(enumerals = ['c', 'cplusplus']),
-                                      default_value = {'.c':'c',
-                                                       '.cpp':'cplusplus',
-                                                       '.cxx':'cplusplus',
-                                                       '.cc':'cplusplus',
-                                                       '.C':'cplusplus',
-                                                       '.f':'fortran'})
+                                      EnumerationField(
+                                          enumerals=['c', 'cplusplus']),
+                                      default_value={'.c': 'c',
+                                                     '.cpp': 'cplusplus',
+                                                     '.cxx': 'cplusplus',
+                                                     '.cc': 'cplusplus',
+                                                     '.C': 'cplusplus',
+                                                     '.f': 'fortran'})
     _is_generic_database = True
-    
 
     def __init__(self, path, arguments):
 
@@ -94,7 +95,6 @@ class CompilationTestDatabase(Database):
         # Initialize the base class.
         super().__init__(path, **arguments)
 
-        
     def GetSubdirectories(self, directory):
 
         dirname = os.path.join(self.srcdir, directory)
@@ -102,8 +102,7 @@ class CompilationTestDatabase(Database):
                 if (os.path.isdir(os.path.join(dirname, subdir)) and
                     subdir not in self.excluded_subdirs)]
 
-
-    def GetIds(self, kind, directory = '', scan_subdirs = 1):
+    def GetIds(self, kind, directory='', scan_subdirs=1):
 
         dirname = os.path.join(self.srcdir, directory)
         if not os.path.isdir(dirname):
@@ -117,8 +116,8 @@ class CompilationTestDatabase(Database):
 
         elif kind == Database.RESOURCE:
             ids = []
-            
-        else: # SUITE
+
+        else:  # SUITE
             ids = [self.JoinLabels(directory, d)
                    for d in self.GetSubdirectories(directory)
                    if d not in self.excluded_subdirs]
@@ -126,27 +125,26 @@ class CompilationTestDatabase(Database):
         if scan_subdirs:
             for subdir in sorted(os.listdir(dirname)):
                 if (subdir not in self.excluded_subdirs
-                    and os.path.isdir(os.path.join(dirname, subdir))):
+                        and os.path.isdir(os.path.join(dirname, subdir))):
                     dir = self.JoinLabels(directory, subdir)
                     ids.extend(self.GetIds(kind, dir, True))
 
         return ids
-    
 
     def GetExtension(self, id):
 
         if not id:
             return DirectorySuite(self, id)
-            
+
         elif id == 'compiler_table':
             return CompilerTable({},
-                                 qmtest_id = id,
-                                 qmtest_database = self)
+                                 qmtest_id=id,
+                                 qmtest_database=self)
 
         id_components = self.GetLabelComponents(id)
         file_ext = os.path.splitext(id_components[-1])[1]
         if (file_ext in self.test_extensions and
-            os.path.isfile(os.path.join(self.srcdir, id))):
+                os.path.isfile(os.path.join(self.srcdir, id))):
             return self._MakeTest(id, self.test_extensions[file_ext])
 
         elif os.path.isdir(os.path.join(self.srcdir, id)):
@@ -157,9 +155,7 @@ class CompilationTestDatabase(Database):
         else:
             return None
 
-
     def _MakeTest(self, test_id, language):
-
 
         src = os.path.abspath(os.path.join(self.srcdir, test_id))
         # Construct a unique name for the executable as it may be
@@ -176,6 +172,5 @@ class CompilationTestDatabase(Database):
         arguments['resources'] = resources
 
         return CompilationTest(arguments,
-                               qmtest_id = test_id,
-                               qmtest_database = self)
-
+                               qmtest_id=test_id,
+                               qmtest_database=self)

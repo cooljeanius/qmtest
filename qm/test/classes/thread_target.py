@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest ThreadTarget class.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -29,6 +29,7 @@ from qm.test.target import *
 # classes
 ########################################################################
 
+
 class LocalThread(CommandThread):
     """A 'LocalThread' executes commands locally."""
 
@@ -36,8 +37,7 @@ class LocalThread(CommandThread):
 
         CommandThread.__init__(self, target)
         self.__temporary_directory = TemporaryDirectory()
-        
-    
+
     def _RunTest(self, descriptor, context):
         """Run the test given by 'descriptor'.
 
@@ -47,15 +47,13 @@ class LocalThread(CommandThread):
 
         self.GetTarget()._RunTest(descriptor, context)
 
-
     def GetTemporaryDirectory(self):
         """Return the path to the temporary directory for this thread.
 
         returns -- The path to the temporary directory associated with
         this thread."""
-        
+
         return self.__temporary_directory.GetPath()
-        
 
 
 class ThreadTarget(Target):
@@ -75,8 +73,8 @@ class ThreadTarget(Target):
             value to find the number that results in the fastest
             execution.""",
             default_value=1),
-        ]
-    
+    ]
+
     def __init__(self, database, properties):
         """Construct a 'ThreadTarget'.
 
@@ -85,7 +83,7 @@ class ThreadTarget(Target):
 
         'properties'  -- A dictionary mapping strings (property names)
         to strings (property values)."""
-        
+
         # Initialize the base class.
         Target.__init__(self, database, properties)
 
@@ -94,7 +92,6 @@ class ThreadTarget(Target):
         # Create a condition variable to guard accesses to the
         # available resources table.
         self.__resources_condition = Condition()
-        
 
     def IsIdle(self):
         """Return true if the target is idle.
@@ -106,22 +103,21 @@ class ThreadTarget(Target):
         # right as we are checking for idleness may alter
         # __ready_threads.)
         self.__ready_threads_lock.acquire()
-        
+
         # This target is idle if there are any ready threads.
         if self.__ready_threads:
-            idle=1
+            idle = 1
         else:
-            idle=0
+            idle = 0
 
         # Release the lock.
         self.__ready_threads_lock.release()
 
         return idle
 
-
     def Start(self, response_queue, engine=None):
         """Start the target.
-        
+
         'response_queue' -- The 'Queue' in which the results of test
         executions are placed.
 
@@ -130,7 +126,7 @@ class ThreadTarget(Target):
         'ExecutionEngine'."""
 
         Target.Start(self, response_queue, engine)
-        
+
         # Build the threads.
         self.__threads = []
         for i in range(self.threads):
@@ -143,7 +139,6 @@ class ThreadTarget(Target):
 
         # Initially, all threads are ready.
         self.__ready_threads = self.__threads[:]
-        
 
     def Stop(self):
         """Stop the target.
@@ -151,14 +146,13 @@ class ThreadTarget(Target):
         postconditions -- The target may no longer be used."""
 
         Target.Stop(self)
-        
+
         # Send each thread a "quit" command.
         for thread in self.__threads:
             thread.Stop()
         # Now wait for each thread process to finish.
         for thread in self.__threads:
             thread.join()
-
 
     def RunTest(self, descriptor, context):
         """Run the test given by 'descriptor'.
@@ -170,7 +164,7 @@ class ThreadTarget(Target):
         Derived classes may override this method."""
 
         self._Trace("About to dispatch test " + descriptor.GetId())
-        
+
         self.__ready_threads_lock.acquire()
 
         # The execution engine should never be trying to run a test
@@ -178,13 +172,12 @@ class ThreadTarget(Target):
         assert self.__ready_threads
         # Pick an idle thread to run the test.
         thread = self.__ready_threads.pop(0)
-        
+
         self.__ready_threads_lock.release()
 
         thread.RunTest(descriptor, context)
-        
-        self._Trace("Finished dispatching test " + descriptor.GetId())
 
+        self._Trace("Finished dispatching test " + descriptor.GetId())
 
     def _RunTest(self, descriptor, context):
         """Run the test given by 'descriptor'.
@@ -198,7 +191,6 @@ class ThreadTarget(Target):
 
         Target.RunTest(self, descriptor, context)
 
-
     def _RecordResult(self, result):
         """Record the 'result'.
 
@@ -210,8 +202,7 @@ class ThreadTarget(Target):
             self._NoteIdleThread()
         # Pass the result back to the execution engine.
         Target._RecordResult(self, result)
-        
-            
+
     def _BeginResourceSetUp(self, resource_name):
         """Begin setting up the indicated resource.
 
@@ -248,7 +239,6 @@ class ThreadTarget(Target):
         finally:
             # Release the lock.
             self.__resources_condition.release()
-                
 
     def _FinishResourceSetUp(self, resource, result, properties):
 
@@ -264,7 +254,6 @@ class ThreadTarget(Target):
 
         return rop
 
-        
     def _NoteIdleThread(self):
         """Note that the current thread.
 
@@ -285,7 +274,6 @@ class ThreadTarget(Target):
             # Release the lock.
             self.__ready_threads_lock.release()
 
-
     def _Trace(self, message):
         """Write a trace 'message'.
 
@@ -294,7 +282,6 @@ class ThreadTarget(Target):
         if __debug__:
             tracer = qm.test.cmdline.get_qmtest().GetTracer()
             tracer.Write(message, "thread_target")
-
 
     def _GetTemporaryDirectory(self):
 

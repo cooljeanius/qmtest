@@ -33,46 +33,54 @@
 
 '''
 
-__rcs_id__='$Id$'
-__version__='$Revision$'[11:-2]
-
 from .DT_Util import InstanceDict, TemplateDict, name_param, parse_params, render_blocks
+__rcs_id__ = '$Id$'
+__version__ = '$Revision$'[11:-2]
 
 
 class With:
-    blockContinuations=()
-    name='with'
-    mapping=None
-    only=0
+    blockContinuations = ()
+    name = 'with'
+    mapping = None
+    only = 0
 
     def __init__(self, blocks):
         tname, args, section = blocks[0]
-        args=parse_params(args, name='', expr='', mapping=1, only=1)
-        name,expr=name_param(args,'with',1)
-        if expr is None: expr=name
-        else: expr=expr.eval
+        args = parse_params(args, name='', expr='', mapping=1, only=1)
+        name, expr = name_param(args, 'with', 1)
+        if expr is None:
+            expr = name
+        else:
+            expr = expr.eval
         self.__name__, self.expr = name, expr
-        self.section=section.blocks
-        if args.get('mapping'): self.mapping=1
-        if args.get('only'): self.only=1
+        self.section = section.blocks
+        if args.get('mapping'):
+            self.mapping = 1
+        if args.get('only'):
+            self.only = 1
 
     def render(self, md):
-        expr=self.expr
-        if type(expr) is str: v=md[expr]
-        else: v=expr(md)
+        expr = self.expr
+        if type(expr) is str:
+            v = md[expr]
+        else:
+            v = expr(md)
 
         if not self.mapping:
-            if type(v) is type(()) and len(v)==1: v=v[0]
-            v=InstanceDict(v,md)
+            if type(v) is type(()) and len(v) == 1:
+                v = v[0]
+            v = InstanceDict(v, md)
 
         if self.only:
-            _md=md
-            md=TemplateDict()
+            _md = md
+            md = TemplateDict()
             if hasattr(_md, 'validate'):
-                md.validate=_md.validate
+                md.validate = _md.validate
 
         md._push(v)
-        try: return render_blocks(self.section, md)
-        finally: md._pop(1)
+        try:
+            return render_blocks(self.section, md)
+        finally:
+            md._pop(1)
 
-    __call__=render
+    __call__ = render

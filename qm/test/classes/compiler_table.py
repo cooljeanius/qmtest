@@ -7,7 +7,7 @@
 # Contents:
 #   CompilerTable
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -31,6 +31,7 @@ from .local_host import LocalHost
 ########################################################################
 # Classes
 ########################################################################
+
 
 class CompilerTable(Resource):
     """A map from programming languages to 'Compiler's.
@@ -86,15 +87,15 @@ class CompilerTable(Resource):
 
     LANG_C = "c"
     """The name of the C programming language."""
-    
+
     LANG_CPLUSPLUS = "cplusplus"
     """The name of the C++ programming language."""
-    
+
     def SetUp(self, context, result):
 
         # There are no compilers yet.
         compilers = {}
-        
+
         # See what programming languages are supported.
         languages = context["CompilerTable.languages"].split()
 
@@ -115,7 +116,7 @@ class CompilerTable(Resource):
             c.SetLDFlags(ldflags)
             # Store it in the compilers map.
             compilers[l] = c
-            
+
         # Make the table available to tests.
         context["CompilerTable.compilers"] = compilers
 
@@ -124,16 +125,16 @@ class CompilerTable(Resource):
         interpreter = context.get("CompilerTest.interpreter")
         if interpreter:
             interpreter = interpreter.split()
-            arguments = { simulator : interpreter[0],
-                          simulator_args : interpreter[1:] }
+            arguments = {simulator: interpreter[0],
+                         simulator_args: interpreter[1:]}
             target = qm.test.classes.Simulator(arguments)
         else:
             target_desc = context.get("CompilerTable.target")
             if target_desc is None:
                 target = LocalHost({})
             else:
-                f = lambda n: qm.test.base.get_extension_class(n, "host",
-                                                               get_database())
+                def f(n): return qm.test.base.get_extension_class(n, "host",
+                                                                  get_database())
                 host_class, arguments \
                     = qm.extension.parse_descriptor(target_desc.strip(), f)
                 target = host_class(arguments)

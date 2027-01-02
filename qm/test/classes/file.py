@@ -7,7 +7,7 @@
 # Contents:
 #   Test classes involving file contents.
 #
-# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -31,6 +31,7 @@ from qm.test.test import *
 # classes
 ########################################################################
 
+
 class SubstitutionField(qm.fields.TupleField):
     """A rule for performing a text substitution.
 
@@ -48,12 +49,11 @@ class SubstitutionField(qm.fields.TupleField):
         By default, the pattern and replacement string are empty."""
 
         # Initialize the base class.
-        fields = (qm.fields.TextField(name = "pattern",
-                                      title = "Pattern",),
-                  qm.fields.TextField(name = "replacement",
-                                      title = "Replacement"))
+        fields = (qm.fields.TextField(name="pattern",
+                                      title="Pattern",),
+                  qm.fields.TextField(name="replacement",
+                                      title="Replacement"))
         qm.fields.TupleField.__init__(self, name, fields, **properties)
-
 
     def GetHelp(self):
         return """
@@ -65,7 +65,6 @@ class SubstitutionField(qm.fields.TupleField):
 
         The regular expression and substitution syntax are those of
         Python's standard "'re' regular expression module"."""
-
 
 
 class FileContentsTest(Test):
@@ -115,8 +114,7 @@ class FileContentsTest(Test):
 
             You can use substitutions to ignore insignificant
             differences between the expected and autual contents."""))
-        ]
-
+    ]
 
     def Run(self, context, result):
         # Extract the path to the file we're testing.
@@ -125,15 +123,14 @@ class FileContentsTest(Test):
         contents = open(path, "r").read()
         # Perform substitutions on the file contents.
         self.expected_contents = \
-          self.__PerformSubstitutions(self.expected_contents)
+            self.__PerformSubstitutions(self.expected_contents)
         contents = self.__PerformSubstitutions(contents)
         # Compare the contents to the expected contents.
         if contents != self.expected_contents:
             result.Fail("Contents do not match expected contents.",
-                        { "FileContentsTest.contents" : contents,
-                          "FileContentsTest.expected_contents" :
-                          self.expected_contents })
-
+                        {"FileContentsTest.contents": contents,
+                         "FileContentsTest.expected_contents":
+                         self.expected_contents})
 
     def __PerformSubstitutions(self, text):
         """Perform substitutions on a body of text.
@@ -144,7 +141,6 @@ class FileContentsTest(Test):
         for pattern, replacement in self.substitutions:
             text = re.sub(pattern, replacement, text)
         return text
-
 
 
 ########################################################################

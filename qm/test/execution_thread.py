@@ -7,7 +7,7 @@
 # Contents:
 #   Code for coordinating the running of tests.
 #
-# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -29,6 +29,7 @@ from .result import *
 # Classes
 ########################################################################
 
+
 class ExecutionThread(Thread, ExecutionEngine):
     """A 'ExecutionThread' executes tests in a separate thread.
 
@@ -42,19 +43,19 @@ class ExecutionThread(Thread, ExecutionEngine):
     based on which targets are idle and which are not.  Therefore, the
     testing load should be reasonably well balanced, even across a
     heterogeneous network of testing machines."""
-    
+
     def __init__(self,
                  database,
                  test_ids,
                  context,
                  targets,
-                 result_streams = None,
-                 expectations = None):
+                 result_streams=None,
+                 expectations=None):
         """Set up a test run.
 
         'database' -- The 'Database' containing the tests that will be
         run.
-        
+
         'test_ids' -- A sequence of IDs of tests to run.  Where
         possible, the tests are started in the order specified.
 
@@ -86,14 +87,12 @@ class ExecutionThread(Thread, ExecutionEngine):
         # Access to __terminated is guarded with this lock.
         self.__lock = Lock()
 
-
     def run(self):
         """Run the tests.
 
         This method runs the tests specified in the __init__
         function."""
         self.Run()
-
 
     def RequestTermination(self):
         """Request termination.
@@ -106,7 +105,6 @@ class ExecutionThread(Thread, ExecutionEngine):
         ExecutionEngine.RequestTermination(self)
         self.__lock.release()
 
-
     def _IsTerminationRequested(self):
         """Returns true if termination has been requested.
 
@@ -117,7 +115,7 @@ class ExecutionThread(Thread, ExecutionEngine):
         self.__lock.release()
         return terminated
 
-    
+
 ########################################################################
 # Local Variables:
 # mode: python

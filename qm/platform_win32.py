@@ -7,7 +7,7 @@
 # Contents:
 #   Platform-specific function for Win32.
 #
-# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -32,11 +32,11 @@ default_shell = [os.environ.get("COMSPEC", r"C:\WINNT\SYSTEM32\CMD.EXE")]
 # Win32 doesn't provide signals, but we include this anyway so that code
 # may attempt to catch this exception without conditionalizing.
 
+
 class SignalException(Exception):
 
     def __init__(self, *args):
         raise NotImplementedError("No 'SignalException' on Win32.")
-
 
 
 ########################################################################
@@ -49,7 +49,7 @@ def get_host_name():
     # This function caches the result of '_get_host_name' by replacing
     # itself with a lambda that returns the cached value.
     global get_host_name
-    get_host_name = lambda host_name=_get_host_name(): host_name
+    def get_host_name(host_name=_get_host_name()): return host_name
 
 
 def _get_host_name():

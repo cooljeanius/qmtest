@@ -7,7 +7,7 @@
 # Contents:
 #   SQLResultStream, SQLResultSource
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -28,29 +28,31 @@ from qm.test.result_stream import ResultStream
 # Classes
 ########################################################################
 
+
 class _SQLConnected(Extension):
     """Mixin class for classes that need a database connection."""
 
     arguments = [
         qm.fields.TextField(
-            name = "db_name",
-            title = "Database name",
-            description = "The PostgreSQL database to connect to.",
-            verbatim = "true",
-            default_value = ""),
+            name="db_name",
+            title="Database name",
+            description="The PostgreSQL database to connect to.",
+            verbatim="true",
+            default_value=""),
         qm.fields.TextField(
-            name = "db_module",
-            title = "Database module",
-            description = "The DB 2.0 module to use.",
-            verbatim = "true",
-            default_value = "pgdb"),
+            name="db_module",
+            title="Database module",
+            description="The DB 2.0 module to use.",
+            verbatim="true",
+            default_value="pgdb"),
         qm.fields.PythonField(
-            name = "connection"),
+            name="connection"),
     ]
 
-    def __init__(self, arguments = None, **args):
+    def __init__(self, arguments=None, **args):
 
-        if arguments: args.update(arguments)
+        if arguments:
+            args.update(arguments)
         super().__init__(**args)
 
         if not self.connection:
@@ -58,14 +60,12 @@ class _SQLConnected(Extension):
                                          database=self.db_name)
 
 
-
 class SQLResultStream(ResultStream, _SQLConnected):
     """A 'SQLResultStream' writes results out to an SQL database.
-    
+
     This class currently supports PostgreSQL only."""
 
-
-    def __init__(self, arguments = None, **args):
+    def __init__(self, arguments=None, **args):
 
         super().__init__(arguments, **args)
 
@@ -78,7 +78,6 @@ class SQLResultStream(ResultStream, _SQLConnected):
             INSERT INTO runs (run_id) VALUES (%i)
             """ % (self._run_id,))
 
-
     def WriteAnnotation(self, key, value):
 
         self.connection.execute("""
@@ -87,7 +86,6 @@ class SQLResultStream(ResultStream, _SQLConnected):
             """ % (self._run_id,
                    quote_string(key),
                    quote_string(value)))
-        
 
     def WriteResult(self, result):
 
@@ -113,11 +111,9 @@ class SQLResultStream(ResultStream, _SQLConnected):
                        quote_string(key),
                        quote_string(value)))
 
-
     def Summarize(self):
 
         self.connection.commit()
-
 
 
 class _Buffer:
@@ -140,7 +136,6 @@ class _Buffer:
         # Needed for rewinding over buffer refills:
         self.last = None
 
-
     def __next__(self):
         """Returns the next item, refilling the buffer if necessary."""
 
@@ -155,7 +150,6 @@ class _Buffer:
         self.last = self.buffer[idx]
         return self.buffer[idx]
 
-
     def rewind(self):
 
         if self.idx == 0:
@@ -163,11 +157,9 @@ class _Buffer:
         else:
             self.idx -= 1
 
-
     def __iter__(self):
 
         return self
-
 
 
 class SQLResultReader(ResultReader, _SQLConnected):
@@ -177,12 +169,12 @@ class SQLResultReader(ResultReader, _SQLConnected):
 
     arguments = [
         qm.fields.IntegerField(
-            name = "run_id",
-            title = "Run ID",
+            name="run_id",
+            title="Run ID",
         ),
     ]
 
-    def __init__(self, arguments = None, **args):
+    def __init__(self, arguments=None, **args):
 
         super().__init__(arguments, **args)
 
@@ -190,7 +182,6 @@ class SQLResultReader(ResultReader, _SQLConnected):
 
         self._LoadAnnotations()
         self._SetupResultCursors()
-
 
     def _LoadAnnotations(self):
 
@@ -201,14 +192,12 @@ class SQLResultReader(ResultReader, _SQLConnected):
 
         self._annotations = dict(iter(cursor.fetchone, None))
 
-
     def GetAnnotations(self):
 
         return self._annotations
 
-
     def _SetupResultCursors(self):
-    
+
         # Set up our two result cursors.
         self.connection.execute("""
             DECLARE results_c CURSOR FOR
@@ -227,6 +216,7 @@ class SQLResultReader(ResultReader, _SQLConnected):
             return self.connection.execute("""
                        FETCH FORWARD %i FROM results_c
                    """ % (num,)).fetchall()
+
         def get_more_annotations(num):
             return self.connection.execute("""
                        FETCH FORWARD %i FROM annote_c
@@ -234,7 +224,6 @@ class SQLResultReader(ResultReader, _SQLConnected):
 
         self._r_buffer = _Buffer(self._batch_size, get_more_results)
         self._a_buffer = _Buffer(self._batch_size, get_more_annotations)
-        
 
     def GetResult(self):
 

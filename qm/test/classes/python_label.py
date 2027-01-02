@@ -7,7 +7,7 @@
 # Contents:
 #   PythonLabel
 #
-# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -22,6 +22,7 @@ from qm.label import *
 ########################################################################
 # Classes
 ########################################################################
+
 
 class PythonLabel(Label):
     """A 'PythonLabel' is a 'Label' that uses the 'a.b.c' naming scheme.
@@ -38,7 +39,7 @@ class PythonLabel(Label):
 
     __valid_label_regexp = re.compile("[-a-z0-9_%s]+$" % _sep)
     """A compiled regular expression that matches valid labels."""
-    
+
     def IsValid(self, label, is_component):
         """Returns true if this label is not valid.
 
@@ -53,5 +54,3 @@ class PythonLabel(Label):
             return 0
 
         return 1
-
-

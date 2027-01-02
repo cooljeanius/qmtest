@@ -7,7 +7,7 @@
 # Contents:
 #   User management facilities.
 #
-# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -56,19 +56,17 @@ xml_user_database_dtd = "-//Software Carpentry//User Database V0.1//EN"
 # classes
 ########################################################################
 
+
 class AuthenticationError(Exception):
     pass
-
 
 
 class XmlDatabaseError(Exception):
     pass
 
 
-
 class AccountDisabledError(AuthenticationError):
     pass
-
 
 
 class User:
@@ -94,7 +92,6 @@ class User:
       keys, and digital certificates.  There are no accessors for
       these properties; they should be used by authenticators only.
     """
-
 
     def __init__(self,
                  user_id,
@@ -124,7 +121,7 @@ class User:
 
         'authentication_properties' -- A map containing authentication
         properties."""
-        
+
         self.__id = user_id
         self.__role = role
         self.__is_enabled = enabled
@@ -133,24 +130,20 @@ class User:
         self.__configuration = configuration_properties.copy()
         self.__info = information_properties.copy()
 
-
     def GetId(self):
         """Return the user ID of this user."""
 
         return self.__id
-
 
     def GetRole(self):
         """Return the role of this user."""
 
         return self.__role
 
-
     def IsEnabled(self):
         """Return true if this account is enabled."""
 
         return self.__is_enabled
-
 
     def GetConfigurationProperty(self, name, default=None):
         """Return a configuration property.
@@ -162,12 +155,10 @@ class User:
 
         return self.__configuration.get(name, default)
 
-
     def SetConfigurationProperty(self, name, value):
         """Set the configuration property 'name' to 'value'."""
 
         self.__configuration[name] = value
-
 
     def GetInfoProperty(self, name, default=None):
         """Return an informational property.
@@ -179,12 +170,10 @@ class User:
 
         return self.__info.get(name, default)
 
-
     def SetInfoProperty(self, name, value):
-       """Set the informational property 'name' to 'value'."""
+        """Set the informational property 'name' to 'value'."""
 
-       self.__info[name] = value
-
+        self.__info[name] = value
 
 
 class Group:
@@ -203,20 +192,16 @@ class Group:
         self.__id = group_id
         self.__user_ids = list(user_ids)
 
-
     def GetId(self):
         """Return the group_id of this group."""
-        
-        return self.__id
 
+        return self.__id
 
     def __len__(self):
         return len(self.__user_ids)
 
-
     def __getitem__(self, index):
         return self.__user_ids[index]
-
 
     def __setitem__(self, index, user_id):
         self.__user_ids[index] = user_id
@@ -224,20 +209,16 @@ class Group:
         while self.__user_ids.count(user_id) > 1:
             self.__user_ids.remove(user_id)
 
-
     def __delitem__(self, index):
         del self.__user_ids[index]
-
 
     def append(self, user_id):
         # Don't add a given user more than once.
         if user_id not in self.__user_ids:
             self.__user_ids.append(user_id)
 
-
     def remove(self, user_id):
         self.__user_ids.remove(user_id)
-
 
 
 class Authenticator:
@@ -249,14 +230,12 @@ class Authenticator:
     program -- for instance, a web request, command invocation, or email
     message."""
 
-
     def AuthenticateDefaultUser(self):
         """Authenticate for the default user, if one is provided.
 
         returns -- The user ID of the default user."""
 
         raise NotImplementedError
-
 
     def AuthenticateWebRequest(self, request):
         """Authenticate a login web request.
@@ -269,17 +248,14 @@ class Authenticator:
         raise NotImplementedError
 
 
-
 class DefaultDatabase:
     default_user = User("default_user", "default")
 
     def GetDefaultUserId(self):
         return self.default_user.GetId()
 
-
     def keys(self):
         return [self.GetDefaultUserId()]
-
 
     def __getitem__(self, user_id):
         default_user_id = self.default_user.GetId()
@@ -288,7 +264,6 @@ class DefaultDatabase:
         else:
             raise KeyError(user_id)
 
-
     def get(self, user_id, default=None):
         default_user_id = self.default_user.GetId()
         if user_id == default_user_id:
@@ -296,14 +271,11 @@ class DefaultDatabase:
         else:
             return None
 
-
     def GetGroupIds(self):
         return []
 
-
     def GetGroup(self, group_id):
         raise KeyError("no such group")
-
 
 
 class DefaultAuthenticator(Authenticator):
@@ -312,10 +284,8 @@ class DefaultAuthenticator(Authenticator):
     def AuthenticateDefaultUser(self):
         return DefaultDatabase.default_user.GetId()
 
-
     def AuthenticateWebRequest(self, request):
         raise AuthenticationError
-
 
 
 class XmlDatabase:
@@ -353,42 +323,37 @@ class XmlDatabase:
         for group_node in node.getElementsByTagName("group"):
             group = get_group_from_dom(group_node)
             # Make sure all the user IDs listed for this group are IDs
-            # we know. 
+            # we know.
             for user_id in group:
                 if user_id not in self.__users:
-                    raise XmlDatabaseError('user "%s" in group "%s" is unknown' \
-                          % (user_id, group.GetId()))
+                    raise XmlDatabaseError('user "%s" in group "%s" is unknown'
+                                           % (user_id, group.GetId()))
             # Store the group.
             self.__groups[group.GetId()] = group
-            
-
 
     def GetDefaultUserId(self):
         """Return the ID of the default user, or 'None'."""
-        
-        return self.__default_user_id
 
+        return self.__default_user_id
 
     def GetGroupIds(self):
         """Return the IDs of user groups."""
 
         return list(self.__groups.keys())
 
-
     def GetGroup(self, group_id):
         """Return the group with ID 'group_id'."""
 
         return self.__groups[group_id]
-
 
     def Write(self):
         """Write out the user database."""
 
         # Create a DOM document for the database.
         document = xmlutil.create_dom_document(
-            public_id = "User",
+            public_id="User",
             document_element_tag="users"
-            )
+        )
         document_element = document.documentElement
         # Create elements for users in the database.
         for user in list(self.__users.values()):
@@ -401,20 +366,16 @@ class XmlDatabase:
         # Write out the database.
         document.writexml(open(self.__path, "w"))
 
-
     # Methods for emulating a map object.
 
     def __getitem__(self, user_id):
         return self.__users[user_id]
 
-
     def get(self, user_id, default=None):
         return self.__get(user_id, default)
 
-
     def keys(self):
         return list(self.__users.keys())
-
 
 
 class XmlDatabaseAuthenticator(Authenticator):
@@ -429,20 +390,17 @@ class XmlDatabaseAuthenticator(Authenticator):
         assert isinstance(database, XmlDatabase)
         self.__database = database
 
-
     def AuthenticateDefaultUser(self):
         # Try to perform a password authentication for the default user
         # with an empty password.
         default_user_id = self.__database.GetDefaultUserId()
         return self.AuthenticatePassword(default_user_id, "")
 
-
     def AuthenticateWebRequest(self, request):
         # Extract the user name and password from the web request.
         user_name = request["_login_user_name"]
         password = request["_login_password"]
         return self.AuthenticatePassword(user_name, password)
-
 
     def AuthenticatePassword(self, user_name, password):
         try:
@@ -465,7 +423,6 @@ class XmlDatabaseAuthenticator(Authenticator):
         return user_name
 
 
-
 ########################################################################
 # functions
 ########################################################################
@@ -485,7 +442,7 @@ def load_xml_database(path):
     else:
         database = xml_database
         authenticator = xml_authenticator
-    
+
 
 def get_user_from_dom(user_node):
     """Construct a 'User' object from a user DOM element.
@@ -539,7 +496,7 @@ def _get_dom_properties(node, tag):
         value = xmlutil.get_dom_text(property_node)
         properties[name] = value
     return properties
-    
+
 
 def create_dom_for_user(document, user):
     """Create a DOM element node for 'user'.
@@ -590,7 +547,7 @@ def _create_dom_properties(element, properties):
             document, "property", str(value))
         prop_element.setAttribute("name", name)
         element.appendChild(prop_element)
-        
+
 
 def get_group_from_dom(group_node):
     """Construct a 'Group' object from a DOM element.

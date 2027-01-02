@@ -7,7 +7,7 @@
 # Contents:
 #   FileResultReader
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -27,6 +27,7 @@ from qm.test.result_reader import ResultReader
 # Classes
 ########################################################################
 
+
 class FileResultReader(ResultReader):
     """A 'FileResultReader' gets its input from a file.
 
@@ -42,30 +43,27 @@ class FileResultReader(ResultReader):
         If the constructor for a 'FileResultStream' detects an invalid
         file, it must raise an instance of this exception."""
 
-
-        
-    
     arguments = [
         TextField(
-            name = "filename",
-            title = "File Name",
-            description = """The name of the file.
+            name="filename",
+            title="File Name",
+            description="""The name of the file.
 
             All results will be read from the file indicated.  If no
             filename is specified, or the filename specified is "-",
             the standard input will be used.""",
-            verbatim = "true",
-            default_value = ""),
+            verbatim="true",
+            default_value=""),
         PythonField(
-            name = "file"),
+            name="file"),
     ]
 
     _is_binary_file = 0
     """If true, results are stored in a binary format.
 
     This flag can be overridden by derived classes."""
-    
-    def __init__(self, arguments = None, **args):
+
+    def __init__(self, arguments=None, **args):
         """Construct a new 'FileResultReader'.
 
         'arguments' -- As for 'ResultReader'.

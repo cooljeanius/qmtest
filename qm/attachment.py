@@ -7,7 +7,7 @@
 # Contents:
 #   Generic code for handling arbitrary file attachments.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -35,7 +35,7 @@ attachments.  Each 'Attachment' object has these four attributes:
 
 A special 'TemporaryAttachmentStore', with a different interface, is
 used to store attachment data temporarily, at most for the life of the
-program.  The 'temporary_store' global instance should be used.""" 
+program.  The 'temporary_store' global instance should be used."""
 
 ########################################################################
 # imports
@@ -49,6 +49,7 @@ from . import common, temporary_directory, xmlutil
 ########################################################################
 # classes
 ########################################################################
+
 
 class Attachment:
     """An arbitrary file attachment.
@@ -106,30 +107,25 @@ class Attachment:
         self.__location = location
         self.__store = store
 
-
     def GetMimeType(self):
         """Return the attachment's MIME type."""
 
         return self.__mime_type
-
 
     def GetDescription(self):
         """Return the attachment's description."""
 
         return self.__description
 
-
     def GetFileName(self):
         """Return the attachment's file name."""
 
         return self.__file_name
 
-
     def GetLocation(self):
         """Return the attachment's location in an attachment store."""
 
         return self.__location
-
 
     def GetData(self):
         """Get attachment data.
@@ -137,7 +133,6 @@ class Attachment:
         returns -- The attachment data."""
 
         return self.GetStore().GetData(self.GetLocation())
-        
 
     def GetDataFile(self):
         """Return the path to a file containing attachment data.
@@ -147,14 +142,12 @@ class Attachment:
 
         return self.GetStore().GetDataFile(self.GetLocation())
 
-
     def GetStore(self):
         """Return the store in which this attachment is located.
 
         returns -- The 'AttachmentStore' that contains this attachment."""
 
         return self.__store
-
 
     def Move(self, store, location):
         """Move the 'Attachment' to a new location.
@@ -175,20 +168,17 @@ class Attachment:
         self.__store = store
         self.__location = location
 
-    
     def __str__(self):
         return '<Attachment "%s" (%s)>' \
                % (self.GetDescription(), self.GetMimeType())
 
-
     def __cmp__(self, other):
         return other is None \
-               or self.GetDescription() != other.GetDescription() \
-               or self.GetMimeType() != other.GetMimeType() \
-               or self.GetFileName() != other.GetFileName() \
-               or self.GetLocation() != other.GetLocation() \
-               or self.GetStore() != other.GetStore()
-    
+            or self.GetDescription() != other.GetDescription() \
+            or self.GetMimeType() != other.GetMimeType() \
+            or self.GetFileName() != other.GetFileName() \
+            or self.GetLocation() != other.GetLocation() \
+            or self.GetStore() != other.GetStore()
 
 
 class AttachmentStore:
@@ -212,7 +202,6 @@ class AttachmentStore:
 
         raise NotImplementedError
 
-
     def GetDataFile(self, location):
         """Return the path to a file containing the data for
         'attachment'.
@@ -224,7 +213,6 @@ class AttachmentStore:
 
         raise NotImplementedError
 
-
     def GetSize(self, location):
         """Return the size of the data for an attachment.
 
@@ -233,7 +221,6 @@ class AttachmentStore:
         This method may be overridden by derived classes."""
 
         return len(self.GetData(location))
-
 
     def HandleDownloadRequest(self, request):
         """Handle a web request to download attachment data.
@@ -251,7 +238,6 @@ class AttachmentStore:
         data = self.GetData(location)
         return (mime_type, data)
 
-
     def Store(self, attachment, location):
         """Add an attachment to the store.
 
@@ -260,7 +246,6 @@ class AttachmentStore:
         'location' -- The location in which to store the 'attachment'."""
 
         raise NotImplementedError
-        
 
 
 class FileAttachmentStore(AttachmentStore):
@@ -268,17 +253,16 @@ class FileAttachmentStore(AttachmentStore):
 
     The locations are the names of files in the file system."""
 
-    def __init__(self, root = None):
+    def __init__(self, root=None):
         """Construct a new 'FileAttachmentStore'
 
         'root' -- If not 'None', the root directory for the store.  All
         locations are relative to this directory.  If 'None', all
         locations are relative to the current directory."""
-        
+
         super(AttachmentStore, self).__init__()
         self.__root = root
-        
-        
+
     def GetData(self, location):
 
         # Open the file.
@@ -289,7 +273,6 @@ class FileAttachmentStore(AttachmentStore):
         f.close()
 
         return s
-
 
     def GetDataFile(self, location):
 
@@ -303,11 +286,9 @@ class FileAttachmentStore(AttachmentStore):
         else:
             return location
 
-
     def GetSize(self, location):
-        
-        return os.stat(self.GetDataFile(location))[6]
 
+        return os.stat(self.GetDataFile(location))[6]
 
     def Store(self, attachment, location):
 
@@ -318,14 +299,12 @@ class FileAttachmentStore(AttachmentStore):
         # Close the file.
         file.close()
 
-
     def Remove(self, location):
         """Remove an attachment.
 
         'location' -- The location whose data should be removed."""
 
         os.remove(self.GetDataFile(location))
-
 
 
 class TemporaryAttachmentStore(FileAttachmentStore):
@@ -349,7 +328,6 @@ class TemporaryAttachmentStore(FileAttachmentStore):
         # Initialize the base class.
         path = self.__tmpdir.GetPath()
         super().__init__(path)
-
 
     def HandleUploadRequest(self, request):
         """Handle a web request to upload attachment data.
@@ -384,6 +362,7 @@ class TemporaryAttachmentStore(FileAttachmentStore):
 ########################################################################
 # functions
 ########################################################################
+
 
 _temporary_location_prefix = "_temporary"
 
@@ -438,7 +417,7 @@ def from_dom_node(node, store):
     'node' -- A DOM attachment element node.
 
     'store' -- The associated attachment store.
-    
+
     returns -- An attachment instance.  The type is determined by
     'attachment_class'.
 
@@ -451,7 +430,7 @@ def from_dom_node(node, store):
         return None
 
     # Extract the fixed fields; use a default value for each that is not
-    # present. 
+    # present.
     description = xmlutil.get_child_text(node, "description", "")
     mime_type = xmlutil.get_child_text(
         node, "mime-type", "application/octet-stream")

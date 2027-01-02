@@ -7,7 +7,7 @@
 # Contents:
 #   DejaGNUTest
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -31,6 +31,7 @@ from .dejagnu_base import DejaGNUBase
 # Classes
 ########################################################################
 
+
 class DejaGNUTest(Test, DejaGNUBase):
     """A 'DejaGNUTest' emulates a DejaGNU test.
 
@@ -42,7 +43,7 @@ class DejaGNUTest(Test, DejaGNUBase):
             name="source_file",
             title="Source File",
             description="""The source file."""),
-        ]
+    ]
 
     PASS = "PASS"
     FAIL = "FAIL"
@@ -59,22 +60,22 @@ class DejaGNUTest(Test, DejaGNUBase):
     dejagnu_outcomes = (
         PASS, FAIL, XPASS, XFAIL, WARNING, ERROR, UNTESTED,
         UNRESOLVED, UNSUPPORTED
-        )
+    )
     """The DejaGNU test outcomes."""
-    
+
     outcome_map = {
-        PASS : Result.PASS,
-        FAIL : Result.FAIL,
-        KFAIL : Result.FAIL,
-        KPASS : Result.PASS,
-        XPASS : Result.PASS,
-        XFAIL : Result.FAIL,
-        WARNING : Result.PASS,
-        ERROR : Result.ERROR,
-        UNTESTED : Result.UNTESTED,
-        UNRESOLVED : Result.UNTESTED,
-        UNSUPPORTED : Result.UNTESTED
-        }
+        PASS: Result.PASS,
+        FAIL: Result.FAIL,
+        KFAIL: Result.FAIL,
+        KPASS: Result.PASS,
+        XPASS: Result.PASS,
+        XFAIL: Result.FAIL,
+        WARNING: Result.PASS,
+        ERROR: Result.ERROR,
+        UNTESTED: Result.UNTESTED,
+        UNRESOLVED: Result.UNTESTED,
+        UNSUPPORTED: Result.UNTESTED
+    }
     """A map from DejaGNU outcomes to QMTest outcomes."""
 
     executable_timeout = 300
@@ -99,28 +100,26 @@ class DejaGNUTest(Test, DejaGNUBase):
             # Combine stdout/stderr into a single stream.
             return None
 
-
     def _GetTargetEnvironment(self, context):
         """Return additional environment variables to set on the target.
 
         'context' -- The 'Context' in which this test is running.
-        
+
         returns -- A map from strings (environment variable names) to
         strings (values for those variables).  These new variables are
         added to the environment when a program executes on the
         target."""
 
         return {}
-    
 
-    def _RunBuildExecutable(self, context, result, file, args = [],
-                            dir = None):
+    def _RunBuildExecutable(self, context, result, file, args=[],
+                            dir=None):
         """Run 'file' on the target.
 
         'context' -- The 'Context' in which this test is running.
-        
+
         'result' -- The 'Result' of this test.
-        
+
         'file' -- The path to the executable file.
 
         'args' -- The arguments to the 'file'.
@@ -140,14 +139,13 @@ class DejaGNUTest(Test, DejaGNUBase):
 
         return status, output
 
-    
     def _RunTargetExecutable(self, context, result, file):
         """Run 'file' on the target.
 
         'context' -- The 'Context' in which this test is running.
-        
+
         'result' -- The 'Result' of this test.
-        
+
         'file' -- The path to the executable file.
 
         returns -- One of the 'dejagnu_outcomes'."""
@@ -164,10 +162,9 @@ class DejaGNUTest(Test, DejaGNUBase):
             outcome = self.FAIL
 
         return outcome
-        
-        
+
     def _RecordDejaGNUOutcome(self, result, outcome, message,
-                              expectation = None):
+                              expectation=None):
         """Record a DejaGNU outcome.
 
         'result' -- A 'Result' object.
@@ -195,10 +192,9 @@ class DejaGNUTest(Test, DejaGNUBase):
         new_outcome = self.outcome_map[outcome]
         if (new_outcome
             and new_outcome != Result.PASS
-            and result.GetOutcome() == Result.PASS):
+                and result.GetOutcome() == Result.PASS):
             result.SetOutcome(new_outcome)
             result[Result.CAUSE] = message
-        
 
     def _Unresolved(self, result, message):
         """Record an 'unresolved' DejaGNU outcome.
@@ -208,8 +204,6 @@ class DejaGNUTest(Test, DejaGNUBase):
 
         self._RecordDejaGNUOutcome(result, self.UNRESOLVED, message)
 
-        
-        
     def _Error(self, message):
         """Raise an exception indicating an error in the test.
 
@@ -222,7 +216,6 @@ class DejaGNUTest(Test, DejaGNUBase):
 
         raise DejaGNUError(message)
 
-        
     def _GetSourcePath(self):
         """Return the path to the primary source file.
 
@@ -231,29 +224,26 @@ class DejaGNUTest(Test, DejaGNUBase):
 
         return self.source_file.GetDataFile()
 
-
     def _GetBuild(self, context):
         """Return the GNU triplet corresponding to the build machine.
-        
+
         'context' -- The 'Context' in which the test is running.
-        
+
         returns -- The GNU triplet corresponding to the target
         machine, i.e,. the machine on which the compiler will run."""
 
         return context.get("DejaGNUTest.build") or self._GetTarget(context)
 
-    
     def _GetTarget(self, context):
         """Return the GNU triplet corresponding to the target machine.
 
         'context' -- The 'Context' in which the test is running.
-        
+
         returns -- The GNU triplet corresponding to the target
         machine, i.e,. the machine on which the programs generated by
         the compiler will run."""
 
         return context["DejaGNUTest.target"]
-    
 
     def _IsNative(self, context):
         """Returns true if the build and target machines are the same.
@@ -264,8 +254,7 @@ class DejaGNUTest(Test, DejaGNUBase):
         the build and target machines are the same."""
 
         return self._GetTarget(context) == self._GetBuild(context)
-    
-        
+
     def _SetUp(self, context):
         """Prepare to run a test.
 
@@ -278,8 +267,7 @@ class DejaGNUTest(Test, DejaGNUBase):
         # The next DejaGNU result will be the first.
         self.__next_result = 1
 
-        
-    def _ParseTclWords(self, s, variables = {}):
+    def _ParseTclWords(self, s, variables={}):
         """Separate 's' into words, in the same way that Tcl would.
 
         's' -- A string.
@@ -294,7 +282,7 @@ class DejaGNUTest(Test, DejaGNUBase):
         Command substitution is not supported and results in an
         exceptions.  Invalid inputs (like the string consisting of a
         single quote) also result in exceptions.
-        
+
         See 'Tcl and the Tk Toolkit', by John K. Ousterhout, copyright
         1994 by Addison-Wesley Publishing Company, Inc. for details
         about the syntax of Tcl."""

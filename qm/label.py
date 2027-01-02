@@ -7,7 +7,7 @@
 # Contents:
 #   Label
 #
-# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -25,6 +25,7 @@ import string
 # Classes
 ########################################################################
 
+
 class Label:
     """A 'Label' identifies an entity.
 
@@ -35,7 +36,7 @@ class Label:
 
     Each label class defines a separator character to take the place of
     the '/' character used by many file systems.
-    
+
     All labels are relative labels; no label may begin with a separator
     character."""
 
@@ -46,7 +47,6 @@ class Label:
 
         assert type(label) in (bytes, str)
         self._label = label
-        
 
     def Join(self, *labels):
         """Combine this label and the 'labels' into a single label.
@@ -68,8 +68,7 @@ class Label:
                 result = result + self._sep + l
 
         return self.__class__(result)
-    
-        
+
     def Split(self):
         """Split the label into a pair '(directory, basename)'.
 
@@ -86,7 +85,6 @@ class Label:
         else:
             return (self.__class__(""),
                     self.__class__(self._label))
-
 
     def SplitLeft(self):
         """Split the label into a pair '(parent, subpath)'.  This is
@@ -107,7 +105,6 @@ class Label:
             return (self.__class__(self._label),
                     self.__class__(""))
 
-
     def Basename(self):
         """Return the basename for the label.
 
@@ -116,8 +113,7 @@ class Label:
         'l.split()[1]'."""
 
         return self.Split()[1]
-    
-    
+
     def Dirname(self):
         """Return the directory name for the 'label'.
 
@@ -127,15 +123,14 @@ class Label:
 
         return self.Split()[0]
 
-
     def IsValid(self, label, is_component):
         """Returns true if 'label' is valid.
 
         'label' -- The string being tested for validity.
-        
+
         'is_component' -- True if the string being tested is just a
         single component of a label path.
-        
+
         returns -- True if 'label' is not valid."""
 
         if label and label[0] == self._sep:
@@ -148,20 +143,21 @@ class Label:
         elif label.find(self._sep + self._sep) != -1:
             # It is invalid to have two separators in a row.
             return 0
-            
-        return 1
 
+        return 1
 
     def __str__(self):
         """Return the string form of this label."""
 
         return self._label
-    
+
 ########################################################################
 # Functions
 ########################################################################
 
+
 __thunk_regex = re.compile("[^a-z0-9_]")
+
 
 def thunk(label):
     """Sanitize and convert 'label' to a valid label.

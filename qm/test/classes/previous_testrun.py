@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest PreviousTestRun extension class.
 #
-# Copyright (c) 2006 by CodeSourcery, Inc.  All rights reserved. 
+# Copyright (c) 2006 by CodeSourcery, Inc.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -26,6 +26,7 @@ from qm.test.result import Result
 # Classes
 ########################################################################
 
+
 class PreviousTestRun(ExpectationDatabase):
     """A 'PreviousTestRun' uses test results as expectations.
 
@@ -35,7 +36,6 @@ class PreviousTestRun(ExpectationDatabase):
 
     file_name = TextField(description="The name of the results file.")
     results_file = PythonField("The results file.")
-
 
     def __init__(self, **args):
 
@@ -49,7 +49,6 @@ class PreviousTestRun(ExpectationDatabase):
             if r.GetKind() == Result.TEST:
                 self._results[r.GetId()] = r
 
-        
     def Lookup(self, test_id):
 
         return self._results.get(test_id) or Result(Result.TEST, test_id)

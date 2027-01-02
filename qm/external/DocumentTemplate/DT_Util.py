@@ -14,6 +14,9 @@
 
 $Id$"""
 
+import math
+import string
+import random
 import re
 
 from . import VSEval
@@ -24,24 +27,29 @@ except TypeError:
     import builtins
     str = builtins.str
 
+
 class ParseError(Exception):
     def __getitem__(self, index):
         return self.args[index]
-ValidationError='Unauthorized'
+
+
+ValidationError = 'Unauthorized'
 
 
 def html_quote(v, name='(Unknown name)', md={},
                character_entities=(
                        (('&'),    '&amp;'),
-                       (('<'),    '&lt;' ),
-                       (('>'),    '&gt;' ),
-                       (('"'),    '&quot;'))): #"
-        text=str(v)
-        for re,name in character_entities:
-            if text.find(re) >= 0: text=text.split(re).join(name)
-        return text
+                       (('<'),    '&lt;'),
+                       (('>'),    '&gt;'),
+                       (('"'),    '&quot;'))):  # "
+    text = str(v)
+    for re, name in character_entities:
+        if text.find(re) >= 0:
+            text = text.split(re).join(name)
+    return text
 
-def int_param(params,md,name,default=0, st=type('')):
+
+def int_param(params, md, name, default=0, st=type('')):
     v = params.get(name, default)
     if v:
         try:
@@ -52,73 +60,89 @@ def int_param(params,md,name,default=0, st=type('')):
                 v = int(v)
     return v or 0
 
-_marker=[]
+
+_marker = []
+
 
 def careful_getattr(md, inst, name, default=_marker):
-    
-    if name[:1]!='_':
+
+    if name[:1] != '_':
 
         # Try to get the attribute normally so that we don't
         # accidentally acquire when we shouldn't.
-        try: v=getattr(inst, name)
+        try:
+            v = getattr(inst, name)
         except:
             if default is not _marker:
                 return default
             raise
 
-        validate=md.validate
+        validate = md.validate
 
-        if validate is None: return v
+        if validate is None:
+            return v
 
-        if hasattr(inst,'aq_acquire'):
+        if hasattr(inst, 'aq_acquire'):
             return inst.aq_acquire(name, validate, md)
 
-        if validate(inst,inst,name,v,md): return v
+        if validate(inst, inst, name, v, md):
+            return v
 
     raise ValidationError(name)
 
+
 def careful_hasattr(md, inst, name):
-    v=getattr(inst, name, _marker)
+    v = getattr(inst, name, _marker)
     if v is not _marker:
-        try: 
-            if name[:1]!='_':
-                validate=md.validate                
-                if validate is None: return 1
-    
-                if hasattr(inst,'aq_acquire'):
+        try:
+            if name[:1] != '_':
+                validate = md.validate
+                if validate is None:
+                    return 1
+
+                if hasattr(inst, 'aq_acquire'):
                     inst.aq_acquire(name, validate, md)
                     return 1
-    
-                if validate(inst,inst,name,v,md): return 1
-        except: pass
+
+                if validate(inst, inst, name, v, md):
+                    return 1
+        except:
+            pass
     return 0
 
+
 def careful_getitem(md, mapping, key):
-    v=mapping[key]
+    v = mapping[key]
 
-    if type(v) is type(''): return v # Short-circuit common case
+    if type(v) is type(''):
+        return v  # Short-circuit common case
 
-    validate=md.validate
-    if validate is None or validate(mapping,mapping,None,v,md): return v
+    validate = md.validate
+    if validate is None or validate(mapping, mapping, None, v, md):
+        return v
     raise ValidationError(key)
 
+
 def careful_getslice(md, seq, *indexes):
-    v=len(indexes)
-    if v==2:
-        v=seq[indexes[0]:indexes[1]]
-    elif v==1:
-        v=seq[indexes[0]:]
-    else: v=seq[:]
+    v = len(indexes)
+    if v == 2:
+        v = seq[indexes[0]:indexes[1]]
+    elif v == 1:
+        v = seq[indexes[0]:]
+    else:
+        v = seq[:]
 
-    if type(seq) is type(''): return v # Short-circuit common case
+    if type(seq) is type(''):
+        return v  # Short-circuit common case
 
-    validate=md.validate
+    validate = md.validate
     if validate is not None:
         for e in v:
-            if not validate(seq,seq,None,e,md):
+            if not validate(seq, seq, None, e, md):
                 raise ValidationError('unauthorized access to slice member')
 
     return v
+
 
 def careful_range(md, iFirst, *args):
     # limited range function from Martijn Pieters
@@ -131,19 +155,19 @@ def careful_range(md, iFirst, *args):
         iStart, iEnd, iStep = iFirst, args[0], args[1]
     else:
         raise AttributeError('range() requires 1-3 int arguments')
-    if iStep == 0: raise ValueError('zero step for range()')
+    if iStep == 0:
+        raise ValueError('zero step for range()')
     iLen = int((iEnd - iStart) / iStep)
     iLen = max(iLen, 0)
-    if iLen >= RANGELIMIT: raise ValueError('range() too large')
+    if iLen >= RANGELIMIT:
+        raise ValueError('range() too large')
     return list(range(iStart, iEnd, iStep))
 
-import math
-import random
-import string
 
 try:
     from cDocumentTemplate import TemplateDict
-except: from .pDocumentTemplate import TemplateDict
+except:
+    from .pDocumentTemplate import TemplateDict
 
 
 try:
@@ -151,8 +175,10 @@ try:
 except ImportError:
     import __builtin__ as builtins
 
+
 def _set_template_attribute(name, value):
     setattr(TemplateDict, name, value)
+
 
 for name in ('None', 'abs', 'chr', 'divmod', 'float', 'hash', 'hex', 'int',
              'len', 'max', 'min', 'oct', 'ord', 'round', 'str'):
@@ -161,41 +187,53 @@ _set_template_attribute('string', string)
 _set_template_attribute('math', math)
 _set_template_attribute('random', random)
 
+
 def careful_pow(self, x, y, z):
-    if not z: raise ValueError('pow(x, y, z) with z==0')
-    return pow(x,y,z)
+    if not z:
+        raise ValueError('pow(x, y, z) with z==0')
+    return pow(x, y, z)
+
 
 _set_template_attribute('pow', careful_pow)
 
 try:
     import random
     _set_template_attribute('random', random)
-except: pass
+except:
+    pass
 
 try:
     import DateTime
     _set_template_attribute('DateTime', DateTime.DateTime)
-except: pass
+except:
+    pass
+
 
 def test(self, *args):
-    l=len(args)
+    l = len(args)
     for i in range(1, l, 2):
-        if args[i-1]: return args[i]
+        if args[i-1]:
+            return args[i]
 
-    if l%2: return args[-1]
+    if l % 2:
+        return args[-1]
+
 
 _set_template_attribute('test', test)
 
+
 def obsolete_attr(self, inst, name, md):
     return careful_getattr(md, inst, name)
+
 
 _set_template_attribute('attr', obsolete_attr)
 _set_template_attribute('getattr', careful_getattr)
 _set_template_attribute('hasattr', careful_hasattr)
 _set_template_attribute('range', careful_range)
 
-#class namespace_:
+# class namespace_:
 #    __allow_access_to_unprotected_subobjects__=1
+
 
 def namespace(self, **kw):
     """Create a tuple consisting of a single instance whose attributes are
@@ -207,7 +245,9 @@ def namespace(self, **kw):
         information may contain more details.)''')
     return self(*(), **kw)
 
+
 _set_template_attribute('namespace', namespace)
+
 
 def render(self, v):
     "Render an object in the way done by the 'name' attribute"
@@ -222,88 +262,94 @@ def render(self, v):
                 v = v()
     return v
 
+
 _set_template_attribute('render', render)
 
-expr_globals={
-    '__builtins__':{},
+expr_globals = {
+    '__builtins__': {},
     '__guarded_mul__':      VSEval.careful_mul,
     '__guarded_getattr__':  careful_getattr,
     '__guarded_getitem__':  careful_getitem,
     '__guarded_getslice__': careful_getslice,
-    }
+}
+
 
 class Eval(VSEval.Eval):
-    
+
     def eval(self, mapping):
-        d={'_vars': mapping, '_': mapping}
-        code=self.code
-        globals=self.globals
+        d = {'_vars': mapping, '_': mapping}
+        code = self.code
+        globals = self.globals
         for name in self.used:
             __traceback_info__ = name
-            try: d[name]=mapping.getitem(name,0)
+            try:
+                d[name] = mapping.getitem(name, 0)
             except KeyError:
-                if name=='_getattr':
-                    d['__builtins__']=globals
+                if name == '_getattr':
+                    d['__builtins__'] = globals
                     exec(compiled_getattr, d)
 
-        return eval(code,globals,d)
+        return eval(code, globals, d)
 
 
-def name_param(params,tag='',expr=0, attr='name', default_unnamed=1):
-    used=params.__contains__
-    __traceback_info__=params, tag, expr, attr
+def name_param(params, tag='', expr=0, attr='name', default_unnamed=1):
+    used = params.__contains__
+    __traceback_info__ = params, tag, expr, attr
 
-    #if expr and used('expr') and used('') and not used(params['']):
+    # if expr and used('expr') and used('') and not used(params['']):
     #   # Fix up something like: <!--#in expr="whatever" mapping-->
     #   params[params['']]=default_unnamed
     #   del params['']
-        
-    if used(''):
-        v=params['']
 
-        if v[:1]=='"' and v[-1:]=='"' and len(v) > 1: # expr shorthand
+    if used(''):
+        v = params['']
+
+        if v[:1] == '"' and v[-1:] == '"' and len(v) > 1:  # expr shorthand
             if used(attr):
                 raise ParseError('%s and expr given' % attr, tag)
             if expr:
                 if used('expr'):
                     raise ParseError('two exprs given', tag)
-                v=v[1:-1]
-                try: expr=Eval(v, expr_globals)
+                v = v[1:-1]
+                try:
+                    expr = Eval(v, expr_globals)
                 except SyntaxError as v:
                     raise ParseError(
                         '<strong>Expression (Python) Syntax error</strong>:'
                         '\n<pre>\n%s\n</pre>\n' % v[0],
                         tag)
                 return v, expr
-            else: raise ParseError(
-                'The "..." shorthand for expr was used in a tag '
-                'that doesn\'t support expr attributes.',
-                tag)
+            else:
+                raise ParseError(
+                    'The "..." shorthand for expr was used in a tag '
+                    'that doesn\'t support expr attributes.',
+                    tag)
 
-        else: # name shorthand            
+        else:  # name shorthand
             if used(attr):
                 raise ParseError('Two %s values were given' % attr, tag)
             if expr:
                 if used('expr'):
                     # raise 'Waaaaaa', 'waaa'
                     raise ParseError('%s and expr given' % attr, tag)
-                return params[''],None
+                return params[''], None
             return params['']
 
     elif used(attr):
         if expr:
             if used('expr'):
                 raise ParseError('%s and expr given' % attr, tag)
-            return params[attr],None
+            return params[attr], None
         return params[attr]
     elif expr and used('expr'):
-        name=params['expr']
-        expr=Eval(name, expr_globals)
+        name = params['expr']
+        expr = Eval(name, expr_globals)
         return name, expr
-        
+
     raise ParseError('No %s given' % attr, tag)
 
-Expr_doc="""
+
+Expr_doc = """
 
 
 Python expression support
@@ -360,7 +406,9 @@ Python expression support
 
 """
 
-ListType=type([])
+ListType = type([])
+
+
 def parse_params(text,
                  result=None,
                  tag='',
@@ -369,7 +417,6 @@ def parse_params(text,
                  parmre=re.compile('([\000- ]*([^\000- ="]+)=([^\000- ="]+))'),
                  qparmre=re.compile('([\000- ]*([^\000- ="]+)="([^"]*)")'),
                  **parms):
-
     """Parse tag parameters
 
     The format of tag parameters consists of 1 or more parameter
@@ -391,7 +438,7 @@ def parse_params(text,
     Unnamed values are mapped from the name '""'.  Only one value may
     be given for a name and there may be only one unnamed value. """
 
-    result=result or {}
+    result = result or {}
 
     # HACK - we precalculate all matches. Maybe we don't need them
     # all. This should be fixed for performance issues
@@ -402,36 +449,41 @@ def parse_params(text,
     mo_unq = qunparmre.match(text)
 
     if mo_p:
-        name=mo_p.group(2).lower()
-        value=mo_p.group(3)
-        l=len(mo_p.group(1))
+        name = mo_p.group(2).lower()
+        value = mo_p.group(3)
+        l = len(mo_p.group(1))
     elif mo_q:
-        name=mo_q.group(2).lower()
-        value=mo_q.group(3)
-        l=len(mo_q.group(1))
+        name = mo_q.group(2).lower()
+        value = mo_q.group(3)
+        l = len(mo_q.group(1))
     elif mo_unp:
-        name=mo_unp.group(2)
-        l=len(mo_unp.group(1))
+        name = mo_unp.group(2)
+        l = len(mo_unp.group(1))
         if result:
             if name in parms:
-                if parms[name] is None: raise ParseError(
-                    'Attribute %s requires a value' % name, tag)
+                if parms[name] is None:
+                    raise ParseError(
+                        'Attribute %s requires a value' % name, tag)
 
-                result[name]=parms[name]
-            else: raise ParseError(
+                result[name] = parms[name]
+            else:
+                raise ParseError(
+                    'Invalid attribute name, "%s"' % name, tag)
+        else:
+            result[''] = name
+        return parse_params(text[l:], result, **parms)
+    elif mo_unq:
+        name = mo_unq.group(2)
+        l = len(mo_unq.group(1))
+        if result:
+            raise ParseError(
                 'Invalid attribute name, "%s"' % name, tag)
         else:
-            result['']=name
-        return parse_params(text[l:],result,**parms)
-    elif mo_unq:
-        name=mo_unq.group(2)
-        l=len(mo_unq.group(1))
-        if result: raise ParseError(
-            'Invalid attribute name, "%s"' % name, tag)
-        else: result['']=name
-        return parse_params(text[l:],result,**parms)
+            result[''] = name
+        return parse_params(text[l:], result, **parms)
     else:
-        if not text or not text.strip(): return result
+        if not text or not text.strip():
+            return result
         raise ParseError('invalid parameter: "%s"' % text, tag)
 
     if name not in parms:
@@ -439,13 +491,15 @@ def parse_params(text,
             'Invalid attribute name, "%s"' % name, tag)
 
     if name in result:
-        p=parms[name]
+        p = parms[name]
         if type(p) is not ListType or p:
             raise ParseError(
                 'Duplicate values for attribute "%s"' % name, tag)
 
-    result[name]=value
+    result[name] = value
 
-    text=text[l:].strip()
-    if text: return parse_params(text,result,**parms)
-    else: return result
+    text = text[l:].strip()
+    if text:
+        return parse_params(text, result, **parms)
+    else:
+        return result

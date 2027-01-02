@@ -85,7 +85,7 @@ class check(Command):
               ['-D', 'tests', 'run',
                '-T', norm('tests/QMTest/thread_target'),
                '-c', 'qmtest_path=%s' % norm(qmtest),
-               '-c', 'qmtest_target=%s'%norm('tests/QMTest/thread_target')]
+               '-c', 'qmtest_target=%s' % norm('tests/QMTest/thread_target')]
         spawn(cmd)
 
     def check_processes(self, qmtest, options):
@@ -102,7 +102,7 @@ class check(Command):
               ['-D', 'tests', 'run',
                '-T', norm('tests/QMTest/process_target'),
                '-c', 'qmtest_path=%s' % norm(qmtest),
-               '-c', 'qmtest_target=%s'%norm('tests/QMTest/process_target')]
+               '-c', 'qmtest_target=%s' % norm('tests/QMTest/process_target')]
         spawn(cmd)
 
     def check_rsh(self, qmtest, options):
@@ -130,8 +130,10 @@ class check(Command):
         self.run_command("build")
         b = self.distribution.get_command_obj('build')
         python_path = os.environ.get('PYTHONPATH')
-        if python_path: python_path = b.build_lib + os.pathsep + python_path
-        else: python_path = b.build_lib
+        if python_path:
+            python_path = b.build_lib + os.pathsep + python_path
+        else:
+            python_path = b.build_lib
         os.environ['PYTHONPATH'] = python_path
         qmtest = os.path.abspath(os.path.join(self.build_scripts, 'qmtest'))
         if "QMTESTFLAGS" in os.environ:

@@ -7,7 +7,7 @@
 # Contents:
 #   ProcessTarget
 #
-# Copyright (c) 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -25,6 +25,7 @@ from qm.test.target import *
 ########################################################################
 # Classes
 ########################################################################
+
 
 class ProcessTarget(Target):
     """A 'ProcessTarget' runs tests in child processes."""
@@ -58,7 +59,7 @@ class ProcessTarget(Target):
             A string giving the file name of the 'qmtest' executable
             program.  This path is used to invoke QMTest.""",
             default_value=""),
-        ]
+    ]
 
     class QMTestExecutable(qm.executable.Executable):
         """A 'QMTestExecutable' redirects commands to a child process."""
@@ -67,7 +68,6 @@ class ProcessTarget(Target):
 
             self.command_pipe = os.pipe()
             self.response_pipe = os.pipe()
-
 
         def _InitializeChild(self):
 
@@ -80,20 +80,17 @@ class ProcessTarget(Target):
             os.dup2(self.command_pipe[0], sys.stdin.fileno())
             os.dup2(self.response_pipe[1], sys.stdout.fileno())
 
-            
-        
     def __init__(self, database, properties):
         """Construct a new 'ProcessTarget'.
 
         'database' -- The 'Database' containing the tests that will be
         run.
-    
+
         'properties'  -- A dictionary mapping strings (property names)
         to strings (property values)."""
-        
+
         # Initialize the base class.
         Target.__init__(self, database, properties)
-
 
     def IsIdle(self):
         """Return true if the target is idle.
@@ -103,10 +100,9 @@ class ProcessTarget(Target):
 
         return self.__idle_children
 
-
     def Start(self, response_queue, engine=None):
         """Start the target.
-        
+
         'response_queue' -- The 'Queue' in which the results of test
         executions are placed.
 
@@ -121,7 +117,7 @@ class ProcessTarget(Target):
         self.__idle_children = []
         self.__busy_children = []
         self.__children_by_fd = {}
-        
+
         # Determine the test database path to use.
         database_path = self.database_path
         if not database_path:
@@ -139,7 +135,7 @@ class ProcessTarget(Target):
                 qmtest_path = "/usr/local/bin/qmtest"
         # Construct the command we want to invoke.
         arg_list = (self._GetInterpreter() +
-                    [ qmtest_path, '-D', database_path, "remote" ])
+                    [qmtest_path, '-D', database_path, "remote"])
 
         # Create the subprocesses.
         for x in range(self.processes):
@@ -147,7 +143,7 @@ class ProcessTarget(Target):
             # QMTest, and one to read responses.
             e = ProcessTarget.QMTestExecutable()
             child_pid = e.Spawn(arg_list)
-            
+
             # Close the read end of the command pipe.
             os.close(e.command_pipe[0])
             # And the write end of the response pipe.
@@ -161,7 +157,6 @@ class ProcessTarget(Target):
             self.__idle_children.append(child)
             self.__children_by_fd[e.response_pipe[0]] = child
             engine.AddInputHandler(e.response_pipe[0], self.__ReadResults)
-
 
     def Stop(self):
         """Stop the target.
@@ -182,9 +177,8 @@ class ProcessTarget(Target):
         while self.__children:
             child = self.__children.pop()
             os.waitpid(child[0], 0)
-            
-        Target.Stop(self)
 
+        Target.Stop(self)
 
     def RunTest(self, descriptor, context):
         """Run the test given by 'test_id'.
@@ -199,7 +193,7 @@ class ProcessTarget(Target):
         # Write the test to the file.
         try:
             pickle.dump(("RunTest", descriptor.GetId(), context),
-                         child[2])
+                        child[2])
         except:
             # We could not write to the child.  (One situation in
             # which this happens is that the child process has been
@@ -208,7 +202,6 @@ class ProcessTarget(Target):
             result.NoteException()
             self._RecordResult(result)
             self.__idle_children.append(child)
-            
 
     def _GetInterpreter(self):
         """Return the interpreter to use.
@@ -219,13 +212,12 @@ class ProcessTarget(Target):
         is used."""
 
         return []
-        
 
     def __ReadResults(self, fd):
         """Read results from one of the children.
 
         'fd' -- The descriptor from which the results should be read."""
-        
+
         child = self.__children_by_fd[fd]
         try:
             results = pickle.load(child[1])

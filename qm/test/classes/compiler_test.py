@@ -7,7 +7,7 @@
 # Contents:
 #   CompilerTest
 #
-# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -24,11 +24,12 @@ from .compiler import *
 # Classes
 ########################################################################
 
+
 class CompilationStep:
     """A single compilation step."""
 
-    def __init__(self, compiler, mode, files, options = [], ldflags = [],
-                 output = None , diagnostics = []):
+    def __init__(self, compiler, mode, files, options=[], ldflags=[],
+                 output=None, diagnostics=[]):
         """Construct a new 'CompilationStep'.
 
         'compiler' -- A Compiler object.
@@ -56,7 +57,6 @@ class CompilationStep:
         self.diagnostics = diagnostics
 
 
-
 class CompilerBase:
     """A 'CompilerBase' is used by compilation test and resource clases."""
 
@@ -74,8 +74,7 @@ class CompilerBase:
                                 self.GetId())
         else:
             return os.path.join(".", "build", self.GetId())
-    
-        
+
     def _MakeDirectory(self, context):
         """Create a directory in which to place generated files.
 
@@ -91,7 +90,6 @@ class CompilerBase:
             os.makedirs(directory)
         return directory
 
-
     def _RemoveDirectory(self, context, result):
         """Remove the directory in which generated files are placed.
 
@@ -100,14 +98,15 @@ class CompilerBase:
         Otherwise, the directory is left behind to allow investigation
         of the reasons behind the test failure."""
 
-        def removedir(directory, dir = True):
+        def removedir(directory, dir=True):
             for n in sorted(os.listdir(directory)):
                 name = os.path.join(directory, n)
                 if os.path.isfile(name):
                     os.remove(name)
                 elif os.path.isdir(name):
                     removedir(name)
-            if dir: os.rmdir(directory)
+            if dir:
+                os.rmdir(directory)
 
         cleanup = context.GetBoolean("CompilerTest.cleanup_executable", True)
         if result.GetOutcome() == Result.PASS and cleanup:
@@ -119,7 +118,6 @@ class CompilerBase:
                 # If the directory cannot be removed, that is no
                 # reason for the test to fail.
                 pass
-
 
     def _GetObjectFileName(self, source_file_name, object_extension):
         """Return the default object file name for 'source_file_name'.
@@ -134,7 +132,6 @@ class CompilerBase:
 
         basename = os.path.basename(source_file_name)
         return os.path.splitext(basename)[0] + object_extension
-    
 
 
 class CompilerTest(Test, CompilerBase):
@@ -163,7 +160,7 @@ class CompilerTest(Test, CompilerBase):
         is_execution_required = self._IsExecutionRequired()
         # Create the temporary build directory.
         self._MakeDirectory(context)
-        
+
         # Keep track of which compilation step we are performing so
         # that we can annotate the result appropriately.
         step_index = 1
@@ -195,7 +192,7 @@ class CompilerTest(Test, CompilerBase):
                                      step.diagnostics):
                 # If there were errors, do not try to run the program.
                 is_execution_required = 0
-            
+
             # Check the output status.
             if step.mode == Compiler.MODE_LINK:
                 desc = "Link"
@@ -218,8 +215,7 @@ class CompilerTest(Test, CompilerBase):
         # Execute the generated program, if appropriate.
         if executable_path and is_execution_required:
             self._RunExecutable(executable_path, context, result)
-        
-        
+
     def _GetCompiler(self, context):
         """Return the 'Compiler' to use.
 
@@ -227,18 +223,16 @@ class CompilerTest(Test, CompilerBase):
         executed."""
 
         raise NotImplementedError
-        
-        
+
     def _GetCompilationSteps(self, context):
         """Return the compilation steps for this test.
 
         'context' -- The 'Context' in which this test is being
         executed.
-        
+
         returns -- A sequence of 'CompilationStep' objects."""
 
         raise NotImplementedError
-
 
     def _GetTarget(self, context):
         """Returns a target for the executable to be run on.
@@ -249,24 +243,21 @@ class CompilerTest(Test, CompilerBase):
 
         raise NotImplementedError
 
-
     def _IsExecutionRequired(self):
         """Returns true if the generated executable should be run.
 
         returns -- True if the generated executable should be run."""
 
         return 0
-        
 
     def _GetExecutableArguments(self):
         """Returns the arguments to the generated executable.
 
         returns -- A list of strings, to be passed as argumensts to
-        the generated executable.""" 
+        the generated executable."""
 
         return []
 
-    
     def _MustExecutableExitSuccessfully(self):
         """Returns true if the executable must exit with code zero.
 
@@ -276,8 +267,7 @@ class CompilerTest(Test, CompilerBase):
         if '_IsExecutionRequired' does not return true."""
 
         return True
-        
-        
+
     def _GetAnnotationPrefix(self):
         """Return the prefix to use for result annotations.
 
@@ -285,15 +275,12 @@ class CompilerTest(Test, CompilerBase):
 
         return "CompilerTest."
 
-
     def _GetEnvironment(self, context):
         """Return the environment to use for test execution.
 
         returns -- The environment dictionary to use for test execution."""
 
-
         return
-
 
     def _GetLibraryDirectories(self, context):
         """Returns the directories to search for libraries.
@@ -305,7 +292,6 @@ class CompilerTest(Test, CompilerBase):
         directories to search for libraries."""
 
         return context.get("CompilerTest.library_dirs", "").split()
-
 
     def _RunExecutable(self, path, context, result):
         """Run an executable generated by the compiler.
@@ -326,7 +312,7 @@ class CompilerTest(Test, CompilerBase):
         path = os.path.join(self._GetDirectory(context), path)
         arguments = self._GetExecutableArguments()
         result[prefix + "command"] \
-           = "<tt>" + path + " " + " ".join(arguments) + "</tt>"
+            = "<tt>" + path + " " + " ".join(arguments) + "</tt>"
 
         # Compute the environment.
         environment = self._GetEnvironment(context)
@@ -360,7 +346,6 @@ class CompilerTest(Test, CompilerBase):
         result.CheckExitStatus(prefix, "Executable", status,
                                not self._MustExecutableExitSuccessfully())
 
-
     def _CheckOutput(self, context, result, prefix, output, diagnostics):
         """Check that the 'output' contains appropriate diagnostics.
 
@@ -382,7 +367,7 @@ class CompilerTest(Test, CompilerBase):
 
         # Get the compiler to use to parse the output.
         compiler = self._GetCompiler(context)
-        
+
         # Parse the output.
         emitted_diagnostics \
             = compiler.ParseOutput(output, self._ignored_diagnostic_regexps)
@@ -395,7 +380,7 @@ class CompilerTest(Test, CompilerBase):
         matched_diagnostics = []
         # Keep track of any errors.
         errors_occurred = 0
-        
+
         # Loop through the emitted diagnostics, trying to match each
         # with an expected diagnostic.
         for emitted_diagnostic in emitted_diagnostics:
@@ -437,18 +422,17 @@ class CompilerTest(Test, CompilerBase):
 
             # Add annotations showing the problem.
             if spurious_diagnostics:
-                self._DiagnosticsToString(result, 
+                self._DiagnosticsToString(result,
                                           "spurious_diagnostics",
                                           spurious_diagnostics)
             if missing_diagnostics:
-                self._DiagnosticsToString(result, 
+                self._DiagnosticsToString(result,
                                           "missing_diagnostics",
                                           missing_diagnostics)
 
         # If errors occurred, there is no point in trying to run
         # the executable.
         return not errors_occurred
-
 
     def _CheckExecutableOutput(self, result, output):
         """Checks the output from the generated executable.
@@ -459,14 +443,12 @@ class CompilerTest(Test, CompilerBase):
 
         If the output is unsatisfactory, 'result' is modified
         appropriately."""
-        
 
-    
     def _IsDiagnosticExpected(self, emitted, expected):
         """Returns true if 'emitted' matches 'expected'.
 
         'emitted' -- A 'Diagnostic emitted by the compiler.
-        
+
         'expected' -- A 'Diagnostic' indicating an expectation about a
         diagnostic to be emitted by the compiler.
 
@@ -485,7 +467,7 @@ class CompilerTest(Test, CompilerBase):
                 return 0
             if exsp.column and emsp.column != exsp.column:
                 return 0
-        
+
         # If the severities do not match, there is no match.
         if (expected.severity and emitted.severity != expected.severity):
             return 0
@@ -496,7 +478,6 @@ class CompilerTest(Test, CompilerBase):
 
         # There's a match.
         return 1
-
 
     def _DiagnosticsToString(self, result, annotation, diagnostics):
         """Return a string representing the 'diagnostics'.

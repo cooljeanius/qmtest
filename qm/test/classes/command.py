@@ -7,7 +7,7 @@
 # Contents:
 #   Test classes for testing command-line programs.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -31,6 +31,7 @@ from qm.test.test import Test
 # Classes
 ########################################################################
 
+
 class ExecTestBase(Test):
     """Check a program's output and exit code.
 
@@ -52,7 +53,7 @@ class ExecTestBase(Test):
 
             If this field is left blank, the standard input stream will
             contain no data."""
-            ),
+        ),
 
         qm.fields.SetField(qm.fields.TextField(
             name="environment",
@@ -79,8 +80,8 @@ class ExecTestBase(Test):
             environment variable 'QMV_target'.  Any dots in the context
             key are replaced by a double-underscore; e.g.,
             "CompilerTable.c_path" will become
-            "QMV_CompilerTable__c_path".""" )),
-        
+            "QMV_CompilerTable__c_path".""")),
+
         qm.fields.IntegerField(
             name="exit_code",
             title="Exit Code",
@@ -88,7 +89,7 @@ class ExecTestBase(Test):
 
             Most programs use a zero exit code to indicate success and a
             non-zero exit code to indicate failure."""
-            ),
+        ),
 
         qm.fields.TextField(
             name="stdout",
@@ -99,8 +100,8 @@ class ExecTestBase(Test):
 
             If the output written by the program does not match this
             value, the test will fail."""
-            ),
-        
+        ),
+
         qm.fields.TextField(
             name="stderr",
             title="Standard Error",
@@ -110,7 +111,7 @@ class ExecTestBase(Test):
 
             If the output written by the program does not match this
             value, the test will fail."""
-            ),
+        ),
 
         qm.fields.IntegerField(
             name="timeout",
@@ -121,10 +122,9 @@ class ExecTestBase(Test):
             seconds the child program will be permitted to run.  If this
             field is not present, or negative, the child program will be
             permitted to run for ever.""",
-            default_value = -1,
-            ),
-        ]
-
+            default_value=-1,
+        ),
+    ]
 
     def MakeEnvironment(self, context):
         """Construct the environment for executing the target program."""
@@ -136,12 +136,12 @@ class ExecTestBase(Test):
         for key, value in list(context.items()):
             # If the value has unicode type, only transfer
             # it if it can be cast to str.
-            if  isinstance(value, str):
+            if isinstance(value, str):
                 try:
                     value = str(value)
                 except UnicodeEncodeError:
                     continue
-            if  isinstance(value, str):
+            if isinstance(value, str):
                 name = "QMV_" + key.replace(".", "__")
                 environment[name] = value
         # Extract additional environment variable assignments from the
@@ -153,9 +153,8 @@ class ExecTestBase(Test):
                 environment[variable] = value
             else:
                 raise ValueError(qm.error("invalid environment assignment",
-                               assignment=assignment))
+                                          assignment=assignment))
         return environment
-
 
     def ValidateOutput(self, stdout, stderr, result):
         """Validate the output of the program.
@@ -174,7 +173,7 @@ class ExecTestBase(Test):
         causes = []
         # Check to see if the standard output matches.
         if not self.__CompareText(stdout, self.stdout):
-            causes.append("standard output") 
+            causes.append("standard output")
             result["ExecTest.expected_stdout"] = result.Quote(self.stdout)
         # Check to see if the standard error matches.
         if not self.__CompareText(stderr, self.stderr):
@@ -182,7 +181,6 @@ class ExecTestBase(Test):
             result["ExecTest.expected_stderr"] = result.Quote(self.stderr)
 
         return causes
-
 
     def RunProgram(self, program, arguments, context, result):
         """Run the 'program'.
@@ -214,7 +212,7 @@ class ExecTestBase(Test):
             timeout = -2
         e = qm.executable.Filter(self.stdin, timeout)
         # Run it.
-        status = e.Run(arguments, environment, path = program)
+        status = e.Run(arguments, environment, path=program)
 
         causes = []
         # Validate the exit status.
@@ -230,8 +228,7 @@ class ExecTestBase(Test):
         causes += self.ValidateOutput(e.stdout, e.stderr, result)
         # If anything went wrong, the test failed.
         if causes:
-            result.Fail("Unexpected %s." % string.join(causes, ", ")) 
-
+            result.Fail("Unexpected %s." % string.join(causes, ", "))
 
     def __CompareText(self, s1, s2):
         """Compare 's1' and 's2', ignoring line endings.
@@ -246,8 +243,8 @@ class ExecTestBase(Test):
         # The "splitlines" method works independently of the line ending
         # convention in use.
         return s1.splitlines() == s2.splitlines()
-        
-    
+
+
 class ExecTest(ExecTestBase):
     """Check a program's output and exit code.
 
@@ -263,8 +260,8 @@ class ExecTest(ExecTestBase):
             This field indicates the path to the program.  If it is not
             an absolute path, the value of the 'PATH' environment
             variable will be used to search for the program."""
-            ),
-        
+        ),
+
         qm.fields.SetField(qm.fields.TextField(
             name="arguments",
             title="Argument List",
@@ -275,10 +272,9 @@ class ExecTest(ExecTestBase):
 
             An implicit 0th argument (the path to the program) is added
             automatically."""
-            ))]
+        ))]
 
     _allow_arg_names_matching_class_vars = 1
-
 
     def Run(self, context, result):
         """Run the test.
@@ -296,10 +292,9 @@ class ExecTest(ExecTestBase):
             result.Fail("No program specified.")
             return
 
-        self.RunProgram(self.program, 
-                        [ self.program ] + self.arguments,
+        self.RunProgram(self.program,
+                        [self.program] + self.arguments,
                         context, result)
-
 
 
 class ShellCommandTest(ExecTestBase):
@@ -335,10 +330,9 @@ class ShellCommandTest(ExecTestBase):
 
             If this field is left blank, the shell is run without
             arguments."""
-            )
-        ]
+        )
+    ]
 
-    
     def Run(self, context, result):
         """Run the test.
 
@@ -359,9 +353,8 @@ class ShellCommandTest(ExecTestBase):
             # Otherwise, use a platform-specific default.
             shell = qm.platform.get_shell_for_command()
         # Append the command at the end of the argument list.
-        arguments = shell + [ self.command ]
+        arguments = shell + [self.command]
         self.RunProgram(arguments[0], arguments, context, result)
-
 
 
 class ShellScriptTest(ExecTestBase):
@@ -401,7 +394,7 @@ class ShellScriptTest(ExecTestBase):
             an argument.""",
             verbatim="true",
             multiline="true",
-            ),
+        ),
         qm.fields.SetField(qm.fields.TextField(
             name="arguments",
             title="Argument List",
@@ -412,12 +405,11 @@ class ShellScriptTest(ExecTestBase):
 
             An implicit 0th argument (the path to the program) is added
             automatically."""
-            ))        
-        ]
+        ))
+    ]
 
     _allow_arg_names_matching_class_vars = 1
 
-    
     def Run(self, context, result):
         """Run the test.
 
@@ -437,7 +429,7 @@ class ShellScriptTest(ExecTestBase):
             suffix = ""
         # Create a temporary file for the script.
         self.__script_file_name, script_file \
-            = qm.open_temporary_file("w+", suffix) 
+            = qm.open_temporary_file("w+", suffix)
         try:
             # Write the script to the temporary file.
             script_file.write(self.script)
@@ -447,25 +439,24 @@ class ShellScriptTest(ExecTestBase):
             # interpreter is followed by the name of the script
             # temporary file, and then the arguments to the script.
             arguments = shell \
-                        + [ self.__script_file_name ] \
-                        + self.arguments
+                + [self.__script_file_name] \
+                + self.arguments
             self.RunProgram(arguments[0], arguments, context, result)
         finally:
             # Clean up the script file.
             os.remove(self.__script_file_name)
 
-
     def _GetShell(self, context):
         """Return the shell to use to run this test.
 
         'context' -- As for 'Test.Run'.
-        
+
         returns -- A sequence of strings giving the path and arguments
         to be supplied to the shell.  The default implementation uses
         the value of the context property
         'ShellScriptTest.script_shell', or, if that is not defined, a
         platform-specific default."""
-        
+
         # If the context specifies a shell, use it.
         if "ShellScriptTest.script_shell" in context:
             # Split the context value to build the argument list.
@@ -474,7 +465,6 @@ class ShellScriptTest(ExecTestBase):
 
         # Otherwise, use a platform-specific default.
         return qm.platform.get_shell_for_script()
-        
 
 
 ########################################################################

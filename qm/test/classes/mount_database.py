@@ -7,7 +7,7 @@
 # Contents:
 #   MountDatabase
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -24,6 +24,7 @@ from qm.test.suite import Suite
 ########################################################################
 # Classes
 ########################################################################
+
 
 class MountDatabase(Database):
     """A 'MountDatabase' contains other databases.
@@ -45,33 +46,27 @@ class MountDatabase(Database):
 
             super().\
                 __init__({},
-                         qmtest_id = suite_id,
-                         qmtest_database = database)
+                         qmtest_id=suite_id,
+                         qmtest_database=database)
             self.__suite = suite
             self.__joiner = joiner
-
 
         def IsImplicit(self):
 
             return self.__suite.IsImplicit()
 
-        
         def GetTestIds(self):
 
             return list(map(self.__joiner, self.__suite.GetTestIds()))
-                                                         
 
         def GetSuiteIds(self):
 
             return list(map(self.__joiner, self.__suite.GetSuiteIds()))
 
-
-    mounts = DictionaryField(key_field = TextField(),
-                             value_field = TextField(),
-                             description=\
-                """Dictionary mapping mount points to (sub-)database paths.
+    mounts = DictionaryField(key_field=TextField(),
+                             value_field=TextField(),
+                             description="""Dictionary mapping mount points to (sub-)database paths.
                 If empty, the database directory is scanned for subdirectories.""")
-
 
     def __init__(self, path, arguments):
 
@@ -91,35 +86,34 @@ class MountDatabase(Database):
         else:
             # Translate relative paths into absolute paths.
             tmp = {}
-            for k,v in self.mounts.items():
+            for k, v in self.mounts.items():
                 tmp[k] = os.path.join(path, v)
             self.mounts = tmp
         # Now translate the value from path to database
-        for k,v in self.mounts.items():
+        for k, v in self.mounts.items():
             if is_database(v):
                 db = load_database(v)
                 self._mounts[k] = db
                 if not label_class:
                     label_class = db.label_class
                 elif label_class != db.label_class:
-                    raise QMException("mounted databases use differing label classes")
+                    raise QMException(
+                        "mounted databases use differing label classes")
             elif not implicit:
-                raise QMException("%s does not contain a test database"%v)
-                                   
+                raise QMException("%s does not contain a test database" % v)
+
         # Initialize the base class.
         arguments["modifiable"] = "false"
         if label_class:
             arguments["label_class"] = label_class
-            
+
         Database.__init__(self, path, arguments)
 
-
-        
     def GetIds(self, kind, directory="", scan_subdirs=1):
 
         ids = []
         if directory == "" and kind == Database.SUITE:
-                ids.extend(list(self._mounts.keys()))
+            ids.extend(list(self._mounts.keys()))
         if scan_subdirs:
             dirs = directory and [directory] or list(self._mounts.keys())
             for d in dirs:
@@ -130,13 +124,14 @@ class MountDatabase(Database):
     def GetTest(self, test_id):
 
         joiner, contained_test \
-             = self._GetContainedItem(Database.TEST, test_id)
+            = self._GetContainedItem(Database.TEST, test_id)
 
         # Remap the prerequisites.
         arguments = contained_test.GetArguments()
         prerequisites = contained_test.GetPrerequisites()
         if prerequisites:
-            new_prerequisites = [(joiner(p[0]), p[1]) for p in list(prerequisites.items())]
+            new_prerequisites = [(joiner(p[0]), p[1])
+                                 for p in list(prerequisites.items())]
             arguments[Test.PREREQUISITES_FIELD_ID] = new_prerequisites
 
         # Remap the resources.
@@ -146,12 +141,11 @@ class MountDatabase(Database):
                               test_id,
                               contained_test.GetClassName(),
                               arguments)
-    
 
     def GetResource(self, resource_id):
 
         joiner, contained_resource \
-             = self._GetContainedItem(Database.RESOURCE, resource_id)
+            = self._GetContainedItem(Database.RESOURCE, resource_id)
 
         # Remap the resources.
         arguments = contained_resource.GetArguments()
@@ -160,7 +154,6 @@ class MountDatabase(Database):
         return ResourceDescriptor(self, resource_id,
                                   contained_resource.GetClassName(),
                                   arguments)
-    
 
     def GetSuite(self, suite_id):
 
@@ -174,7 +167,6 @@ class MountDatabase(Database):
         return MountDatabase.MountedSuite(self, suite_id,
                                           joiner,
                                           contained_suite)
-    
 
     def GetSubdirectories(self, directory):
 
@@ -182,7 +174,6 @@ class MountDatabase(Database):
             return list(self._mounts.keys())
         database, joiner, dir = self._SelectDatabase(directory)
         return database.GetSubdirectories(dir)
-        
 
     def GetClassPaths(self):
 
@@ -191,7 +182,6 @@ class MountDatabase(Database):
             paths.extend(db.GetClassPaths())
             paths.append(get_configuration_directory(db.GetPath()))
         return paths
-
 
     def _AdjustResources(self, joiner, arguments):
         """Adjust the resource IDs stored in the 'arguments'.
@@ -203,12 +193,11 @@ class MountDatabase(Database):
 
         Modifies the arguments to contain resource names that are
         relative to the containing database."""
-        
+
         resources = arguments.get(Runnable.RESOURCE_FIELD_ID)
         if resources:
             new_resources = list(map(joiner, resources))
             arguments[Runnable.RESOURCE_FIELD_ID] = new_resources
-    
 
     def _GetContainedItem(self, kind, item_id):
         """Return 'item_id' from a mounted database.
@@ -236,7 +225,6 @@ class MountDatabase(Database):
             return joiner, item
         except:
             raise Database._item_exceptions[kind](item_id)
-
 
     def _SelectDatabase(self, item_id):
         """Return the contained database in which 'item_id' can be found.

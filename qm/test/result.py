@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest Result class.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -27,6 +27,7 @@ from qm.test.context import ContextException
 ########################################################################
 # Classes
 ########################################################################
+
 
 class Result:
     """A 'Result' describes the outcome of a test.
@@ -50,7 +51,7 @@ class Result:
     will be used.'
 
     The annotations are a dictionary, mapping strings to strings.
-    
+
     The indices should be of the form 'class.name' where 'class' is
     the name of the test class that created the annotation.  Any
     annotations created by QMTest, as opposed to the test class, will
@@ -60,7 +61,7 @@ class Result:
     HTML is inserted directly into the result page; when the
     command-line interface is used the HTML is converted to plain
     text.
-    
+
     Currently, QMTest recognizes the following built-in annotations:
 
     'Result.CAUSE' -- For results whose outcome is not 'FAIL', this
@@ -72,7 +73,7 @@ class Result:
 
     'Result.EXCEPTION' -- If an exeption was thrown during the
     test execution, a brief description of the exception.
-    
+
     'Result.TARGET' -- This annotation indicates on which target the
     test was executed.
 
@@ -84,7 +85,7 @@ class Result:
     from annotation names to annotation values.  You can directly add
     an annotation to a 'Result' by writing code of the form
     'result[CAUSE] = "Exception thrown."'.
-    
+
     A 'Result' object is also used to describe the outcome of
     executing either setup or cleanup phase of a 'Resource'."""
 
@@ -93,7 +94,7 @@ class Result:
     RESOURCE_SETUP = "resource_setup"
     RESOURCE_CLEANUP = "resource_cleanup"
     TEST = "test"
-    
+
     # Constants for outcomes.
 
     FAIL = "FAIL"
@@ -111,13 +112,13 @@ class Result:
     START_TIME = "qmtest.start_time"
     END_TIME = "qmtest.end_time"
     TIMEOUT_DETAIL = "qmtest.timeout_detail"
-    
+
     # Other class variables.
 
-    kinds = [ RESOURCE_SETUP, RESOURCE_CLEANUP, TEST ]
+    kinds = [RESOURCE_SETUP, RESOURCE_CLEANUP, TEST]
     """A list of the possible kinds."""
-    
-    outcomes = [ ERROR, FAIL, UNTESTED, PASS ]
+
+    outcomes = [ERROR, FAIL, UNTESTED, PASS]
     """A list of the possible outcomes.
 
     The order of the 'outcomes' is significant; they are ordered from
@@ -129,7 +130,7 @@ class Result:
 
         'kind' -- The kind of result.  The value must be one of the
         'Result.kinds'.
-        
+
         'id' -- The label for the test or resource to which this
         result corresponds.
 
@@ -145,7 +146,6 @@ class Result:
         self.__id = id
         self.__outcome = outcome
         self.__annotations = annotations.copy()
-
 
     def __getstate__(self):
         """Return a representation of this result for pickling.
@@ -164,7 +164,6 @@ class Result:
                 self.__outcome,
                 self.__annotations)
 
-
     def __setstate__(self, pickled_state):
         """Construct a 'Result' from its pickled form."""
 
@@ -180,7 +179,7 @@ class Result:
             # invalid) context object, but we discard it.
         else:
             assert isinstance(pickled_state, tuple) \
-                   and len(pickled_state) == 4
+                and len(pickled_state) == 4
             # New style pickle, from after we defined '__getstate__'.
             # (Notionally, this is version "1".)  The state is a tuple
             # containing the values of the variables we care about.
@@ -189,7 +188,6 @@ class Result:
              self.__outcome,
              self.__annotations) = pickled_state
 
-
     def GetKind(self):
         """Return the kind of result this is.
 
@@ -197,8 +195,7 @@ class Result:
         this result corresponds."""
 
         return self.__kind
-    
-        
+
     def GetOutcome(self):
         """Return the outcome associated with the test.
 
@@ -206,9 +203,8 @@ class Result:
         will be one of the 'Result.outcomes'."""
 
         return self.__outcome
-    
-        
-    def SetOutcome(self, outcome, cause = None, annotations = {}):
+
+    def SetOutcome(self, outcome, cause=None, annotations={}):
         """Set the outcome associated with the test.
 
         'outcome' -- One of the 'Result.outcomes'.
@@ -225,13 +221,11 @@ class Result:
             self.SetCause(cause)
         self.Annotate(annotations)
 
-
     def Annotate(self, annotations):
         """Add 'annotations' to the current set of annotations."""
         self.__annotations.update(annotations)
 
-
-    def Fail(self, cause = None, annotations = {}):
+    def Fail(self, cause=None, annotations={}):
         """Mark the test as failing.
 
         'cause' -- If not 'None', this value becomes the value of the
@@ -242,7 +236,6 @@ class Result:
 
         self.SetOutcome(Result.FAIL, cause, annotations)
 
-        
     def GetId(self):
         """Return the label for the test or resource.
 
@@ -250,7 +243,6 @@ class Result:
         resource this result corresponds."""
 
         return self.__id
-
 
     def GetCause(self):
         """Return the cause of failure, if the test failed.
@@ -262,7 +254,6 @@ class Result:
             return self[Result.CAUSE]
         else:
             return ""
-    
 
     def SetCause(self, cause):
         """Set the cause of failure.
@@ -271,7 +262,6 @@ class Result:
         annotations, 'cause' will be interested as HTML."""
 
         self[Result.CAUSE] = cause
-
 
     def Quote(self, string):
         """Return a version of string suitable for an annotation value.
@@ -286,11 +276,10 @@ class Result:
 
         return "<pre>%s</pre>" % cgi.escape(string)
 
-
     def NoteException(self,
-                      exc_info = None,
-                      cause = None,
-                      outcome = ERROR):
+                      exc_info=None,
+                      cause=None,
+                      outcome=ERROR):
         """Note that an exception occurred during execution.
 
         'exc_info' -- A triple, in the same form as that returned
@@ -302,7 +291,7 @@ class Result:
 
         'outcome' -- The outcome of the test, now that the exception
         has occurred.
-        
+
         A test class can call this method if an exception occurs while
         the test is being run."""
 
@@ -310,7 +299,7 @@ class Result:
             exc_info = sys.exc_info()
 
         exception_type = exc_info[0]
-        
+
         # If no cause was specified, use an appropriate message.
         if not cause:
             if exception_type is ContextException:
@@ -322,22 +311,21 @@ class Result:
         # was invalid.
         if exception_type is ContextException:
             self["qmtest.context_variable"] = exc_info[1].key
-            
+
         self.SetOutcome(outcome, cause)
         self[Result.EXCEPTION] \
             = self.Quote("%s: %s" % exc_info[:2])
         self[Result.TRACEBACK] \
             = self.Quote(qm.format_traceback(exc_info))
 
-        
-    def CheckExitStatus(self, prefix, desc, status, non_zero_exit_ok = 0):
+    def CheckExitStatus(self, prefix, desc, status, non_zero_exit_ok=0):
         """Check the exit status from a command.
 
         'prefix' -- The prefix that should be used when creating
         result annotations.
 
         'desc' -- A description of the executing program.
-        
+
         'status' -- The exit status, as returned by 'waitpid'.
 
         'non_zero_exit_ok' -- True if a non-zero exit code is not
@@ -357,7 +345,7 @@ class Result:
                 # Record the exit code in the result.
                 self[prefix + "exit_code"] = str(exit_code)
                 return False
-        
+
         elif os.WIFSIGNALED(status):
             # Obtain the signal number.
             signal = os.WTERMSIG(status)
@@ -371,7 +359,6 @@ class Result:
             assert None
 
         return True
-
 
     def MakeDomNode(self, document):
         """Generate a DOM element node for this result.
@@ -407,36 +394,30 @@ class Result:
 
     # These methods allow 'Result' to act like a dictionary of
     # annotations.
-    
+
     def __getitem__(self, key):
         assert type(key) in (str,)
         return self.__annotations[key]
-
 
     def __setitem__(self, key, value):
         assert type(key) in (str,)
         assert type(value) in (str,)
         self.__annotations[key] = value
 
-
     def __delitem__(self, key):
         assert type(key) in (str,)
         del self.__annotations[key]
-
 
     def get(self, key, default=None):
         assert type(key) in (str,)
         return self.__annotations.get(key, default)
 
-
     def has_key(self, key):
         assert type(key) in (str,)
         return key in self.__annotations
 
-
     def keys(self):
         return list(self.__annotations.keys())
-
 
     def items(self):
         return list(self.__annotations.items())

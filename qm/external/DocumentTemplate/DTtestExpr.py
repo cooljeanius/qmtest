@@ -10,29 +10,30 @@
 # FOR A PARTICULAR PURPOSE
 #
 ##############################################################################
-__doc__='''short description
+from .DocumentTemplate import *
+import sys
+__doc__ = '''short description
 
 
 $Id$'''
-__version__='$Revision$'[11:-2]
-
-import sys
-
-from .DocumentTemplate import *
+__version__ = '$Revision$'[11:-2]
 
 
 def test1():
     print(HTML('area code=<!--#var expr="phone[:3]"-->')(phone='7035551212'))
 
+
 def test2():
     print(HTML('area code=<!--#var expr="phone.number"-->')(phone='7035551212'))
+
 
 def test3():
     print(HTML('area code=<!--#var expr="phone*1000"-->')(phone='7035551212'))
 
+
 def test4():
 
-    h=HTML(
+    h = HTML(
         """
         <!--#if expr="level==1"-->
         level was 1
@@ -52,6 +53,8 @@ def test4():
 
 
 if __name__ == "__main__":
-    try: command=sys.argv[1]
-    except: command='main'
+    try:
+        command = sys.argv[1]
+    except:
+        command = 'main'
     globals()[command]()

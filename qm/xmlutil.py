@@ -7,7 +7,7 @@
 # Contents:
 #   Miscellaneous XML-related functions.
 #
-# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -27,6 +27,7 @@ import qm
 # functions
 ########################################################################
 
+
 def make_public_id(name):
     """Return a public ID for the DTD with the given 'name'.
 
@@ -36,7 +37,7 @@ def make_public_id(name):
 
     return "-//QM/%s/%s//EN" % (qm.version, name)
 
-    
+
 def make_system_id(name):
     """Return a system ID for the DTD with the given 'name'.
 
@@ -59,9 +60,9 @@ def load_xml(file):
     """Return a DOM document loaded from the XML file object 'file'.
 
     'file' -- A file object, opened for reading.
-    
+
     returns -- The DOM document contained in 'file'.
-    
+
     This function closes 'file', whether or not reading the document was
     successful."""
 
@@ -104,8 +105,8 @@ def child_tag_predicate(child_tag):
     'child_tag'."""
 
     return lambda node, tag=child_tag: \
-           node.nodeType == xml.dom.Node.ELEMENT_NODE \
-           and node.tagName == tag
+        node.nodeType == xml.dom.Node.ELEMENT_NODE \
+        and node.tagName == tag
 
 
 def get_child(node, child_tag):
@@ -184,6 +185,7 @@ def create_dom_text_element(document, tag, text):
 
 __dom_implementation = xml.dom.minidom.getDOMImplementation()
 
+
 def create_dom_document(public_id, document_element_tag):
     """Create a DOM document.
 
@@ -200,16 +202,17 @@ def create_dom_document(public_id, document_element_tag):
         qualifiedName=document_element_tag,
         publicId=public_id,
         systemId=system_id
-        )
+    )
     # Create a new DOM document.
     document = __dom_implementation.\
-                    createDocument(namespaceURI=None,
-                                   qualifiedName=document_element_tag,
-                                   doctype=document_type)
+        createDocument(namespaceURI=None,
+                       qualifiedName=document_element_tag,
+                       doctype=document_type)
     return document
 
 
 __hyphen_regex = re.compile("(--+)")
+
 
 def __hyphen_replacement(match):
     return "-" + " -" * (len(match.group(0)) - 1)

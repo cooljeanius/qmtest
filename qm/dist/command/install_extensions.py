@@ -7,7 +7,7 @@
 # Contents:
 #   Command to install qmtest extensions.
 #
-# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -19,11 +19,13 @@
 
 import qm.xmlutil
 from distutils.command.install_lib import install_lib
-import os, xml
+import os
+import xml
 
 ########################################################################
 # Classes
 ########################################################################
+
 
 def _compare_files(a, b):
     """Compare the content of two files.
@@ -48,7 +50,6 @@ class install_extensions(install_lib):
 
     description = "install qmtest extension classes."
 
-
     def finalize_options(self):
 
         if not self.install_dir:
@@ -61,7 +62,6 @@ class install_extensions(install_lib):
         b = self.distribution.get_command_obj('build_extensions')
         b.ensure_finalized()
         self.build_dir = b.build_dir
-
 
     def run(self):
 
@@ -89,14 +89,14 @@ class install_extensions(install_lib):
             if overlap:
                 print("Error: The following extension files already exist:")
                 for o in overlap:
-                    print("       %s"%o)
+                    print("       %s" % o)
                 return
             # Copy all modules to the install directory.
             for f in new_files:
                 self.copy_file(os.path.join(self.build_dir, f),
                                os.path.join(self.install_dir, f),
                                preserve_mode=0)
-            
+
             # Carefully merge the new extensions into an existing repository.
             old_qmc = qm.xmlutil.load_xml_file(os.path.join(self.install_dir,
                                                             'classes.qmc'))

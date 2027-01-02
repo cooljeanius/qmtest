@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest Runnable class.
 #
-# Copyright (c) 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -25,6 +25,7 @@ from qm.fields import AttachmentField, SetField, TupleField
 # Classes
 ########################################################################
 
+
 class Runnable(qm.extension.Extension):
     """A 'Runnable' can run on a 'Target'.
 
@@ -40,12 +41,10 @@ class Runnable(qm.extension.Extension):
             database = qm.test.cmdline.get_qmtest().GetDatabase()
             return database.GetResourceIds()
 
-
-
     EXTRA_ID = "qmtest_id"
     """The name of the extra keyword argument to '__init__' that
     specifies the name of the test or resource."""
-    
+
     EXTRA_DATABASE = "qmtest_database"
     """The name of the extra keyword argument to '__init__' that
     specifies the database containing the test or resource."""
@@ -53,23 +52,21 @@ class Runnable(qm.extension.Extension):
     RESOURCE_FIELD_ID = "resources"
     """The name of the field that contains the resources on which this
     test or resource depends."""
-    
+
     arguments = [
         qm.fields.SetField(
             ResourceField(
-                name = RESOURCE_FIELD_ID,
-                title = "Resources",
-                description = \
-                """Resources on which this test or resource depends.
+                name=RESOURCE_FIELD_ID,
+                title="Resources",
+                description="""Resources on which this test or resource depends.
                 
                 Before this test or resource is executed, the
                 resources on which it depends will be set up.""",
-                not_empty_text = "true",
-                )),
-        ]
+                not_empty_text="true",
+            )),
+    ]
 
-    
-    def __init__(self, arguments = None, **args):
+    def __init__(self, arguments=None, **args):
         """Construct a new 'Runnable'.
 
         'arguments' -- As for 'Extension.__init__'.
@@ -78,20 +75,18 @@ class Runnable(qm.extension.Extension):
 
         self.__id = args.pop(self.EXTRA_ID)
         self.__database = args.pop(self.EXTRA_DATABASE)
-        if arguments: args.update(arguments)
+        if arguments:
+            args.update(arguments)
         super().__init__(**args)
-        
-        
-        
+
     def GetId(self):
         """Return the name of this test or resource.
 
         'context' -- The 'Context' in which this entity is running.
-        
+
         returns -- The name of this test or resource."""
 
         return self.__id
-
 
     def GetDatabase(self):
         """Return the 'Database' in which this test or resource is stored.
@@ -100,7 +95,6 @@ class Runnable(qm.extension.Extension):
         stored."""
 
         return self.__database
-
 
     def GetAttachments(self):
         """Return the 'Attachment's to this 'Runnable'.
@@ -114,7 +108,6 @@ class Runnable(qm.extension.Extension):
                                   getattr(self, f.GetName()),
                                   attachments)
         return attachments
-
 
     def __GetAttachments(self, field, value, attachments):
         """Return the 'Attachments' that are part of 'field'.
@@ -139,5 +132,3 @@ class Runnable(qm.extension.Extension):
             for i in range(len(value)):
                 self.__GetAttachments(subfield, value[i],
                                       attachments)
-
-                

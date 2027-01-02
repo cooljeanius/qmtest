@@ -21,13 +21,13 @@
 #
 # Usage:
 #   This script reads XHTML from a single files specified on the
-#   command line, and writes processed XHTML to standard output. 
+#   command line, and writes processed XHTML to standard output.
 #
 # Bugs:
 #   This script, as currently written, is a bit of a hack, but it
 #   should do for a while.
 #
-# Copyright (c) 2000 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2000 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -39,7 +39,7 @@ import string
 import sys
 
 # Terms are caches across invocations in this file, allowing
-# inter-file cross references. 
+# inter-file cross references.
 terms_filename = '.terms'
 
 # Terms are recognized for these classes of the XHTML <span> element.
@@ -47,7 +47,7 @@ terms_classes = [
     'Term',
     'Class',
     'API'
-    ]
+]
 
 # The same class name with 'Def' appended is taken recognized as the
 # definition of a term.  So, for instance, 'TermDef' is the class for
@@ -63,7 +63,7 @@ def to_camel_caps(str):
     words = list(map(string.capitalize, words))
     # Join the words together, without spaces among them.
     return string.join(words, '')
-    
+
 
 def make_label(klass, term):
     """Returns an HTML label to be used for a term."""
@@ -108,12 +108,12 @@ while 1:
     term = clean_up_term(match.group('term'))
     label = make_label(klass, term)
     # Add the name attribute to the anchor element.
-    input = input[ : match.start()] \
-            + '<a class="%s" name="%s">%s</a>' % (klass, label, term) \
-            + input[match.end() : ]
+    input = input[: match.start()] \
+        + '<a class="%s" name="%s">%s</a>' % (klass, label, term) \
+        + input[match.end():]
     # Add/update a reference in the terms dictionary.
     ref = '%s#%s' % (input_file, label)
-    klass = klass[ : -3]
+    klass = klass[: -3]
     if klass not in terms:
         terms[klass] = {}
     klass_dict = terms[klass]
@@ -135,22 +135,22 @@ while 1:
         ref = klass_dict[term]
     # If the term ends with 's', naively assume its a pluralized form
     # and try to find the singluar.
-    elif term[-1] == 's' and term[ : -1] in klass_dict:
-        ref = klass_dict[term[ : -1]]
+    elif term[-1] == 's' and term[: -1] in klass_dict:
+        ref = klass_dict[term[: -1]]
     else:
         # The term is not in our dictionary.  Emit a warning and use a
         # default ref.
         sys.stderr.write('Warning: encountered use of undefined term %s.\n'
-                          % term)
+                         % term)
         ref = None
     # Add the ref attribute to the anchor element.
     if ref == None:
         href_text = ''
     else:
         href_text = ' href="%s"' % ref
-    input = input[ : match.start()] \
-            + '<a class="%s"%s>%s</a>' % (klass, href_text, term) \
-            + input[match.end() : ]
+    input = input[: match.start()] \
+        + '<a class="%s"%s>%s</a>' % (klass, href_text, term) \
+        + input[match.end():]
 
 # Write the result to standard output.
 print(input)

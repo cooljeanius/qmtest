@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest Resource class.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -23,6 +23,7 @@ import qm.test.runnable
 ########################################################################
 # Classes
 ########################################################################
+
 
 class Resource(qm.test.runnable.Runnable):
     """A 'Resource' sets up before a test and cleans up afterwards.
@@ -69,9 +70,9 @@ class Resource(qm.test.runnable.Runnable):
     If QMTest calls a method on a resource and that method raises an
     exception that is not caught within the method itself, QMTest will
     catch the exception and continue processing."""
-    
+
     kind = "resource"
-    
+
     def SetUp(self, context, result):
         """Set up the resource.
 
@@ -91,7 +92,6 @@ class Resource(qm.test.runnable.Runnable):
 
         raise NotImplementedError
 
-
     def CleanUp(self, result):
         """Clean up the resource.
 
@@ -103,4 +103,3 @@ class Resource(qm.test.runnable.Runnable):
         This method should not return a value.
 
         Derived classes may override this method."""
-

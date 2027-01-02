@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest database class.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -44,6 +44,7 @@ __the_db_path = '.'
 # Classes
 ########################################################################
 
+
 class ItemDescriptor:
     """An 'ItemDescriptor' describes a test, resource, or similar entity.
 
@@ -58,9 +59,9 @@ class ItemDescriptor:
     def __init__(self,
                  database,
                  instance_id,
-                 class_name = None,
-                 arguments = None,
-                 item = None):
+                 class_name=None,
+                 arguments=None,
+                 item=None):
         """Construct an 'ItemDescriptor'.
 
         'database' -- The 'Database' object in which this entity is
@@ -81,11 +82,10 @@ class ItemDescriptor:
 
         self.__database = database
         self.__id = instance_id
-        assert(not item or not class_name)
+        assert (not item or not class_name)
         self.__class_name = class_name
         self.__arguments = arguments
         self._item = item
-
 
     def GetDatabase(self):
         """Return the 'Database' containing this entity.
@@ -94,8 +94,7 @@ class ItemDescriptor:
         located."""
 
         return self.__database
-    
-        
+
     def GetClassName(self):
         """Return the class name of the entity.
 
@@ -108,7 +107,6 @@ class ItemDescriptor:
         else:
             return self.__class_name
 
-
     def GetClass(self):
         """Return the class of the entity.
 
@@ -116,7 +114,6 @@ class ItemDescriptor:
         for a 'TestDescriptor', this method returns the test class."""
 
         raise NotImplementedError
-    
 
     def GetClassArguments(self):
         """Return the arguments specified by the test class.
@@ -127,7 +124,6 @@ class ItemDescriptor:
         Derived classes should not override this method."""
 
         return qm.extension.get_class_arguments(self.GetClass())
-    
 
     def GetArguments(self):
         """Return the entity arguments.
@@ -141,14 +137,12 @@ class ItemDescriptor:
         else:
             return self.__arguments
 
-
     def GetId(self):
         """Return the label for this entity.
 
         returns -- The label for this entity."""
-        
-        return self.__id
 
+        return self.__id
 
     def GetItem(self):
         """Return the entity.
@@ -156,12 +150,11 @@ class ItemDescriptor:
         returns -- An instance of the class returned by 'GetClass'."""
 
         if not self._item:
-            extras = { Runnable.EXTRA_ID : self.GetId(),
-                       Runnable.EXTRA_DATABASE : self.GetDatabase() }
+            extras = {Runnable.EXTRA_ID: self.GetId(),
+                      Runnable.EXTRA_DATABASE: self.GetDatabase()}
             self._item = self.GetClass()(self.GetArguments(), **extras)
-            
+
         return self._item
-    
 
     def GetResources(self):
         """Return the resources required by this item.
@@ -170,12 +163,12 @@ class ItemDescriptor:
         resource that must be available to this item."""
 
         return self.GetArguments().get(Runnable.RESOURCE_FIELD_ID, [])
-        
+
     # Helper functions.
 
     def _Execute(self, context, result, method):
         """Execute the entity.
-        
+
         'context' -- The 'Context' in which the test should be executed,
         or 'None' if the 'method' does not take a 'Context' argument.
 
@@ -194,20 +187,19 @@ class ItemDescriptor:
             methobj(result)
 
 
-
 class TestDescriptor(ItemDescriptor):
     """A test instance."""
 
     def __init__(self,
                  database,
                  test_id,
-                 test_class_name = None,
-                 arguments = None,
-                 test = None):
+                 test_class_name=None,
+                 arguments=None,
+                 test=None):
         """Create a new test instance.
 
         'database' -- The 'Database' containing this test.
-        
+
         'test_id' -- The test ID.
 
         'test_class_name' -- The name of the test class of which this is
@@ -225,9 +217,8 @@ class TestDescriptor(ItemDescriptor):
 
         self.__prerequisites = {}
         for p, o in \
-            self.GetArguments().get(Test.PREREQUISITES_FIELD_ID, []):
+                self.GetArguments().get(Test.PREREQUISITES_FIELD_ID, []):
             self.__prerequisites[p] = o
-
 
     def GetClass(self):
         """Return the class of the entity.
@@ -235,22 +226,20 @@ class TestDescriptor(ItemDescriptor):
         returns -- The Python class object for the entity.  For example,
         for a 'TestDescriptor', this method returns the test class."""
 
-        if self._item: return type(self._item)
+        if self._item:
+            return type(self._item)
         return get_extension_class(self.GetClassName(), 'test',
                                    self.GetDatabase())
-    
-    
+
     def GetTest(self):
         """Return the 'Test' object described by this descriptor."""
 
         return self.GetItem()
 
-
     def GetPrerequisites(self):
         """Return a map from prerequisite test IDs to required outcomes."""
 
         return self.__prerequisites
-
 
     def GetTargetGroup(self):
         """Returns the pattern for the targets that can run this test.
@@ -261,8 +250,7 @@ class TestDescriptor(ItemDescriptor):
         on targets in that group."""
 
         return self.GetArguments().get("target_group", ".*")
-    
-        
+
     def Run(self, context, result):
         """Execute this test.
 
@@ -273,20 +261,19 @@ class TestDescriptor(ItemDescriptor):
         self._Execute(context, result, "Run")
 
 
-
 class ResourceDescriptor(ItemDescriptor):
     """A resource instance."""
 
     def __init__(self,
                  database,
                  resource_id,
-                 resource_class_name = None,
-                 arguments = None,
-                 resource = None):
+                 resource_class_name=None,
+                 arguments=None,
+                 resource=None):
         """Create a new resource instance.
 
         'database' -- The 'Database' containing this resource.
-        
+
         'resource_id' -- The resource ID.
 
         'resource_class_name' -- The name of the resource class of which
@@ -302,23 +289,21 @@ class ResourceDescriptor(ItemDescriptor):
                                 resource_class_name, arguments,
                                 resource)
 
-
     def GetClass(self):
         """Return the class of the entity.
 
         returns -- The Python class object for the entity.  For example,
         for a 'TestDescriptor', this method returns the test class."""
 
-        if self._item: return type(self._item)
+        if self._item:
+            return type(self._item)
         return get_extension_class(self.GetClassName(), 'resource',
                                    self.GetDatabase())
-
 
     def GetResource(self):
         """Return the 'Resource' object described by this descriptor."""
 
         return self.GetItem()
-
 
     def SetUp(self, context, result):
         """Set up the resource.
@@ -329,14 +314,12 @@ class ResourceDescriptor(ItemDescriptor):
 
         self._Execute(context, result, "SetUp")
 
-
     def CleanUp(self, result):
         """Clean up the resource.
 
         'result' -- The 'Result' object for this resource."""
 
         self._Execute(None, result, "CleanUp")
-
 
 
 class DatabaseError(QMException):
@@ -349,7 +332,7 @@ class DatabaseError(QMException):
     If QMTest catches the exception, it will treat the string
     representation of the exception as an error message to be formatted
     for the user."""
-            
+
 
 class NoSuchItemError(DatabaseError):
     """An exception indicating that a particular item could not be found."""
@@ -359,14 +342,12 @@ class NoSuchItemError(DatabaseError):
         self.kind = kind
         self.item_id = item_id
 
-
     def __str__(self):
         """Return a string describing this exception."""
 
         return qm.message("no such item",
-                          kind = self.kind,
-                          item_id = self.item_id)
-
+                          kind=self.kind,
+                          item_id=self.item_id)
 
 
 class NoSuchTestError(NoSuchItemError):
@@ -379,7 +360,6 @@ class NoSuchTestError(NoSuchItemError):
 
         NoSuchItemError.__init__(self, Database.TEST, test_id)
 
-                        
 
 class NoSuchSuiteError(NoSuchItemError):
     """The specified suite does not exist."""
@@ -392,7 +372,6 @@ class NoSuchSuiteError(NoSuchItemError):
         NoSuchItemError.__init__(self, Database.SUITE, suite_id)
 
 
-
 class NoSuchResourceError(NoSuchItemError):
     """The specified resource does not exist."""
 
@@ -402,7 +381,6 @@ class NoSuchResourceError(NoSuchItemError):
         'resource_id' -- The name of the resource that does not exist."""
 
         NoSuchItemError.__init__(self, Database.RESOURCE, resource_id)
-
 
 
 class Database(qm.extension.Extension):
@@ -427,7 +405,7 @@ class Database(qm.extension.Extension):
        The 'Database' can tell QMTest what tests are stored in the
        database.  QMTest uses this information in its graphical user
        interface to show the user what tests exist.
-       
+
     A 'Database' stores testsuites and resources in addition to tests.
     The names for tests, testsuites, and resources are all "labels".  A
     label is a special kind of string that is designed to be easily
@@ -435,7 +413,7 @@ class Database(qm.extension.Extension):
     'qm.label' module.  The namespaces for tests, testsuites, and
     resources are all distinct.  For example, it is OK to have a test
     with the same name as a testsuite.
-    
+
     Every 'Database' is associated with a particular directory on the
     local machine.  In most cases, the 'Database' will store all the
     files it needs within this directory.
@@ -483,37 +461,37 @@ class Database(qm.extension.Extension):
 
     arguments = [
         qm.fields.TextField(
-            name = "label_class",
-            title = "Label Class",
-            description = """The name of the label class used by this database.
+            name="label_class",
+            title="Label Class",
+            description="""The name of the label class used by this database.
 
             The label class is used to separate names of entities used
             by the database into directories and basenames.""",
-            default_value = "python_label.PythonLabel"
-            ),
+            default_value="python_label.PythonLabel"
+        ),
         qm.fields.BooleanField(
-            name = "modifiable",
-            title = "Modifiable?",
-            description = """Whether or not the database can be modified.
+            name="modifiable",
+            title="Modifiable?",
+            description="""Whether or not the database can be modified.
 
             If true, changes (such as the addition or removal of tests,
             resources, or suites) can be made to the test database.
             If false, tests can be viewed and run, but not modified.""",
-            default_value = "true")
-        ]
+            default_value="true")
+    ]
 
     RESOURCE = "resource"
     SUITE = "suite"
     TEST = "test"
-    
+
     ITEM_KINDS = [RESOURCE, SUITE, TEST]
     """The kinds of items that can be stored in a 'Database'."""
 
     _item_exceptions = {
-        RESOURCE : NoSuchResourceError,
-        SUITE : NoSuchSuiteError,
-        TEST : NoSuchTestError
-        }
+        RESOURCE: NoSuchResourceError,
+        SUITE: NoSuchSuiteError,
+        TEST: NoSuchTestError
+    }
     """The exceptions to be raised when a particular item cannot be found.
 
     This map is indexed by the 'ITEM_KINDS'; the value indicates the
@@ -527,11 +505,11 @@ class Database(qm.extension.Extension):
     databases implemented 'GetTest', 'GetResource', and 'GetSuite' as
     primivites.  These legacy databases should not override
     '_generic_database'."""
-    
+
     kind = "database"
     """The 'Extension' kind."""
 
-    def __init__(self, path, arguments = None, **args):
+    def __init__(self, path, arguments=None, **args):
         """Construct a 'Database'.
 
         'path' -- A string containing the absolute path to the directory
@@ -539,16 +517,17 @@ class Database(qm.extension.Extension):
 
         'arguments' -- A dictionary mapping attribute names to values.
         The use of this parameter is deprecated. Use keyword arguments instead.
-        
+
         Derived classes must call this method from their own '__init__'
         methods.  Every derived class must have an '__init__' method that
         takes the path to the directory containing the database as its
         only argument.  The path provided to the derived class '__init__'
         function will always be an absolute path."""
 
-        if arguments: args.update(arguments)
+        if arguments:
+            args.update(arguments)
         qm.extension.Extension.__init__(self, **args)
-        
+
         # The path given must be an absolute path.
         assert os.path.isabs(path)
         self.__path = path
@@ -556,22 +535,21 @@ class Database(qm.extension.Extension):
         # Translate the label class name into an actual Python class.
         self.__label_class \
             = get_extension_class(self.label_class, "label", self)
-                                          
+
     # Methods that deal with labels.
-    
-    def IsValidLabel(self, label, is_component = 1):
+
+    def IsValidLabel(self, label, is_component=1):
         """Return true if 'label' is valid.
 
         'label' -- A string that is being considered as a label.
 
         'is_component' -- True if the string being tested is just a
         single component of a label path.
-        
+
         returns -- True if 'label' is a valid name for entities in this
         database."""
 
         return self.__label_class("").IsValid(label, is_component)
-
 
     def JoinLabels(self, *labels):
         """Join the 'labels' together.
@@ -585,7 +563,6 @@ class Database(qm.extension.Extension):
             return ""
 
         return str(self.__label_class(labels[0]).Join(*labels[1:]))
-    
 
     def SplitLabel(self, label):
         """Split the label into a pair '(directory, basename)'.
@@ -593,7 +570,6 @@ class Database(qm.extension.Extension):
         returns -- A pair of strings '(directory, basename)'."""
 
         return list(map(str, self.__label_class(label).Split()))
-
 
     def SplitLabelLeft(self, label):
         """Split the label into a pair '(parent, subpath)'.
@@ -604,7 +580,6 @@ class Database(qm.extension.Extension):
         returns -- A pair of strings '(parent, subpath)'."""
 
         return list(map(str, self.__label_class(label).SplitLeft()))
-
 
     def GetLabelComponents(self, label):
         """Return all of the component directories of 'label'.
@@ -624,10 +599,9 @@ class Database(qm.extension.Extension):
                 break
 
         return components
-    
 
     # Generic methods that deal with extensions.
-    
+
     def GetExtension(self, id):
         """Return the extension object named 'id'.
 
@@ -647,14 +621,13 @@ class Database(qm.extension.Extension):
                 return self.GetItem(kind, id).GetItem()
             except NoSuchItemError:
                 pass
-            
+
         try:
             return self.GetSuite(id)
         except NoSuchSuiteError:
             pass
 
         return None
-        
 
     def GetExtensions(self, directory, scan_subdirs):
         """Return the extensions in 'directory'.
@@ -668,17 +641,16 @@ class Database(qm.extension.Extension):
         instances.  The dictionary contains all extensions in
         'directory', and, if 'scan_subdirs' is true, its
         subdirectories."""
-        
+
         extensions = {}
-        
+
         for kind in self.ITEM_KINDS:
             ids = self.GetIds(kind, directory, scan_subdirs)
             for id in ids:
                 extensions[id] = self.GetExtension(id)
 
         return extensions
-                
-                      
+
     def RemoveExtension(self, id, kind):
         """Remove the extension 'id' from the database.
 
@@ -688,13 +660,12 @@ class Database(qm.extension.Extension):
         'kind' -- The kind of 'Extension' stored with the given 'id'."""
 
         raise NotImplementedError
-        
-        
+
     def WriteExtension(self, id, extension):
         """Store 'extension' in the database, using the name 'id'.
 
         'id' -- A label for the 'extension'.
-        
+
         'extension' -- An instance of 'Extension'.
 
         The 'extension' is stored in the database.  If there is a
@@ -705,17 +676,16 @@ class Database(qm.extension.Extension):
         'extension'."""
 
         raise NotImplementedError
-        
-        
+
     # Methods that deal with tests.
-    
+
     def GetTest(self, test_id):
         """Return the 'TestDescriptor' for the test named 'test_id'.
 
         'test_id' -- A label naming the test.
 
         returns -- A 'TestDescriptor' corresponding to 'test_id'.
-        
+
         raises -- 'NoSuchTestError' if there is no test in the database
         named 'test_id'."""
 
@@ -723,9 +693,8 @@ class Database(qm.extension.Extension):
             test = self.GetExtension(test_id)
             if isinstance(test, Test):
                 return TestDescriptor(self, test_id, test=test)
-        
-        raise NoSuchTestError(test_id)
 
+        raise NoSuchTestError(test_id)
 
     def HasTest(self, test_id):
         """Check whether or not the database has a test named 'test_id'.
@@ -749,7 +718,6 @@ class Database(qm.extension.Extension):
         else:
             return 1
 
-
     def GetTestIds(self, directory="", scan_subdirs=1):
         """Return all test IDs that begin with 'directory'.
 
@@ -758,7 +726,7 @@ class Database(qm.extension.Extension):
 
         'scan_subdirs' -- True if (and only if) subdirectories of
         'directory' should be scanned.
-        
+
         'returns' -- A list of all tests located within 'directory',
         as absolute labels."""
 
@@ -773,7 +741,7 @@ class Database(qm.extension.Extension):
 
         returns -- An instance of 'Suite' (or a derived class of
         'Suite') corresponding to 'suite_id'.
-        
+
         raises -- 'NoSuchSuiteError' if there is no test in the database
         named 'test_id'.
 
@@ -790,9 +758,8 @@ class Database(qm.extension.Extension):
             suite = self.GetExtension(suite_id)
             if isinstance(suite, Suite):
                 return suite
-            
-        raise NoSuchSuiteError(suite_id)
 
+        raise NoSuchSuiteError(suite_id)
 
     def HasSuite(self, suite_id):
         """Check whether or not the database has a suite named 'suite_id'.
@@ -822,7 +789,6 @@ class Database(qm.extension.Extension):
         else:
             return 1
 
-
     def GetSuiteIds(self, directory="", scan_subdirs=1):
         """Return all suite IDs that begin with 'directory'.
 
@@ -837,7 +803,6 @@ class Database(qm.extension.Extension):
 
         return self.GetIds(self.SUITE, directory, scan_subdirs)
 
-
     # Methods that deal with resources.
 
     def GetResource(self, resource_id):
@@ -846,17 +811,16 @@ class Database(qm.extension.Extension):
         'resource_id' -- A label naming the resource.
 
         returns -- A 'ResourceDescriptor' corresponding to 'resource_id'.
-        
+
         raises -- 'NoSuchResourceError' if there is no resource in the
         database named 'resource_id'."""
 
         if self._is_generic_database:
             resource = self.GetExtension(resource_id)
             if isinstance(resource, Resource):
-                return ResourceDescriptor(self, resource_id, resource = resource)
-            
-        raise NoSuchResourceError(resource_id)
+                return ResourceDescriptor(self, resource_id, resource=resource)
 
+        raise NoSuchResourceError(resource_id)
 
     def HasResource(self, resource_id):
         """Check whether or not the database has a resource named
@@ -881,7 +845,6 @@ class Database(qm.extension.Extension):
         else:
             return 1
 
-
     def GetResourceIds(self, directory="", scan_subdirs=1):
         """Return all resource IDs that begin with 'directory'.
 
@@ -898,11 +861,11 @@ class Database(qm.extension.Extension):
 
     # Miscellaneous methods.
 
-    def GetIds(self, kind, directory = "", scan_subdirs = 1):
+    def GetIds(self, kind, directory="", scan_subdirs=1):
         """Return all IDs of the indicated 'kind' that begin with 'directory'.
 
         'kind' -- One of the 'ITEM_KINDS'.
-        
+
         'directory' -- A label indicating the directory in which to
         begin the search.
 
@@ -916,11 +879,11 @@ class Database(qm.extension.Extension):
 
         if self._is_generic_database:
             extensions = self.GetExtensions(directory, scan_subdirs)
-            extensions = [e for e in list(extensions.values()) if e.kind == kind]
+            extensions = [e for e in list(
+                extensions.values()) if e.kind == kind]
             return [e.GetId() for e in extensions]
-        
-        return []
 
+        return []
 
     def GetItem(self, kind, item_id):
         """Return the item of the indicated 'kind' with indicated 'item_id'.
@@ -935,12 +898,10 @@ class Database(qm.extension.Extension):
 
         Derived classes may override this method."""
 
-        return { Database.TEST : self.GetTest,
-                 Database.RESOURCE : self.GetResource,
-                 Database.SUITE : self.GetSuite } [kind] (item_id)
+        return {Database.TEST: self.GetTest,
+                Database.RESOURCE: self.GetResource,
+                Database.SUITE: self.GetSuite}[kind](item_id)
 
-    
-        
     def GetSubdirectories(self, directory):
         """Return the immediate subdirectories of 'directory'.
 
@@ -954,8 +915,7 @@ class Database(qm.extension.Extension):
         Derived classes may override this method."""
 
         return []
-        
-        
+
     def GetPath(self):
         """Return the directory containing the database.
 
@@ -965,7 +925,6 @@ class Database(qm.extension.Extension):
         Derived classes must not override this method."""
 
         return self.__path
-    
 
     def GetConfigurationDirectory(self):
         """Return the directory containing configuration information.
@@ -976,7 +935,6 @@ class Database(qm.extension.Extension):
         Derived classes must not override this method."""
 
         return get_configuration_directory(self.GetPath())
-    
 
     def GetAttachmentStore(self):
         """Returns the 'AttachmentStore' associated with the database.
@@ -988,7 +946,6 @@ class Database(qm.extension.Extension):
 
         return
 
-
     def GetClassPaths(self):
         """Return directories to search for test and resource classes.
 
@@ -998,7 +955,7 @@ class Database(qm.extension.Extension):
         QMTest will search other directories (like those in the
         'QMTEST_CLASS_PATH' environment variable) in addition to these
         directories.
-        
+
         For a given database, this method should always return the same
         value; callers are permitted to cache the value returned.
 
@@ -1008,7 +965,6 @@ class Database(qm.extension.Extension):
         be)."""
 
         return []
-
 
     def GetTestClassNames(self):
         """Return the kinds of tests that the database can store.
@@ -1023,7 +979,6 @@ class Database(qm.extension.Extension):
 
         return get_extension_class_names('test', self)
 
-
     def GetResourceClassNames(self):
         """Return the kinds of resources that the database can store.
 
@@ -1036,7 +991,6 @@ class Database(qm.extension.Extension):
         derived class may allow only a subset."""
 
         return get_extension_class_names('resource', self)
-
 
     def ExpandIds(self, ids):
         """Expand test and suite IDs into test IDs.
@@ -1086,7 +1040,6 @@ class Database(qm.extension.Extension):
         # Convert the maps to sequences.
         return list(test_ids.keys()), list(suite_ids.keys())
 
-
     def IsModifiable(self):
         """Returns true iff this database is modifiable.
 
@@ -1097,10 +1050,11 @@ class Database(qm.extension.Extension):
         modified."""
 
         return self.modifiable == "true"
-        
+
 ########################################################################
 # Functions
 ########################################################################
+
 
 def get_configuration_directory(path):
     """Return the configuration directory for the 'Database' rooted at 'path'.
@@ -1140,7 +1094,7 @@ def load_database(db_path):
     """Load the database from 'db_path'.
 
     'db_path' -- The path to the directory containing the database.
-    
+
     returns -- The new 'Database'."""
 
     # Make sure it is a directory.
@@ -1167,10 +1121,10 @@ def load_database(db_path):
         # Python does not allow keyword arguments to have Unicode
         # values, so we convert the name to an ordinary string.
         arguments[str(name)] = value
-        
+
     return database_class(db_path, arguments)
-    
-    
+
+
 ########################################################################
 # Functions
 ########################################################################
@@ -1195,9 +1149,9 @@ def get_database():
 
     if not __the_database:
         __the_database = load_database(__the_db_path)
-            
+
     return __the_database
-    
+
 
 ########################################################################
 # Local Variables:

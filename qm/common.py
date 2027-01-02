@@ -7,7 +7,7 @@
 # Contents:
 #   General-purpose classes and functions.
 #
-# Copyright (c) 2000, 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2000, 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -55,7 +55,7 @@ except ImportError:
     formatter = None
 if sys.platform != "win32":
     import fcntl
-    
+
 ########################################################################
 # program name
 ########################################################################
@@ -66,6 +66,7 @@ program_name = None
 ########################################################################
 # exceptions
 ########################################################################
+
 
 class QMException(Exception):
     """An exception generated directly by QM.
@@ -81,6 +82,7 @@ class QMException(Exception):
 
         Exception.__init__(self, message)
 
+
 class Timeout(QMException):
 
     pass
@@ -89,7 +91,6 @@ class Timeout(QMException):
 class UserError(QMException):
 
     pass
-
 
 
 class PythonException(QMException):
@@ -111,15 +112,16 @@ class PythonException(QMException):
         'exc_type' -- The type of the Python exception.
 
         'exc_value' -- The value of the Python exception."""
-        
+
         QMException.__init__(self, message)
 
         self.exc_type = exc_type
         self.exc_value = exc_value
-    
+
 ########################################################################
 # classes
 ########################################################################
+
 
 class RcConfiguration(configparser.ConfigParser):
     """Interface object to QM configuration files.
@@ -129,7 +131,6 @@ class RcConfiguration(configparser.ConfigParser):
 
     user_rc_file_name = ".qmrc"
     """The name of the user configuration file."""
-
 
     def __init__(self):
         """Create a new configuration instance."""
@@ -143,7 +144,6 @@ class RcConfiguration(configparser.ConfigParser):
             # accumulate any data.
             self.read(rc_file)
 
-
     def Load(self, section):
         """Load configuration.
 
@@ -151,7 +151,6 @@ class RcConfiguration(configparser.ConfigParser):
         variables are loaded."""
 
         self.__section = section
-
 
     def Get(self, option, default, section=None):
         """Retrieve a configuration variable.
@@ -182,7 +181,6 @@ class RcConfiguration(configparser.ConfigParser):
             # Couldn't find the option.
             return default
 
-
     def GetOptions(self, section=None):
         """Return a sequence of options.
 
@@ -207,7 +205,7 @@ class RcConfiguration(configparser.ConfigParser):
                 options.remove("__name__")
             return options
 
-    
+
 ########################################################################
 # Functions
 ########################################################################
@@ -249,7 +247,7 @@ def format_exception(exc_info):
 
 def format_traceback(exc_info):
     """Format an exception traceback as structured text.
-    
+
     'exc_info' -- A three-element tuple containing exception info, of
     the form '(type, value, traceback)'.
 
@@ -267,6 +265,7 @@ def convert_from_dos_text(text):
 __load_module_lock = lock.RLock()
 """A lock used by load_module."""
 
+
 def load_module(name, search_path=sys.path, load_path=sys.path):
     """Load a Python module.
 
@@ -277,7 +276,7 @@ def load_module(name, search_path=sys.path, load_path=sys.path):
     searched to find the module.
 
     'load_path' -- The setting of 'sys.path' when the module is loaded.
-    
+
     returns -- A module object.
 
     raises -- 'ImportError' if the module cannot be found."""
@@ -285,7 +284,7 @@ def load_module(name, search_path=sys.path, load_path=sys.path):
     # The implementation of this function follows the prescription in
     # the documentation for the standard Python 'imp' module.  See also
     # the 'knee' package included unofficially in the standard Python
-    # library. 
+    # library.
 
     # In order to avoid getting incomplete modules, grab a lock here.
     # Use a recursive lock so that deadlock does not occur if the loaded
@@ -298,7 +297,7 @@ def load_module(name, search_path=sys.path, load_path=sys.path):
             return module
 
         # The module may be in a package.  Split the module path into
-        # components. 
+        # components.
         components = name.split(".")
         if len(components) > 1:
             # The module is in a package.  Construct the name of the
@@ -312,7 +311,7 @@ def load_module(name, search_path=sys.path, load_path=sys.path):
             # No containing package.
             package = None
         # The name of the module itself is the last component of the module
-        # path.  
+        # path.
         module_name = components[-1]
         # Locate the module.
         if imp is None:
@@ -344,7 +343,8 @@ def load_module(name, search_path=sys.path, load_path=sys.path):
                     sys.modules[name] = module
                     module_spec.loader.exec_module(module)
                 else:
-                    module = imp.load_module(name, file, file_name, description)
+                    module = imp.load_module(
+                        name, file, file_name, description)
             except:
                 # Don't leave a broken module object in sys.modules.
                 if name in sys.modules:
@@ -365,8 +365,8 @@ def load_module(name, search_path=sys.path, load_path=sys.path):
         # Release the lock.
         __load_module_lock.release()
 
-        
-def load_class(name, search_path = sys.path, load_path = sys.path):
+
+def load_class(name, search_path=sys.path, load_path=sys.path):
     """Load a Python class.
 
     'name' -- The fully-qualified (including package and module names)
@@ -387,7 +387,7 @@ def load_class(name, search_path = sys.path, load_path = sys.path):
 
     # Make sure the class name is fully-qualified.  It must at least be
     # in a top-level module, so there should be at least one module path
-    # separator. 
+    # separator.
     if not "." in name:
         raise QMException("%s is not a fully-qualified class name" % name)
     # Split the module path into components.
@@ -406,15 +406,16 @@ def load_class(name, search_path = sys.path, load_path = sys.path):
         # must check two conditions: one for old-style and one for
         # new-style classes.
         if (not isinstance(klass, type)
-            and not issubclass(klass, object)):
+                and not issubclass(klass, object)):
             # There's something by that name, but it's not a class
             raise QMException("%s is not a class" % name)
         return klass
     except KeyError:
         # There's no class with the requested name.
-        raise QMException("no class named %s in module %s" % (class_name, module_name))
-    
-    
+        raise QMException("no class named %s in module %s" %
+                          (class_name, module_name))
+
+
 def split_path_fully(path):
     """Split 'path' into components.
 
@@ -427,16 +428,16 @@ def split_path_fully(path):
 
     dir, entry = os.path.split(path)
     if dir == "" or dir == os.sep:
-        return [ entry ]
+        return [entry]
     else:
-        return split_path_fully(dir) + [ entry ]
+        return split_path_fully(dir) + [entry]
 
 
-def open_temporary_file_fd(suffix = ""):
+def open_temporary_file_fd(suffix=""):
     """Create and open a temporary file.
 
     'suffix' -- The suffix to use for the temporary file name.
-    
+
     The file is open for reading and writing.  The caller is responsible
     for deleting the file when finished with it.
 
@@ -450,19 +451,19 @@ def open_temporary_file_fd(suffix = ""):
     except:
         exc_info = sys.exc_info()
         raise QMException(qm.error("temp file error",
-                       file_name=file_name,
-                       exc_class=str(exc_info[0]),
-                       exc_arg=str(exc_info[1])))
+                                   file_name=file_name,
+                                   exc_class=str(exc_info[0]),
+                                   exc_arg=str(exc_info[1])))
     return (file_name, fd)
 
 
-def open_temporary_file(mode = "w+b", suffix = ""):
+def open_temporary_file(mode="w+b", suffix=""):
     """Create and open a temporary file.
 
     'mode' -- The mode argument to pass to 'fopen'.
-    
+
     'suffix' -- The suffix to use for the temporary file name.
-    
+
     Like 'open_temporary_file_fd', except that the second element of the
     return value is a file object."""
 
@@ -474,7 +475,7 @@ def open_temporary_file(mode = "w+b", suffix = ""):
 
 def close_file_on_exec(fd):
     """Prevent 'fd' from being inherited across 'exec'.
-    
+
     'fd' -- A file descriptor, or object providing a 'fileno()'
     method.
 
@@ -543,7 +544,7 @@ def wrap_lines(text, columns=72, break_delimiter="\\", indent=""):
     # Break into lines.
     lines = text.split("\n")
     # The length into which to break lines, leaving room for the
-    # delimiter. 
+    # delimiter.
     new_length = columns - len(break_delimiter)
     # Loop over lines.
     for index in range(len(lines)):
@@ -556,9 +557,9 @@ def wrap_lines(text, columns=72, break_delimiter="\\", indent=""):
             # Construct the new line, disassembling the old as we go.
             while breaks > 0:
                 new_line = new_line \
-                           + line[:new_length] \
-                           + break_delimiter \
-                           + "\n" + indent
+                    + line[:new_length] \
+                    + break_delimiter \
+                    + "\n" + indent
                 line = line[new_length:]
                 breaks = breaks - 1
             new_line = new_line + line
@@ -590,7 +591,7 @@ def format_time(time_secs, local_time_zone=1):
         time_zone = "UTC"
     # Unpack the tuple.
     year, month, day, hour, minute, second, weekday, julian_day, \
-          dst_flag = time_tuple
+        dst_flag = time_tuple
     # Generate the format.
     return "%(year)4d-%(month)02d-%(day)02d " \
            "%(hour)02d:%(minute)02d %(time_zone)s" % locals()
@@ -633,7 +634,7 @@ def make_unique_tag():
     """Return a unique tag string."""
 
     global _unique_tag
-    
+
     tag = "%d_%d" % (_unique_tag, os.getpid())
     _unique_tag = _unique_tag + 1
     return tag
@@ -672,7 +673,7 @@ def parse_boolean(value):
     else:
         raise ValueError(value)
 
-    
+
 def parse_string_list(value):
     """Parse a string list.
 
@@ -688,8 +689,8 @@ def parse_string_list(value):
     # Else split it manually at non-quoted whitespace only.
     breaks = []
     esc = False
-    quoted_1 = False # in '' quotes
-    quoted_2 = False # in "" quotes
+    quoted_1 = False  # in '' quotes
+    quoted_2 = False  # in "" quotes
     value.strip()
     # Find all non-quoted space.
     for i, c in enumerate(value):
@@ -716,12 +717,12 @@ def parse_string_list(value):
         string_list.append(value[start:end])
         start = end
     string_list.append(value[start:])
-    return [s.strip() for s in string_list if s not in [' ', '\t']] 
+    return [s.strip() for s in string_list if s not in [' ', '\t']]
 
-    
+
 # No 'time.strptime' on non-UNIX systems, so use this instead.  This
 # version is more forgiving, anyway, and uses our standardized timestamp
-# format. 
+# format.
 
 def parse_time(time_string, default_local_time_zone=1):
     """Parse a date and/or time string.
@@ -746,7 +747,7 @@ def parse_time(time_string, default_local_time_zone=1):
     time_string = re.sub(" +", " ", time_string)
     time_string = re.sub("/", "-", time_string)
     # On Windows, "UTC" is spelled "GMT Standard Time".  Change that
-    # to "UTC" so that we can process it with the same code we use 
+    # to "UTC" so that we can process it with the same code we use
     # for UNIX.
     time_string = re.sub("GMT Standard Time", "UTC", time_string)
     # Break it apart.
@@ -754,7 +755,7 @@ def parse_time(time_string, default_local_time_zone=1):
 
     # Do we have a time zone at the end?
     if components[-1] == "UTC":
-        # It's explicitly UTC. 
+        # It's explicitly UTC.
         utc = 1
         dst = 0
         components.pop()
@@ -799,7 +800,7 @@ def parse_time(time_string, default_local_time_zone=1):
         else:
             # Don't understand it.
             raise ValueError
-        
+
     # Construct a Python time tuple.
     time_tuple = (year, month, day, hour, minute, 0, 0, 0, dst)
     # Convert it to seconds.
@@ -807,7 +808,7 @@ def parse_time(time_string, default_local_time_zone=1):
         return int(timegm(time_tuple))
     else:
         return int(time.mktime(time_tuple))
-    
+
 
 def parse_assignment(assignment):
     """Parse an 'assignment' of the form 'name=value'.
@@ -823,7 +824,7 @@ def parse_assignment(assignment):
         return (name, value)
     except:
         raise QMException(qm.error("invalid keyword assignment",
-                       argument=assignment))
+                                   argument=assignment))
 
 
 def read_assignments(file):
@@ -842,7 +843,7 @@ def read_assignments(file):
 
     # Create an empty dictionary.
     assignments = {}
-    
+
     # Read all the lines in the file.
     lines = file.readlines()
     # Strip out leading and trailing whitespace.
@@ -906,7 +907,7 @@ def get_userid():
     except AttributeError:
         raise QMException("User ids not supported on this system.")
     return uid
-    
+
 
 def html_to_text(html, width=72):
     """Renders HTML to text in a simple way.

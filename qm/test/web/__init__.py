@@ -7,7 +7,7 @@
 # Contents:
 #   Initialization for module qm.test.web.
 #
-# Copyright (c) 2001 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #

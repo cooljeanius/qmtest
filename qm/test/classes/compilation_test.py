@@ -9,7 +9,7 @@
 #   CompiledResource
 #   ExecutableTest
 #
-# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -44,7 +44,7 @@ def _get_host(context, variable):
     if target_desc is None:
         target = LocalHost({})
     else:
-        f = lambda n: get_extension_class(n, "host", get_database())
+        def f(n): return get_extension_class(n, "host", get_database())
         host_class, arguments = parse_descriptor(target_desc.strip(), f)
         target = host_class(arguments)
     return target
@@ -60,13 +60,16 @@ class CompilationTest(CompilerTest):
     anything other than localhost, specify a Host descriptor by means of the
     context variable 'CompilationTest.target'."""
 
-    options = SetField(TextField(description="""Test-specific options to pass to the compiler."""))
-    ldflags = SetField(TextField(description="""Test-specific link flags to pass to the compiler."""))
-    source_files = SetField(TextField(description="Source files to be compiled."))
-    executable = TextField(description="The name of the executable to be compiled.")
-    execute = BooleanField(default_value = True,
-        description="Whether or not to run the compiled executable.")
-    
+    options = SetField(
+        TextField(description="""Test-specific options to pass to the compiler."""))
+    ldflags = SetField(
+        TextField(description="""Test-specific link flags to pass to the compiler."""))
+    source_files = SetField(
+        TextField(description="Source files to be compiled."))
+    executable = TextField(
+        description="The name of the executable to be compiled.")
+    execute = BooleanField(default_value=True,
+                           description="Whether or not to run the compiled executable.")
 
     def Run(self, context, result):
 
@@ -74,7 +77,6 @@ class CompilationTest(CompilerTest):
         CompilerTest.Run(self, context, result)
         if self.execute:
             self._RemoveDirectory(context, result)
-
 
     def _GetCompiler(self, context):
         """The name of the compiler executable is taken from the context variable
@@ -85,7 +87,6 @@ class CompilationTest(CompilerTest):
         ldflags = context.GetStringList("CompilationTest.compiler_ldflags", [])
         return Compiler(name, options, ldflags)
 
-
     def _GetCompilationSteps(self, context):
 
         # Compile the executable in a single step so we can apply all
@@ -94,16 +95,13 @@ class CompilationTest(CompilerTest):
                                 Compiler.MODE_LINK, self.source_files,
                                 self.options, self.ldflags, self.executable, [])]
 
-
     def _IsExecutionRequired(self):
 
         return self.execute
 
-
     def _GetTarget(self, context):
 
         return _get_host(context, "CompilationTest.target")
-        
 
     def _CheckOutput(self, context, result, prefix, output, diagnostics):
 
@@ -116,26 +114,27 @@ class CompilationTest(CompilerTest):
 class CompiledResource(Resource):
     """A CompiledResource compiles an executable."""
 
-    options = SetField(TextField(description="Resource-specific options to pass to the compiler."))
-    source_files = SetField(TextField(description="Source files to be compiled."))
-    executable = TextField(description="The name of the executable to be compiled.")
-
+    options = SetField(
+        TextField(description="Resource-specific options to pass to the compiler."))
+    source_files = SetField(
+        TextField(description="Source files to be compiled."))
+    executable = TextField(
+        description="The name of the executable to be compiled.")
 
     def SetUp(self, context, result):
 
         self._context = context
-        self._compiler = CompilationTest({'options':self.options,
-                                          'source_files':self.source_files,
-                                          'executable':self.executable,
-                                          'execute':False},
-                                         qmtest_id = self.GetId(),
-                                         qmtest_database = self.GetDatabase())
-        
+        self._compiler = CompilationTest({'options': self.options,
+                                          'source_files': self.source_files,
+                                          'executable': self.executable,
+                                          'execute': False},
+                                         qmtest_id=self.GetId(),
+                                         qmtest_database=self.GetDatabase())
+
         self._compiler.Run(context, result)
         directory = self._compiler._GetDirectory(context)
         self._executable = os.path.join(directory, self.executable)
         context['CompiledResource.executable'] = self._executable
-        
 
     def CleanUp(self, result):
 
@@ -148,7 +147,8 @@ class ExecutableTest(Test):
     anything other than localhost, specify a Host descriptor by means of the
     context variable 'ExecutableTest.host'."""
 
-    args = SetField(TextField(description="Arguments to pass to the executable."))
+    args = SetField(
+        TextField(description="Arguments to pass to the executable."))
 
     def Run(self, context, result):
 
@@ -156,7 +156,6 @@ class ExecutableTest(Test):
         host = _get_host(context, 'ExecutableTest.host')
         status, output = host.UploadAndRun(executable, self.args)
         if not result.CheckExitStatus('ExecutableTest.', 'Program', status):
-            result.Fail('Unexpected exit_code')        
+            result.Fail('Unexpected exit_code')
         if output:
             result['ExecutableTest.output'] = result.Quote(output)
-

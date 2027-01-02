@@ -10,7 +10,10 @@
 # FOR A PARTICULAR PURPOSE
 #
 ##############################################################################
-__doc__='''Variable insertion parameters
+from .DT_Util import html_quote, name_param, parse_params, str
+import sys
+import re
+__doc__ = '''Variable insertion parameters
 
     When inserting variables, parameters may be specified to
     control how the data will be formatted.  In HTML source, the
@@ -144,61 +147,61 @@ Evaluating expressions without rendering results
    without rendering the result.
 
 
-''' # '
-__rcs_id__='$Id$'
-__version__='$Revision$'[11:-2]
+'''  # '
+__rcs_id__ = '$Id$'
+__version__ = '$Revision$'[11:-2]
 
-import re
-import sys
-
-from .DT_Util import html_quote, name_param, parse_params, str
 
 try:
     from urllib.parse import quote, quote_plus
 except ImportError:
     from urllib import quote, quote_plus
 
+
 class Var:
-    name='var'
-    expr=None
+    name = 'var'
+    expr = None
 
     def __init__(self, args, fmt='s'):
-        if args[:4]=='var ': args=args[4:]
+        if args[:4] == 'var ':
+            args = args[4:]
         args = parse_params(args, name='', lower=1, upper=1, expr='',
                             capitalize=1, spacify=1, null='', fmt='s',
                             size=0, etc='...', thousands_commas=1,
                             html_quote=1, url_quote=1, sql_quote=1,
                             url_quote_plus=1, missing='',
                             newline_to_br=1, url=1)
-        self.args=args
+        self.args = args
 
-        self.modifiers=tuple(
+        self.modifiers = tuple(
             [t[1] for t in list(filter(lambda m, args=args, used=args.__contains__:
-                       used(m[0]) and args[m[0]],
-                       modifiers))])
+                                       used(m[0]) and args[m[0]],
+                                       modifiers))])
 
-        name, expr = name_param(args,'var',1)
+        name, expr = name_param(args, 'var', 1)
 
         self.__name__, self.expr = name, expr
         self.fmt = fmt
 
-        if len(args)==1 and fmt=='s':
-            if expr is None: expr=name
-            else: expr=expr.eval
-            self.simple_form=(expr,)
+        if len(args) == 1 and fmt == 's':
+            if expr is None:
+                expr = name
+            else:
+                expr = expr.eval
+            self.simple_form = (expr,)
 
     def render(self, md):
-        args=self.args
-        have_arg=args.__contains__
-        name=self.__name__
+        args = self.args
+        have_arg = args.__contains__
+        name = self.__name__
 
-        val=self.expr
+        val = self.expr
 
         if val is None:
             if name in md:
                 if have_arg('url'):
-                    val=md.getitem(name,0)
-                    val=val.absolute_url()
+                    val = md.getitem(name, 0)
+                    val = val.absolute_url()
                 else:
                     val = md[name]
             else:
@@ -207,146 +210,191 @@ class Var:
                 else:
                     raise KeyError(name)
         else:
-            val=val.eval(md)
-            if have_arg('url'): val=val.absolute_url()
+            val = val.eval(md)
+            if have_arg('url'):
+                val = val.absolute_url()
 
-        __traceback_info__=name, val, args
+        __traceback_info__ = name, val, args
 
         if have_arg('null') and not val and val != 0:
             # check for null (false but not zero, including None, [], '')
             return args['null']
 
-
         # handle special formats defined using fmt= first
         if have_arg('fmt'):
-            fmt=args['fmt']
+            fmt = args['fmt']
             if have_arg('null') and not val and val != 0:
                 try:
                     if hasattr(val, fmt):
-                        val = getattr(val,fmt)()
+                        val = getattr(val, fmt)()
                     elif fmt in special_formats:
                         val = special_formats[fmt](val, name, md)
-                    elif fmt=='': val=''
-                    else: val = fmt % val
+                    elif fmt == '':
+                        val = ''
+                    else:
+                        val = fmt % val
                 except:
-                    t, v= sys.exc_info()[0], sys.exc_info()[1]
-                    if hasattr(sys, 'exc_info'): t, v = sys.exc_info()[:2]
-                    if val is None or not str(val): return args['null']
+                    t, v = sys.exc_info()[0], sys.exc_info()[1]
+                    if hasattr(sys, 'exc_info'):
+                        t, v = sys.exc_info()[:2]
+                    if val is None or not str(val):
+                        return args['null']
                     raise t(v)
 
             else:
                 # We duplicate the code here to avoid exception handler
                 # which tends to screw up stack or leak
                 if hasattr(val, fmt):
-                    val = getattr(val,fmt)()
+                    val = getattr(val, fmt)()
                 elif fmt in special_formats:
                     val = special_formats[fmt](val, name, md)
-                elif fmt=='': val=''
-                else: val = fmt % val
+                elif fmt == '':
+                    val = ''
+                else:
+                    val = fmt % val
 
         # finally, pump it through the actual string format...
-        fmt=self.fmt
-        if fmt=='s': val=str(val)
-        else: val = ('%'+self.fmt) % (val,)
+        fmt = self.fmt
+        if fmt == 's':
+            val = str(val)
+        else:
+            val = ('%'+self.fmt) % (val,)
 
         # next, look for upper, lower, etc
-        for f in self.modifiers: val=f(val)
+        for f in self.modifiers:
+            val = f(val)
 
         if have_arg('size'):
-            size=args['size']
-            try: size=int(size)
-            except: raise ValueError(
-                '''a <code>size</code> attribute was used in a <code>var</code>
+            size = args['size']
+            try:
+                size = int(size)
+            except:
+                raise ValueError(
+                    '''a <code>size</code> attribute was used in a <code>var</code>
                 tag with a non-integer value.''')
             if len(val) > size:
-                val=val[:size]
-                l=val.rfind(' ')
+                val = val[:size]
+                l = val.rfind(' ')
                 if l > size/2:
-                    val=val[:l+1]
-                if have_arg('etc'): l=args['etc']
-                else: l='...'
-                val=val+l
+                    val = val[:l+1]
+                if have_arg('etc'):
+                    l = args['etc']
+                else:
+                    l = '...'
+                val = val+l
 
         return val
 
-    __call__=render
+    __call__ = render
+
 
 class Call:
-    name='call'
-    expr=None
+    name = 'call'
+    expr = None
 
     def __init__(self, args):
         args = parse_params(args, name='', expr='')
-        name, expr = name_param(args,'call',1)
-        if expr is None: expr=name
-        else: expr=expr.eval
-        self.simple_form=(expr, None)
+        name, expr = name_param(args, 'call', 1)
+        if expr is None:
+            expr = name
+        else:
+            expr = expr.eval
+        self.simple_form = (expr, None)
 
 
 def url_quote(v, name='(Unknown name)', md={}):
     return quote(str(v))
 
+
 def url_quote_plus(v, name='(Unknown name)', md={}):
     return quote_plus(str(v))
+
 
 def url_unquote(v, name='(Unknown name)', md={}):
     return unquote(str(v))
 
+
 def url_unquote_plus(v, name='(Unknown name)', md={}):
     return unquote_plus(str(v))
 
+
 def newline_to_br(v, name='(Unknown name)', md={}):
-    v=str(v)
-    if v.find('\r') >= 0: v=''.join(v.split('\r'))
-    if v.find('\n') >= 0: v='<br />\n'.join(v.split('\n'))
+    v = str(v)
+    if v.find('\r') >= 0:
+        v = ''.join(v.split('\r'))
+    if v.find('\n') >= 0:
+        v = '<br />\n'.join(v.split('\n'))
     return v
 
+
 def whole_dollars(v, name='(Unknown name)', md={}):
-    try: return "$%d" % v
-    except: return ''
+    try:
+        return "$%d" % v
+    except:
+        return ''
+
 
 def dollars_and_cents(v, name='(Unknown name)', md={}):
-    try: return "$%.2f" % v
-    except: return ''
+    try:
+        return "$%.2f" % v
+    except:
+        return ''
+
 
 def thousands_commas(v, name='(Unknown name)', md={},
                      thou=re.compile(
                          r"([0-9])([0-9][0-9][0-9]([,.]|$))").search):
-    v=str(v)
-    vl=v.split('.')
-    if not vl: return v
-    v=vl[0]
+    v = str(v)
+    vl = v.split('.')
+    if not vl:
+        return v
+    v = vl[0]
     del vl[0]
-    if vl: s='.'+'.'.join(vl)
-    else: s=''
-    mo=thou(v)
+    if vl:
+        s = '.'+'.'.join(vl)
+    else:
+        s = ''
+    mo = thou(v)
     while mo is not None:
         l = mo.start(0)
-        v=v[:l+1]+','+v[l+1:]
-        mo=thou(v)
+        v = v[:l+1]+','+v[l+1:]
+        mo = thou(v)
     return v+s
 
+
 def whole_dollars_with_commas(v, name='(Unknown name)', md={}):
-    try: v= "$%d" % v
-    except: v=''
+    try:
+        v = "$%d" % v
+    except:
+        v = ''
     return thousands_commas(v)
 
+
 def dollars_and_cents_with_commas(v, name='(Unknown name)', md={}):
-    try: v= "$%.2f" % v
-    except: v= ''
+    try:
+        v = "$%.2f" % v
+    except:
+        v = ''
     return thousands_commas(v)
+
 
 def len_format(v, name='(Unknown name)', md={}):
     return str(len(v))
 
+
 def len_comma(v, name='(Unknown name)', md={}):
     return thousands_commas(str(len(v)))
 
-StructuredText=None
+
+StructuredText = None
+
+
 def structured_text(v, name='(Unknown name)', md={}):
     global StructuredText
-    if StructuredText is None: import StructuredText
+    if StructuredText is None:
+        import StructuredText
     return str(StructuredText.html_with_references(str(v), 3))
+
 
 def sql_quote(v, name='(Unknown name)', md={}):
     """Quote single quotes in a string by doubling them.
@@ -354,10 +402,12 @@ def sql_quote(v, name='(Unknown name)', md={}):
     This is needed to securely insert values into sql
     string literals in templates that generate sql.
     """
-    if v.find("'") >= 0: return v.replace("'", "''")
+    if v.find("'") >= 0:
+        return v.replace("'", "''")
     return v
 
-special_formats={
+
+special_formats = {
     'whole-dollars': whole_dollars,
     'dollars-and-cents': dollars_and_cents,
     'collection-length': len_format,
@@ -374,17 +424,21 @@ special_formats={
     'comma-numeric': thousands_commas,
     'dollars-with-commas': whole_dollars_with_commas,
     'dollars-and-cents-with-commas': dollars_and_cents_with_commas,
-    }
+}
+
 
 def spacify(val):
-    if val.find('_') >= 0: val=val.replace('_', ' ')
+    if val.find('_') >= 0:
+        val = val.replace('_', ' ')
     return val
 
-modifiers=(html_quote, url_quote, url_quote_plus, url_unquote,
-           url_unquote_plus, newline_to_br,
-           str.lower, str.upper, str.capitalize, spacify,
-           thousands_commas, sql_quote, url_unquote, url_unquote_plus)
-modifiers=[(f.__name__, f) for f in modifiers]
+
+modifiers = (html_quote, url_quote, url_quote_plus, url_unquote,
+             url_unquote_plus, newline_to_br,
+             str.lower, str.upper, str.capitalize, spacify,
+             thousands_commas, sql_quote, url_unquote, url_unquote_plus)
+modifiers = [(f.__name__, f) for f in modifiers]
+
 
 class Comment:
     '''Comments
@@ -400,12 +454,12 @@ class Comment:
 
       <!--#/comment-->
     '''
-    name='comment'
-    blockContinuations=()
+    name = 'comment'
+    blockContinuations = ()
 
     def __init__(self, args, fmt=''): pass
 
     def render(self, md):
         return ''
 
-    __call__=render
+    __call__ = render

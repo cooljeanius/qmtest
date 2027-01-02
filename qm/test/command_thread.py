@@ -7,7 +7,7 @@
 # Contents:
 #   CommandThread
 #
-# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -29,6 +29,7 @@ from threading import *
 ########################################################################
 # Classes
 ########################################################################
+
 
 class CommandThread(Thread):
     """A 'CommandThread' is a thread that executes commands.
@@ -59,10 +60,9 @@ class CommandThread(Thread):
         # write commands.
         self.__command_queue = queue.Queue(0)
 
-
     def run(self):
         """Execute the thread."""
-        
+
         try:
             # Process commands from the queue, until the "quit"
             # command is received.
@@ -92,7 +92,6 @@ class CommandThread(Thread):
             exc_info = sys.exc_info()
             sys.stderr.write(qm.common.format_exception(exc_info))
             assert 0
-            
 
     def GetTarget(self):
         """Return the 'Target' associated with this thread.
@@ -103,7 +102,6 @@ class CommandThread(Thread):
 
         return self.__target
 
-
     def RunTest(self, descriptor, context):
         """Run the test given by 'descriptor'.
 
@@ -112,11 +110,10 @@ class CommandThread(Thread):
         'context' -- The 'Context' in which to run the test.
 
         This method is called by the controlling thread.
-        
+
         Derived classes must not override this method."""
 
         self.__command_queue.put(("_RunTest", descriptor, context))
-
 
     def Stop(self):
         """Stop the thread.
@@ -125,7 +122,6 @@ class CommandThread(Thread):
 
         self.__command_queue.put("Stop")
 
-        
     def _RunTest(self, descriptor, context):
         """Run the test given by 'descriptor'.
 
@@ -137,17 +133,14 @@ class CommandThread(Thread):
 
         raise NotImplementedError
 
-
     def _Stop(self):
         """Stop the thread.
 
         This method is called in the thread after 'Stop' is called
         from the controlling thread.  Derived classes can use this
         method to release resources before the thread is destroyed.
-        
+
         Derived classes may override this method."""
-
-
 
     def _Trace(self, message):
         """Write a trace 'message'.

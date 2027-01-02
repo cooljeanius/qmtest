@@ -23,6 +23,18 @@
 # is sufficiently recent.  All code in this section should be portable
 # even to old versions of Python.
 
+import qm.test.cmdline
+import qm.structured_text
+import qm.platform
+import qm.diagnostic
+import qm.cmdline
+import qm
+import traceback
+import string
+import os.path
+import os
+import gc
+import errno
 import sys
 
 
@@ -62,18 +74,6 @@ check_python_version()
 # Imports
 ########################################################################
 
-import errno
-import gc
-import os
-import os.path
-import string
-import traceback
-import qm
-import qm.cmdline
-import qm.diagnostic
-import qm.platform
-import qm.structured_text
-import qm.test.cmdline
 if sys.platform != "win32":
     import qm.sigmask
 

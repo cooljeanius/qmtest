@@ -7,7 +7,7 @@
 # Contents:
 #   Code for command line interface.
 #
-# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -41,10 +41,10 @@ from . import structured_text
 # classes
 ########################################################################
 
+
 class CommandError(qm.UserError):
 
     pass
-
 
 
 class CommandParser:
@@ -52,13 +52,13 @@ class CommandParser:
 
     The command parser is used to easily specify a list of command line
     options and commands to be parsed from an argument list."""
-    
+
     def __init__(self, name, options, commands, conflicting_options=()):
         """Create a new command parser.
 
         'name' -- The name of the executable that we are currently
         using.  This will normally be argv[0].
-        
+
         'options' -- A list of 4-tuples specifying options that you wish
         this parser to accept.  The 4-tuple has the following form:
         (short_form, long_form, options, description).  'short_form'
@@ -92,7 +92,7 @@ class CommandParser:
         same form as 'options', above."""
 
         self.__name = name
-        
+
         # Check that the options are ok.
         self.CheckOptions(options)
         self.__options = copy.deepcopy(options)
@@ -106,7 +106,7 @@ class CommandParser:
             # Check for duplicate long options.
             assert '--' + option[1] not in self.__option_to_long
             self.__option_to_long['--' + option[1]] = option[1]
-        
+
         # Check that the options for each command are ok.
         for command in commands:
             self.CheckOptions(command[4])
@@ -119,12 +119,13 @@ class CommandParser:
                 if option[0] is not None:
                     # Check for duplicate short options.
                     if '-' + option[0] in map:
-                        raise ValueError("duplicate short command option -%s" \
-                              % option[0])
+                        raise ValueError("duplicate short command option -%s"
+                                         % option[0])
                     map['-' + option[0]] = option[1]
                 # Check for duplicate long options.
                 if '--' + option[1] in map:
-                    raise ValueError("duplicate long command option --%s" % option[1])
+                    raise ValueError(
+                        "duplicate long command option --%s" % option[1])
                 map['--' + option[1]] = option[1]
             command = command + (map,)
             self.__commands[i] = command
@@ -150,10 +151,10 @@ class CommandParser:
                             break
                 if not found:
                     # This option spec wasn't found anywhere.
-                    raise ValueError("unknown option --%s in conflict set").with_traceback(option[1])
+                    raise ValueError(
+                        "unknown option --%s in conflict set").with_traceback(option[1])
         # Store for later.
         self.__conflicting_options = conflicting_options
-
 
     def CheckOptions(self, options):
         """Check that a list of options 4-tuples is correct.
@@ -168,10 +169,10 @@ class CommandParser:
                 raise ValueError("short option must have exactly 1 character")
             # The long form of the option must be specified.
             if long_option == None or len(long_option) == 0:
-                raise ValueError("long option must be specified for -%s" % short_option)
-        
-        return 1
+                raise ValueError(
+                    "long option must be specified for -%s" % short_option)
 
+        return 1
 
     def BuildGetoptList(self, options):
         """Build a getopt list for the long options.
@@ -191,8 +192,7 @@ class CommandParser:
                 getopt_list.append(option[1])
 
         return getopt_list
-        
-        
+
     def BuildGetoptString(self, options):
         """Build a getopt string for the options passed in.
 
@@ -213,7 +213,6 @@ class CommandParser:
 
         return getopt_string
 
-
     def GetOptionsHelp(self, options):
         """Return a string that is the basic help for options.
 
@@ -231,19 +230,18 @@ class CommandParser:
             else:
                 short_form = "-%s," % option[0]
             # Format the long form.  Include the option arugment, if
-            # there is one. 
+            # there is one.
             if option[2] is None:
                 long_form = "--%-24s" % option[1]
             else:
                 long_form = "--%-24s" % (option[1] + " " + option[2])
             # Generate a line for this option.
             help_string = help_string \
-                          + "  %s %s: %s\n" \
-                          % (short_form, long_form, option[3])
+                + "  %s %s: %s\n" \
+                % (short_form, long_form, option[3])
 
         return help_string
 
-        
     def GetBasicHelp(self):
         """Return a string that is the basic help for the commands.
 
@@ -252,22 +250,21 @@ class CommandParser:
 
         help_string = "Usage: %s " % self.__name
         help_string = help_string + "[ OPTION... ] COMMAND " \
-                      "[ COMMAND-OPTION... ] [ ARGUMENT... ]\n\n"
+            "[ COMMAND-OPTION... ] [ ARGUMENT... ]\n\n"
         help_string = help_string + "Options:\n"
         help_string = help_string + self.GetOptionsHelp(self.__options)
         help_string = help_string + "\nCommands:\n"
         # Print out the commands and their short descriptions.
         for command in self.__commands:
-            help_add = "%-30s: %s"%(command[0], command[1])
-            help_string = help_string + "  %s\n"%(help_add)
+            help_add = "%-30s: %s" % (command[0], command[1])
+            help_string = help_string + "  %s\n" % (help_add)
         help_string = help_string \
-                      + "\nInvoke\n  %s COMMAND --help\n" \
-                      "for information about " \
-                      "COMMAND-OPTIONS and ARGUMENTS.\n\n" % self.__name
+            + "\nInvoke\n  %s COMMAND --help\n" \
+            "for information about " \
+            "COMMAND-OPTIONS and ARGUMENTS.\n\n" % self.__name
 
         return help_string
 
-    
     def GetCommandHelp(self, command):
         """Return a string that is the help for a specific command.
 
@@ -275,21 +272,20 @@ class CommandParser:
 
         returns -- A string of help for a given command."""
 
-        help_string = "Usage: %s %s [ OPTIONS ] "%(self.__name, command)
+        help_string = "Usage: %s %s [ OPTIONS ] " % (self.__name, command)
         for command_item in self.__commands:
             if command_item[0] == command:
                 help_string = help_string + command_item[2] + "\n\n"
                 help_string = help_string + "Options:\n"
                 help_string = help_string \
-                              + self.GetOptionsHelp(command_item[4])
+                    + self.GetOptionsHelp(command_item[4])
                 help_string = help_string + "\n"
                 help_string = help_string \
-                              + structured_text.to_text(command_item[3])
+                    + structured_text.to_text(command_item[3])
                 return help_string
-            
+
         return "Command not found"
 
-        
     def ParseCommandLine(self, argv):
         """Parse a command line.
 
@@ -315,19 +311,19 @@ class CommandParser:
 
         try:
             options, args = getopt.getopt(argv, self.__getopt_options,
-                                        getopt_list)
+                                          getopt_list)
         except getopt.error as msg:
             raise CommandError(msg)
-        
+
         for i in range(len(options)):
             option = options[i]
             new_option = (self.__option_to_long[option[0]], option[1])
             options[i] = new_option
-        
+
         # Did not specify anything on the command line except options.
         if args == []:
             return (options, '', [], [])
-        
+
         # Get the command.
         command = args[0]
 
@@ -342,8 +338,9 @@ class CommandParser:
         if found == 0:
             # The command they specified does not exist; print out the
             # help and raise an exception.
-            raise CommandError(qm.error("unrecognized command", command=command))
-            
+            raise CommandError(
+                qm.error("unrecognized command", command=command))
+
         # Get the arguments to the command.
         command_options = []
 
@@ -364,7 +361,7 @@ class CommandParser:
             option = command_options[i]
             new_option = (command_item[5][option[0]], option[1])
             command_options[i] = new_option
-            
+
         # Check for mutually exclusive options.  First generate a set of
         # all the options that were specified, both global options and
         # command options.
@@ -375,15 +372,15 @@ class CommandParser:
             conflict_names = [opt_spec[1] for opt_spec in conflict_set]
             # Filter out options that were specified that aren't in the
             # set of conflicting options.
-            conflict_filter = lambda option, conflict_names=conflict_names: \
-                              option in conflict_names and option
+
+            def conflict_filter(option, conflict_names=conflict_names): return \
+                option in conflict_names and option
             matches = list(filter(conflict_filter, all_options))
             # Was more than one option from the conflicting set specified?
             if len(matches) > 1:
                 # Yes; that's a user error.
                 raise qm.cmdline.CommandError(qm.error("conflicting options",
-                               option1=matches[0],
-                               option2=matches[1]))
+                                                       option1=matches[0],
+                                                       option2=matches[1]))
 
         return (options, command, command_options, command_args)
-

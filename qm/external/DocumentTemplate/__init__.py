@@ -10,12 +10,11 @@
 # FOR A PARTICULAR PURPOSE
 #
 ##############################################################################
-__doc__='''Package wrapper for Document Template
+from .DocumentTemplate import HTML, File, HTMLDefault, HTMLFile, String
+__doc__ = '''Package wrapper for Document Template
 
 This wrapper allows the (now many) document template modules to be
 segregated in a separate package.
 
 $Id$'''
-__version__='$Revision$'[11:-2]
-
-from .DocumentTemplate import HTML, File, HTMLDefault, HTMLFile, String
+__version__ = '$Revision$'[11:-2]

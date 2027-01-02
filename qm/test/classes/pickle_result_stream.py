@@ -7,7 +7,7 @@
 # Contents:
 #   PickleResultStream, PickleResultReader
 #
-# Copyright (c) 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -40,6 +40,7 @@ _int_size = struct.calcsize(_int_format)
 ########################################################################
 # Classes
 ########################################################################
+
 
 class PickleResultStream(FileResultStream):
     """A 'PickleResultStream' writes out results as Python pickles.
@@ -89,8 +90,8 @@ class PickleResultStream(FileResultStream):
 
     arguments = [
         qm.fields.IntegerField(
-            name = "protocol_version",
-            description = """The pickle protocol version to use.
+            name="protocol_version",
+            description="""The pickle protocol version to use.
 
             There are multiple versions of the pickle protocol; in
             general, higher numbers correspond to faster operation and
@@ -111,13 +112,13 @@ class PickleResultStream(FileResultStream):
             Currently the default version is 1.
 
             """,
-            default_value = 1,
+            default_value=1,
         ),
     ]
 
     _is_binary_file = 1
 
-    def __init__(self, arguments = None, **args):
+    def __init__(self, arguments=None, **args):
 
         # Initialize the base class.
         super().__init__(arguments, **args)
@@ -133,11 +134,9 @@ class PickleResultStream(FileResultStream):
         # Write out annotation header.
         self._WriteAnnotationPtr()
 
-
     def _ResetPickler(self):
 
         self.__pickler = pickle.Pickler(self.file, self.protocol_version)
-
 
     def _WriteAnnotationPtr(self):
 
@@ -150,7 +149,6 @@ class PickleResultStream(FileResultStream):
         self.__last_annotation = new_annotation
         self._ResetPickler()
 
-
     def WriteAnnotation(self, key, value):
 
         assert isinstance(key, (str,))
@@ -158,7 +156,6 @@ class PickleResultStream(FileResultStream):
         self.__pickler.dump(_annotation_sentinel)
         self._WriteAnnotationPtr()
         self.__pickler.dump(("annotation", key, value))
-
 
     def WriteResult(self, result):
 
@@ -170,13 +167,12 @@ class PickleResultStream(FileResultStream):
             self.__pickler.clear_memo()
 
 
-            
 class PickleResultReader(FileResultReader):
     """A 'PickleResultReader' reads in results from pickle files.
 
     See also 'PickleResultStream', which does the reverse."""
 
-    def __init__(self, arguments = None, **args):
+    def __init__(self, arguments=None, **args):
 
         super().__init__(arguments, **args)
         self._ResetUnpickler()
@@ -187,8 +183,9 @@ class PickleResultReader(FileResultReader):
         try:
             version = self.__unpickler.load()
         except (EOFError, pickle.UnpicklingError):
-            raise FileResultReader.InvalidFile("file is not a pickled result stream")
-        
+            raise FileResultReader.InvalidFile(
+                "file is not a pickled result stream")
+
         if not isinstance(version, int):
             # Version 0 file, no version number; in fact, we're
             # holding a 'Result'.  So we have no metadata to load and
@@ -200,17 +197,14 @@ class PickleResultReader(FileResultReader):
         else:
             raise QMException("Unknown format version %i" % (version,))
 
-
     def _ResetUnpickler(self):
 
         self.__unpickler = pickle.Unpickler(self.file)
-
 
     def _ReadAddress(self):
 
         raw = self.file.read(_int_size)
         return struct.unpack(_int_format, raw)[0]
-        
 
     def _ReadMetadata(self):
 
@@ -242,11 +236,9 @@ class PickleResultReader(FileResultReader):
         self.file.seek(first_result_addr)
         self._ResetUnpickler()
 
-
     def GetAnnotations(self):
 
         return self._annotations
-
 
     def GetResult(self):
 

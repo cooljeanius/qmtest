@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest RunDatabase class.
 #
-# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -25,6 +25,7 @@ from qm.test.result import Result
 # Classes
 ########################################################################
 
+
 class RunDatabase(Extension):
     """A 'RunDatabase' stores 'TestRun's.
 
@@ -38,8 +39,7 @@ class RunDatabase(Extension):
         the database."""
 
         raise NotImplementedError
-    
-        
+
     def GetRuns(self, predicate):
         """Return the set of 'TestRun's satisfying 'predicate'
 
@@ -51,7 +51,6 @@ class RunDatabase(Extension):
         true value."""
 
         return list(filter(self.GetAllRuns(), predicate))
-
 
     def GetAnnotations(self, key):
         """Return the set of annotations for 'key' from all test runs.
@@ -69,8 +68,7 @@ class RunDatabase(Extension):
                 annotations.append(value)
         return annotations
 
-
-    def GetTimeframe(self, time_key, is_iso_time = True):
+    def GetTimeframe(self, time_key, is_iso_time=True):
         """Return a pair of min / max values found for the given time_key
         across all test runs.
 
@@ -96,8 +94,7 @@ class RunDatabase(Extension):
                 maximum = time + 0.1
         return minimum, maximum
 
-
-    def GetRunInTimeframe(self, key, value, time_key, minimum, maximum, is_iso_time = True):
+    def GetRunInTimeframe(self, key, value, time_key, minimum, maximum, is_iso_time=True):
         """Return a test run id matching the key and timeframe."""
 
         for i in range(len(self.GetAllRuns())):
@@ -115,7 +112,6 @@ class RunDatabase(Extension):
                 return i
         # No match.
         return None
-    
 
     def GetRunsByAnnotations(self, annotation_filter):
         """Return the 'TestRun's matching 'annotation_filter'.
@@ -132,7 +128,7 @@ class RunDatabase(Extension):
         If the value is a callable, rather than a string, then when
         passed the value from the 'TestRun', the predicate must return
         a true value."""
-        
+
         def predicate(run):
             for key, pattern in annotation_filter.items():
                 value = run.GetAnnotation(key)
@@ -145,8 +141,7 @@ class RunDatabase(Extension):
 
         return self.GetRuns(predicate)
 
-
-    def GetOutcomes(self, id, kind = Result.TEST):
+    def GetOutcomes(self, id, kind=Result.TEST):
         """Return an outcome dictionary for the indicated test.
 
         'id' -- The name of a test, suite, or resource item.
@@ -154,7 +149,7 @@ class RunDatabase(Extension):
         'kind' -- The kind of the item to retrieve the outcome for.
 
         returns -- A dictionary indicating the number of outcomes per category."""
-        
+
         outcomes = {Result.PASS: 0,
                     Result.FAIL: 0,
                     Result.ERROR: 0,

@@ -7,7 +7,7 @@
 # Contents:
 #   DejaGNUBase
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -36,29 +36,27 @@ class DejaGNUBase:
         self.__next_command += 1
 
         return index
-        
 
     def _RecordCommandOutput(self, result, index, status, output):
         """Record the result of running a command.
 
         'result' -- The 'Result' for the test.
-        
+
         'index' -- An integer, return from a previous call to
         '_RecordCommand'.
-        
+
         'status' -- The exit status from the command.
 
         'output' -- A string containing the output, if any, from the
         command."""
 
         # Figure out what index to use for this output.
-        
+
         if status != 0:
             result["DejaGNUTest.command_status_%d" % index] = str(status)
         if output:
             result["DejaGNUTest.command_output_%d" % index] \
-              = result.Quote(output)
-
+                = result.Quote(output)
 
     def _SetUp(self, context):
         """Prepare to run a test.

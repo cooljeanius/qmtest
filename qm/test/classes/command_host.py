@@ -7,7 +7,7 @@
 # Contents:
 #   CommandHost
 #
-# Copyright (c) 2006 by CodeSourcery, Inc.  All rights reserved. 
+# Copyright (c) 2006 by CodeSourcery, Inc.  All rights reserved.
 #
 ########################################################################
 
@@ -25,6 +25,7 @@ from qm.test.classes import local_host
 # Classes
 #######################################################################
 
+
 class CommandHost(local_host.LocalHost):
     """A CommandHost runs an executable through a command.
 
@@ -32,14 +33,13 @@ class CommandHost(local_host.LocalHost):
     'command_args' contains a set of arguments to be passed to the
     command."""
 
-
     command = TextField(description="Name of the command"
                         " used to run the executable.")
     command_args = SetField(TextField(description="Set of arguments"
                                       " passed to the command."))
 
-    def Run(self, path, arguments, environment = None, timeout = -1,
-            relative = False):
+    def Run(self, path, arguments, environment=None, timeout=-1,
+            relative=False):
 
         if (relative
             or (not os.path.isabs(path)

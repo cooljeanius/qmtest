@@ -7,7 +7,7 @@
 # Contents:
 #   RSHTarget
 #
-# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -24,6 +24,7 @@ from .process_target import *
 # Classes
 ########################################################################
 
+
 class RSHTarget(ProcessTarget):
     """A target that runs tests via a remote shell invocation.
 
@@ -34,30 +35,28 @@ class RSHTarget(ProcessTarget):
     'stdout'."""
 
     host = qm.fields.TextField(
-            title="Remote Host Name",
-            description="""The name of the host on which to run tests.
+        title="Remote Host Name",
+        description="""The name of the host on which to run tests.
 
             The name (or IP address) of the host on which QMTest
             should execute tests.  If this value is the empty string,
             the name of the target is used.""")
     remote_shell = qm.fields.TextField(
-            title="Remote Shell Program",
-            description="""The path to the remote shell program.
+        title="Remote Shell Program",
+        description="""The path to the remote shell program.
 
             The name of the program that can be used to create a
             remote shell.  This program must accept the same command
             line arguments as the 'rsh' program.""",
-            default_value="ssh")
+        default_value="ssh")
     arguments = qm.fields.TextField(
-            title="Remote Shell Arguments",
-            description="""The arguments to provide to the remote shell.
+        title="Remote Shell Arguments",
+        description="""The arguments to provide to the remote shell.
 
             A space-separated list of arguments to provide to the
             remote shell program.""",
-            default_value="")
-    
+        default_value="")
 
-    
     def __init__(self, database, properties):
         """Construct a new 'RSHTarget'.
 
@@ -72,7 +71,7 @@ class RSHTarget(ProcessTarget):
         # corectly; we must explicitly set the default value.
         if "arguments" not in properties:
             properties["arguments"] = ""
-            
+
         # Initialize the base class.
         ProcessTarget.__init__(self, database, properties)
 
@@ -80,9 +79,8 @@ class RSHTarget(ProcessTarget):
         if not self.host:
             self.host = self.GetName()
 
-
     def _GetInterpreter(self):
-        
+
         # Determine the remote shell program to use.
         remote_shell_program = self.remote_shell
         if not remote_shell_program:

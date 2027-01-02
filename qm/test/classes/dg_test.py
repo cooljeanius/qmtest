@@ -7,7 +7,7 @@
 # Contents:
 #   DGTest
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -30,6 +30,7 @@ from .dejagnu_test import DejaGNUTest
 # Classes
 ########################################################################
 
+
 class DGTest(DejaGNUTest):
     """A 'DGTest' is a test using the DejaGNU 'dg' driver.
 
@@ -42,11 +43,8 @@ class DGTest(DejaGNUTest):
         When a 'DGTest' method detects an error situation, it raises
         an exception of this type."""
 
-
-
-
     __dg_command_regexp \
-         = re.compile(r"{[ \t]+dg-([-a-z]+)[ \t]+(.*)[ \t]+}[^}]*$")
+        = re.compile(r"{[ \t]+dg-([-a-z]+)[ \t]+(.*)[ \t]+}[^}]*$")
     """A regular expression matching commands embedded in the source file."""
 
     # The values of these constants have been chosen so that they
@@ -58,56 +56,56 @@ class DGTest(DejaGNUTest):
     KIND_RUN = "run"
 
     keep_output = BooleanField(default_value=False,
-        description="""True if the output file should be retained
+                               description="""True if the output file should be retained
         after the test is complete.  Otherwise, it is removed.""")
 
     _default_kind = KIND_COMPILE
     """The default test kind.
 
     This value can be overridden by a 'dg-do' command in the test file."""
-    
+
     __test_kinds = (
         KIND_PREPROCESS,
         KIND_COMPILE,
         KIND_ASSEMBLE,
         KIND_LINK,
         KIND_RUN
-        )
+    )
     """The kinds of tests supported by 'dg.exp'."""
 
     __DIAG_BOGUS = "bogus"
     __DIAG_ERROR = "error"
     __DIAG_WARNING = "warning"
-    
+
     __diagnostic_descriptions = {
-        __DIAG_ERROR : "errors",
-        __DIAG_WARNING : "warnings",
-        __DIAG_BOGUS : "bogus messages",
-        "build" : "build failure",
-        }
+        __DIAG_ERROR: "errors",
+        __DIAG_WARNING: "warnings",
+        __DIAG_BOGUS: "bogus messages",
+        "build": "build failure",
+    }
     """A map from dg diagnostic kinds to descriptive strings."""
-    
+
     def _RunDGTest(self, tool_flags, default_options, context, result,
-                   path = None,
-                   default_kind = None,
-                   keep_output = None):
+                   path=None,
+                   default_kind=None,
+                   keep_output=None):
         """Run a 'dg' test.
 
         'tool_flags' -- A list of strings giving a set of options to be
         provided to the tool being tested.
-        
+
         'default_options' -- A list of strings giving a default set of
         options to be provided to the tool being tested.  These options
         can be overridden by an embedded 'dg-options' command in the
         test itself.
-        
+
         'context' -- The 'Context' in which this test is running.
 
         'result' -- The 'Result' of the test execution.
 
         'path' -- The path to the test file.  If 'None', the main test
         file path is used.
-        
+
         'default_kind' -- The kind of test to perform.  If this value
         is 'None', then 'self._default_kind' is used.
 
@@ -115,7 +113,7 @@ class DGTest(DejaGNUTest):
         after the test is complete.  Otherwise, it is removed.
 
         This function emulates 'dg-test'."""
-        
+
         # Intialize.
         if default_kind is None:
             default_kind = self._default_kind
@@ -142,7 +140,7 @@ class DGTest(DejaGNUTest):
             if m:
                 f = getattr(self, "_DG" + m.group(1).replace("-", "_"))
                 args = self._ParseTclWords(m.group(2),
-                                           { "srcdir" : root })
+                                           {"srcdir": root})
                 f(line_num, args, context)
 
         # If this test does not need to be run on this target, stop.
@@ -215,12 +213,12 @@ class DGTest(DejaGNUTest):
                     outcome = self.PASS
                 else:
                     outcome = self.FAIL
-                    
+
             self._RecordDejaGNUOutcome(result, outcome, message, x)
 
         # Remove tool-specific messages that can be safely ignored.
         output = self._PruneOutput(output)
-            
+
         # Remove leading blank lines.
         output = re.sub(r"^\n+", "", output)
         # If there's any output left, the test fails.
@@ -238,7 +236,6 @@ class DGTest(DejaGNUTest):
                                        message, expected)
 
         return file
-
 
     def _RunDGExecutePortion(self, file, context, result):
         """Perform the executable-running portions of a DG test.
@@ -259,12 +256,11 @@ class DGTest(DejaGNUTest):
                 self._RecordDejaGNUOutcome(result, outcome, message,
                                            self._expectation)
 
-
     def _ExecuteFinalCommand(self, command, args, context, result):
         """Run a command specified with 'dg-final'.
 
         'command' -- A string giving the name of the command.
-        
+
         'args' -- A list of strings giving the arguments (if any) to
         that command.
 
@@ -272,9 +268,9 @@ class DGTest(DejaGNUTest):
 
         'result' -- The 'Result' of this test."""
 
-        raise self.DGException('dg-final command \"%s\" is not implemented' % command)
-        
-        
+        raise self.DGException(
+            'dg-final command \"%s\" is not implemented' % command)
+
     def _PruneOutput(self, output):
         """Remove unintersting messages from 'output'.
 
@@ -286,13 +282,12 @@ class DGTest(DejaGNUTest):
         irrelevant for testing purposes."""
 
         raise NotImplementedError
-    
-        
+
     def _RunTool(self, path, kind, options, context, result):
         """Run the tool being tested.
 
         'path' -- The path to the test file.
-        
+
         'kind' -- The kind of test to perform.
 
         'options' -- A list of strings giving command-line options to
@@ -307,8 +302,7 @@ class DGTest(DejaGNUTest):
         of the file produced by the compilation, if any."""
 
         raise NotImplementedError
-        
-        
+
     def _DGdo(self, line_num, args, context):
         """Emulate the 'dg-do' command.
 
@@ -338,9 +332,8 @@ class DGTest(DejaGNUTest):
         kind = args[0]
         if kind not in self.__test_kinds:
             self._Error("dg-do: syntax error")
-            
-        self._kind = kind
 
+        self._kind = kind
 
     def _DGfinal(self, line_num, args, context):
         """Emulate the 'dg-final' command.
@@ -357,8 +350,7 @@ class DGTest(DejaGNUTest):
 
         words = self._ParseTclWords(args[0])
         self._final_commands.append((words[0], words[1:]))
-            
-        
+
     def _DGoptions(self, line_num, args, context):
         """Emulate the 'dg-options' command.
 
@@ -381,7 +373,6 @@ class DGTest(DejaGNUTest):
         else:
             self._options = self._ParseTclWords(args[0])
 
-
     def _DGbogus(self, line_num, args, context):
         """Emulate the 'dg-bogus' command.
 
@@ -391,9 +382,8 @@ class DGTest(DejaGNUTest):
         strings.
 
         'context' -- The 'Context' in which the test is running."""
-        
-        self.__ExpectDiagnostic(self.__DIAG_BOGUS, line_num, args, context)
 
+        self.__ExpectDiagnostic(self.__DIAG_BOGUS, line_num, args, context)
 
     def _DGwarning(self, line_num, args, context):
         """Emulate the 'dg-warning' command.
@@ -407,7 +397,6 @@ class DGTest(DejaGNUTest):
 
         self.__ExpectDiagnostic(self.__DIAG_WARNING, line_num, args, context)
 
-        
     def _DGerror(self, line_num, args, context):
         """Emulate the 'dg-error' command.
 
@@ -419,7 +408,6 @@ class DGTest(DejaGNUTest):
         'context' -- The 'Context' in which the test is running."""
 
         self.__ExpectDiagnostic(self.__DIAG_ERROR, line_num, args, context)
-
 
     def _DGexcess_errors(self, line_num, args, context):
         """Emulate the 'dg-excess-errors' command.
@@ -440,7 +428,6 @@ class DGTest(DejaGNUTest):
                 self._excess_errors_expected = True
         else:
             self._excess_errors_expected = True
-
 
     def __ExpectDiagnostic(self, kind, line_num, args, context):
         """Register an expected diagnostic.
@@ -477,11 +464,10 @@ class DGTest(DejaGNUTest):
             comment = args[1]
         else:
             comment = ""
-            
+
         self._diagnostics.append((line_num, kind, expectation,
                                   args[0], comment))
-        
-        
+
     def _ParseTargetSelector(self, selector, context):
         """Parse the target 'selector'.
 
@@ -509,7 +495,7 @@ class DGTest(DejaGNUTest):
         match = 0
         for p in words[1:]:
             if (p == "native" and self._IsNative(context)
-                or fnmatch.fnmatch(target, p)):
+                    or fnmatch.fnmatch(target, p)):
                 match = 1
                 break
 
@@ -523,4 +509,3 @@ class DGTest(DejaGNUTest):
                 return "F"
             else:
                 return "P"
-        

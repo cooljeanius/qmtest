@@ -7,7 +7,7 @@
 # Contents:
 #   Extension
 #
-# Copyright (c) 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -60,17 +60,17 @@ class Type(type):
         arguments = dict.get('arguments', [])
         if (type(arguments) is list and
             len(arguments) > 0 and
-            isinstance(arguments[0], Field)):
+                isinstance(arguments[0], Field)):
             for field in arguments:
                 # Only allow name collisions between arguments and
                 # class variables if _allow_arg_names_matching_class_vars
                 # evaluates to True.
                 if (hasattr(cls, field.GetName())
                     and field.GetName() not in cls._argument_dictionary
-                    and not cls._allow_arg_names_matching_class_vars):
+                        and not cls._allow_arg_names_matching_class_vars):
                     raise qm.common.QMException(qm.error("ext arg name matches class var",
-                                   class_name = name,
-                                   argument_name = field.GetName()))
+                                                         class_name=name,
+                                                         argument_name=field.GetName()))
                 parameters[field.GetName()] = field
 
         cls._argument_dictionary = parameters
@@ -106,14 +106,14 @@ class Extension(_with_metaclass(Type, object)):
 
     This field is used in an application-specific way; for example,
     QMTest has 'test' and 'target' extension classes."""
-    
+
     _argument_list = None
     """A list of all the 'Field's in this class.
 
     This list combines the complete list of 'arguments'.  'Field's
     appear in the order reached by a pre-order breadth-first traversal
     of the hierarchy, starting from the most derived class."""
-    
+
     _argument_dictionary = None
     """A map from argument names to 'Field' instances.
 
@@ -133,7 +133,6 @@ class Extension(_with_metaclass(Type, object)):
     working, while preventing new extension classes from making the
     same mistake."""
 
-    
     def __init__(self, **args):
         """Construct a new 'Extension'.
 
@@ -146,7 +145,7 @@ class Extension(_with_metaclass(Type, object)):
 
         This method will place all of the arguments into this objects
         instance dictionary.
-        
+
         Derived classes may override this method, but should call this
         method during their processing."""
 
@@ -157,7 +156,7 @@ class Extension(_with_metaclass(Type, object)):
             for a, v in list(args.items()):
                 if a not in dictionary:
                     raise AttributeError(a)
-        
+
         # Remember the arguments provided.
         self.__dict__.update(args)
 
@@ -169,7 +168,6 @@ class Extension(_with_metaclass(Type, object)):
             raise AttributeError(name)
         return field.GetDefaultValue()
 
-
     def GetClassName(self):
         """Return the name of the extension class.
 
@@ -177,14 +175,13 @@ class Extension(_with_metaclass(Type, object)):
 
         return get_extension_class_name(self.__class__)
 
-        
     def GetExplicitArguments(self):
         """Return the arguments to this extension instance.
 
         returns -- A dictionary mapping argument names to their
         values.  Computed arguments are ommitted from the
         dictionary."""
-        
+
         # Get all of the arguments.
         arguments = get_class_arguments_as_dictionary(self.__class__)
         # Determine which subset of the 'arguments' have been set
@@ -199,17 +196,16 @@ class Extension(_with_metaclass(Type, object)):
 
         return explicit_arguments
 
-        
-    def MakeDomElement(self, document, element = None):
+    def MakeDomElement(self, document, element=None):
         """Create a DOM node for 'self'.
 
         'document' -- The DOM document that will contain the new
         element.
-        
+
         'element' -- If not 'None' the extension element to which items
         will be added.  Otherwise, a new element will be created by this
         function.
-        
+
         returns -- A new DOM element corresponding to an instance of the
         extension class.  The caller is responsible for attaching it to
         the 'document'."""
@@ -218,30 +214,28 @@ class Extension(_with_metaclass(Type, object)):
                                 self.GetExplicitArguments(),
                                 document, element)
 
-
     def MakeDomDocument(self):
         """Create a DOM document for 'self'.
 
         'extension_class' -- A class derived from 'Extension'.
 
         'arguments' -- The arguments to the extension class.
-        
+
         returns -- A new DOM document corresponding to an instance of the
         extension class."""
-        
+
         document = qm.xmlutil.create_dom_document(
-            public_id = "Extension",
-            document_element_tag = "extension"
-            )
+            public_id="Extension",
+            document_element_tag="extension"
+        )
         self.MakeDomElement(document, document.documentElement)
         return document
 
-
     def Write(self, file):
         """Write an XML description of 'self' to a file.
-        
+
         'file' -- A file object to which the data should be written."""
-        
+
         document = self.MakeDomDocument()
         document.writexml(file)
 
@@ -257,12 +251,12 @@ def get_class_arguments(extension_class):
     """Return the arguments associated with 'extension_class'.
 
     'extension_class' -- A class derived from 'Extension'.
-    
+
     returns -- A list of 'Field' objects containing all of the
     arguments in the class hierarchy."""
 
     assert issubclass(extension_class, Extension)
-    return extension_class._argument_list        
+    return extension_class._argument_list
 
 
 def get_class_arguments_as_dictionary(extension_class):
@@ -276,16 +270,16 @@ def get_class_arguments_as_dictionary(extension_class):
 
     assert issubclass(extension_class, Extension)
     return extension_class._argument_dictionary
-        
+
 
 def get_class_description(extension_class, brief=0):
     """Return a brief description of the extension class 'extension_class'.
 
     'extension_class' -- A class derived from 'Extension'.
-    
+
     'brief' -- If true, return a brief (one-line) description of the
     extension class.
-    
+
     returns -- A structured text description of 'extension_class'."""
 
     assert issubclass(extension_class, Extension)
@@ -298,13 +292,13 @@ def get_class_description(extension_class, brief=0):
         return doc_string
     else:
         return "&nbsp;"
-    
+
 
 def get_extension_class_name(extension_class):
     """Return the name of 'extension_class'.
 
     'extension_class' -- A class derived from 'Extension'.
-    
+
     returns -- The name of 'extension_class'.  This is the name that
     is used when users refer to the class."""
 
@@ -312,8 +306,8 @@ def get_extension_class_name(extension_class):
 
     module = extension_class.__module__.split(".")[-1]
     return module + "." + extension_class.__name__
-    
-    
+
+
 def validate_arguments(extension_class, arguments):
     """Validate the 'arguments' to the 'extension_class'.
 
@@ -323,7 +317,7 @@ def validate_arguments(extension_class, arguments):
     values (strings).
 
     returns -- A dictionary mapping 'Field's to values.
-    
+
     Check that each of the 'arguments' is a valid argument to
     'extension_class'.  If so, the argumets are converted as required
     by the 'Field', and the dictionary returned contains the converted
@@ -333,7 +327,7 @@ def validate_arguments(extension_class, arguments):
 
     # We have not converted any arguments yet.
     converted_arguments = {}
-    
+
     # Check that there are no arguments that do not apply to this
     # class.
     class_arguments = get_class_arguments_as_dictionary(extension_class)
@@ -341,20 +335,18 @@ def validate_arguments(extension_class, arguments):
         field = class_arguments.get(name)
         if not field:
             raise qm.QMException(qm.error("unexpected extension argument",
-                           name = name,
-                           class_name \
-                               = get_extension_class_name(extension_class)))
+                                          name=name,
+                                          class_name=get_extension_class_name(extension_class)))
         if field.IsComputed():
             raise qm.QMException(qm.error("value provided for computed field",
-                           name = name,
-                           class_name \
-                               = get_extension_class_name(extension_class)))
+                                          name=name,
+                                          class_name=get_extension_class_name(extension_class)))
         converted_arguments[name] = field.ParseTextValue(value)
 
     return converted_arguments
 
 
-def make_dom_element(extension_class, arguments, document, element = None):
+def make_dom_element(extension_class, arguments, document, element=None):
     """Create a DOM node for an instance of 'extension_class'.
 
     'extension_class' -- A class derived from 'Extension'.
@@ -416,14 +408,13 @@ def make_dom_document(extension_class, arguments):
     extension class."""
 
     document = qm.xmlutil.create_dom_document(
-            public_id = "Extension",
-            document_element_tag = "extension"
-            )
+        public_id="Extension",
+        document_element_tag="extension"
+    )
     make_dom_element(extension_class, arguments, document,
                      document.documentElement)
     return document
-    
-        
+
 
 def write_extension_file(extension_class, arguments, file):
     """Write an XML description of an extension to 'file'.
@@ -437,9 +428,8 @@ def write_extension_file(extension_class, arguments, file):
     document = make_dom_document(extension_class, arguments)
     document.writexml(file)
 
-    
-    
-def parse_dom_element(element, class_loader, attachment_store = None):
+
+def parse_dom_element(element, class_loader, attachment_store=None):
     """Parse a DOM node representing an instance of 'Extension'.
 
     'element' -- A DOM node, of the format created by
@@ -488,11 +478,11 @@ def parse_dom_element(element, class_loader, attachment_store = None):
         # Python does not allow keyword arguments to have Unicode
         # values, so we convert the name to an ordinary string.
         arguments[str(name)] = value
-    
+
     return (extension_class, arguments)
 
 
-def read_extension_file(file, class_loader, attachment_store = None):
+def read_extension_file(file, class_loader, attachment_store=None):
     """Parse a file describing an extension instance.
 
     'file' -- A file-like object from which the extension instance
@@ -501,7 +491,7 @@ def read_extension_file(file, class_loader, attachment_store = None):
     'class_loader' --  A callable.  The callable will be passed the
     name of the extension class and must return the actual class
     object.
-    
+
     'attachment_store' -- The 'AttachmentStore' in which attachments
     can be found.
 
@@ -516,7 +506,7 @@ def read_extension_file(file, class_loader, attachment_store = None):
                              attachment_store)
 
 
-def parse_descriptor(descriptor, class_loader, extension_loader = None):
+def parse_descriptor(descriptor, class_loader, extension_loader=None):
     """Parse a descriptor representing an instance of 'Extension'.
 
     'descriptor' -- A string representing an instance of 'Extension'.
@@ -568,7 +558,7 @@ def parse_descriptor(descriptor, class_loader, extension_loader = None):
             orig_arguments = {}
 
     arguments = {}
-    
+
     # Parse the arguments.
     if open_paren != -1:
         # Create a file-like object for the remainder of the string.
@@ -590,23 +580,23 @@ def parse_descriptor(descriptor, class_loader, extension_loader = None):
             if need_comma:
                 if tok[0] != tokenize.OP or tok[1] != ",":
                     raise qm.QMException(qm.error("invalid descriptor syntax",
-                                   start = arguments_string[tok[2][1]:]))
+                                                  start=arguments_string[tok[2][1]:]))
                 tok = next(g)
             # Read the argument name.
             if tok[0] != tokenize.NAME:
                 raise qm.QMException(qm.error("invalid descriptor syntax",
-                               start = arguments_string[tok[2][1]:]))
+                                              start=arguments_string[tok[2][1]:]))
             name = tok[1]
             # Read the '='.
             tok = next(g)
             if tok[0] != tokenize.OP or tok[1] != "=":
                 raise qm.QMException(qm.error("invalid descriptor syntax",
-                               start = arguments_string[tok[2][1]:]))
+                                              start=arguments_string[tok[2][1]:]))
             # Read the value.
             tok = next(g)
             if tok[0] != tokenize.STRING:
                 raise qm.QMException(qm.error("invalid descriptor syntax",
-                               start = arguments_string[tok[2][1]:]))
+                                              start=arguments_string[tok[2][1]:]))
             # The token string will have surrounding quotes.  By
             # running it through "eval", we get at the underlying
             # value.
@@ -618,11 +608,11 @@ def parse_descriptor(descriptor, class_loader, extension_loader = None):
         tok = next(g)
         if not tokenize.ISEOF(tok[0]):
             raise qm.QMException(qm.error("invalid descriptor syntax",
-                           start = arguments_string[tok[2][1]:]))
-    
+                                          start=arguments_string[tok[2][1]:]))
+
     # Process the arguments.
     arguments = validate_arguments(extension_class, arguments)
     # Use the explict arguments to override any specified in the file.
     orig_arguments.update(arguments)
-    
+
     return (extension_class, orig_arguments)

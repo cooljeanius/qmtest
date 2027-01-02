@@ -10,31 +10,31 @@
 # FOR A PARTICULAR PURPOSE
 #
 ##############################################################################
-__version__='$Revision$'[11:-2]
-
 from .DT_Util import name_param, parse_params
+__version__ = '$Revision$'[11:-2]
 
 
-class ReturnTag: 
-    name='return'
-    expr=None
+class ReturnTag:
+    name = 'return'
+    expr = None
 
     def __init__(self, args):
         args = parse_params(args, name='', expr='')
-        name, expr = name_param(args,'var',1)
+        name, expr = name_param(args, 'var', 1)
         self.__name__, self.expr = name, expr
 
     def render(self, md):
-        name=self.__name__
-        val=self.expr
+        name = self.__name__
+        val = self.expr
         if val is None:
             val = md[name]
         else:
-            val=val.eval(md)
+            val = val.eval(md)
 
         raise DTReturn(val)
 
     __call__ = render
+
 
 class DTReturn:
     def __init__(self, v):

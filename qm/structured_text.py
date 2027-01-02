@@ -7,7 +7,7 @@
 # Contents:
 #   Code for processing structured text.
 #
-# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -70,6 +70,7 @@ Formatting Rules</a>.</p>
 # classes
 ########################################################################
 
+
 class Formatter:
     """Interface for output formatters for the 'StructuredTextProcessor'.
 
@@ -98,20 +99,17 @@ class Formatter:
     """
 
 
-
-
 class TextFormatter(Formatter):
     """Formatter for generating plain text from structured text."""
 
     __style_markers = {
-        "emphasized" :          "*",
-        "strong" :              "**",
-        "underlined" :          "_",
-        "literal" :             "'",
-        "verbatim" :            "'''",
-        }
+        "emphasized":          "*",
+        "strong":              "**",
+        "underlined":          "_",
+        "literal":             "'",
+        "verbatim":            "'''",
+    }
 
-        
     def __init__(self,
                  output_file=sys.stdout,
                  width=78,
@@ -133,7 +131,6 @@ class TextFormatter(Formatter):
         self.__current_link_target = None
         self.__link_targets = []
 
-
     def End(self):
         """End the processed text document."""
 
@@ -143,15 +140,14 @@ class TextFormatter(Formatter):
             self.__NextLine()
             for index in range(len(self.__link_targets)):
                 # Print the reference number and link target, one to a
-                # line. 
+                # line.
                 target = self.__link_targets[index]
                 self.WriteText("[%d] %s" % (index + 1, target))
                 self.__NextLine()
 
-
     def WriteText(self, text):
         """Write ordinary text."""
-        
+
         # Split the text into words.  Use 're.split' and grouping
         # around the separator so that the resulting list contains
         # elements for the separators, too.
@@ -178,17 +174,15 @@ class TextFormatter(Formatter):
             # Write the word.
             self.__Write(word)
 
-
     def StartList(self, type):
         """Start a list environment of type 'type'."""
 
         # Bump up indentation for paragraphs, except for the outermost
-        # level. 
+        # level.
         if type == "paragraph" and self.__list_depth > 0:
             self.__indent = self.__indent + self.__indent_size
         # Keep track of the nesting depth of lists.
         self.__list_depth = self.__list_depth + 1
-
 
     def EndList(self, type):
         """End a list environment of type 'type'."""
@@ -199,7 +193,6 @@ class TextFormatter(Formatter):
         # the outermost level.
         if type == "paragraph" and self.__list_depth > 0:
             self.__indent = self.__indent - self.__indent_size
-
 
     def StartItem(self, type, label=None):
         """Begin an element to the environment of type 'type'.
@@ -216,12 +209,10 @@ class TextFormatter(Formatter):
         elif type == "definition list":
             pass
 
-
     def FinishDefinedTerm(self):
         """Finish the definition of a term in a definition list."""
 
-        self.__Write(" -- ");
-
+        self.__Write(" -- ")
 
     def EndItem(self, type):
         """End an element in the environment of type 'type'."""
@@ -234,18 +225,15 @@ class TextFormatter(Formatter):
             # Skip another line.
             self.__NextLine()
 
-
     def StartStyle(self, style):
         """Start a new text style 'style'."""
 
         self.__Write(self.__style_markers[style])
 
-
     def EndStyle(self, style):
         """End the text style 'style'."""
 
         self.__Write(self.__style_markers[style])
-
 
     def StartLink(self, target):
         """Being a hyperlink to 'target'."""
@@ -253,9 +241,8 @@ class TextFormatter(Formatter):
         # Links should not be nested.
         assert self.__current_link_target is None
         # Store the link target, which we'll need at the end of the
-        # link. 
+        # link.
         self.__current_link_target = target
-
 
     def EndLink(self):
         """End a hyperlink."""
@@ -278,23 +265,19 @@ class TextFormatter(Formatter):
         # Write the reference number.
         self.__Write(" [%d]" % reference_number)
 
-
     # Helper methods.
 
     def __IndentTo(self, col):
         if col > self.__col:
             self.__Write(" " * (col - self.__col))
 
-
     def __Write(self, text):
         self.__output_file.write(text)
         self.__col = self.__col + len(text)
 
-
     def __NextLine(self):
         self.__Write("\n")
         self.__col = 0
-
 
 
 class HtmlFormatter(Formatter):
@@ -306,7 +289,7 @@ class HtmlFormatter(Formatter):
         "paragraph":            "",
         "unordered list":       "<ul>\n",
         "verbatim":             "",
-        }
+    }
 
     __end_list_tags = {
         "definition list":      "</dl>\n",
@@ -314,7 +297,7 @@ class HtmlFormatter(Formatter):
         "paragraph":            "",
         "unordered list":       "</ul>\n",
         "verbatim":             "",
-        }
+    }
 
     __start_item_tags = {
         "definition list":      "<dt>",
@@ -322,7 +305,7 @@ class HtmlFormatter(Formatter):
         "paragraph":            "<p>",
         "unordered list":       "<li>\n",
         "verbatim":             "",
-        }
+    }
 
     __end_item_tags = {
         "definition list":      "</dd>\n",
@@ -330,7 +313,7 @@ class HtmlFormatter(Formatter):
         "paragraph":            "</p>\n",
         "unordered list":       "</li>\n",
         "verbatim":             "",
-        }
+    }
 
     __start_style_tags = {
         "emphasized":           "<em>",
@@ -338,7 +321,7 @@ class HtmlFormatter(Formatter):
         "underlined":           "<u>",
         "literal":              "<tt>",
         "verbatim":             '<pre>\'<span class="verbatim">',
-        }
+    }
 
     __end_style_tags = {
         "emphasized":           "</em>",
@@ -346,8 +329,7 @@ class HtmlFormatter(Formatter):
         "underlined":           "</u>",
         "literal":              "</tt>",
         "verbatim":             '</span>\'</pre>',
-        }
-
+    }
 
     def __init__(self, output_file=sys.stdout):
         """Create a new HTML formatter.
@@ -356,31 +338,25 @@ class HtmlFormatter(Formatter):
         written."""
 
         self.__output_file = output_file
-        
 
     def End(self):
         """End the processed text document."""
 
-
-
     def WriteText(self, text):
         """Write ordinary text."""
-        
+
         text = escape_html_entities(text)
         self.__Write(text)
-
 
     def StartList(self, type):
         """Start a list environment of type 'type'."""
 
         self.__Write(self.__start_list_tags[type])
 
-
     def EndList(self, type):
         """End a list environment of type 'type'."""
 
         self.__Write(self.__end_list_tags[type])
-
 
     def StartItem(self, type, label=None):
         """Begin an element to the environment of type 'type'.
@@ -390,48 +366,40 @@ class HtmlFormatter(Formatter):
 
         self.__Write(self.__start_item_tags[type])
 
-
     def FinishDefinedTerm(self):
         """Finish the definition of a term in a definition list."""
 
-        self.__Write("</dt><dd>\n");
-
+        self.__Write("</dt><dd>\n")
 
     def EndItem(self, type):
         """End an element in the environment of type 'type'."""
 
         self.__Write(self.__end_item_tags[type])
 
-
     def StartStyle(self, style):
         """Start a new text style 'style'."""
 
         self.__Write(self.__start_style_tags[style])
 
-
     def EndStyle(self, style):
         """End the text style 'style'."""
 
         self.__Write(self.__end_style_tags[style])
-        
 
     def StartLink(self, target):
         """Being a hyperlink to 'target'."""
 
         self.__Write('<a href="%s">' % target)
 
-
     def EndLink(self):
         """End a hyperlink."""
 
         self.__Write("</a>")
 
-
     # Helper methods.
 
     def __Write(self, text):
         self.__output_file.write(text)
-
 
 
 class StructuredTextProcessor:
@@ -466,7 +434,8 @@ class StructuredTextProcessor:
     # Regex matching emphasized text.  Group 1 is leading spaces;
     # group 2 is the verbatim text; group 3 is trailing spaces and/or
     # punctuation.
-    __strong_regex = re.compile(r"( +|^)\*\*([^*]+)\*\*(%s+|$)" % __punctuation)
+    __strong_regex = re.compile(
+        r"( +|^)\*\*([^*]+)\*\*(%s+|$)" % __punctuation)
 
     # Regex matching strong text.  Group 1 is leading spaces; group 2
     # is the verbatim text; group 3 is trailing spaces and/or
@@ -491,18 +460,16 @@ class StructuredTextProcessor:
     # inside their items.
     __non_nestable_types = [
         "paragraph",
-        ]
-
+    ]
 
     def __init__(self, formatter):
         """Create a new structured text processor.
 
         'formatter' -- The formatter to use to generate output."""
-        
+
         self.__stack = []
         self.__formatter = formatter
         self.__hyperlinks = {}
-
 
     def NormalizeSpaces(self, text):
         """Return 'text' with spaces normalized."""
@@ -511,7 +478,6 @@ class StructuredTextProcessor:
         text = text.replace("\t", "    ")
         # Normalize leading and trailing whitespace.
         return text.strip() + " "
-
 
     def __call__(self, text):
         """Process structured text 'text'."""
@@ -532,7 +498,7 @@ class StructuredTextProcessor:
                 self.__hyperlinks[link_text] = link_target
                 # Remove the footnote from the text.
                 text = text[:match.start() + position] \
-                       + text[match.end() + position:]
+                    + text[match.end() + position:]
                 # Next, try searching from the text following the match.
                 position = match.start()
 
@@ -560,7 +526,7 @@ class StructuredTextProcessor:
             indentation = min(list(map(len, indents)))
             # Trim indentation from the first line.
             paragraph = paragraph[indentation:]
-            
+
             # Skip empty paragraphs.
             if paragraph == "":
                 continue
@@ -572,7 +538,7 @@ class StructuredTextProcessor:
             match = self.__bullet_regex.match(first_line)
             if match is not None:
                 # Yes.  Put the formatter into an unordered list
-                # environment. 
+                # environment.
                 self.__SetType("unordered list", indentation)
                 # Cut off the bullet, and use the indentation of the
                 # text itself.
@@ -584,7 +550,7 @@ class StructuredTextProcessor:
                 match = self.__sequence_regex.match(first_line)
                 if match is not None:
                     # Yes.  Put the formatter into an ordered list
-                    # environment. 
+                    # environment.
                     self.__SetType("ordered list", indentation,
                                    label=match.group(1))
                     # Cut off the label, and use the indentation of
@@ -615,7 +581,6 @@ class StructuredTextProcessor:
             self.__SetType("paragraph", indentation)
             self.__WriteText(paragraph)
 
-
     def End(self):
         """Stop processing text, and do any necessary cleanup."""
 
@@ -628,7 +593,6 @@ class StructuredTextProcessor:
             self.__PopType()
         # Finish up the formatter.
         self.__formatter.End()
-
 
     # Helper methods.
 
@@ -646,7 +610,6 @@ class StructuredTextProcessor:
         self.__formatter.StartList(type)
         # Push it onto the stack.
         self.__stack.append((type, indentation))
-
 
     def __PopType(self):
         """End and remove the innermost environment."""
@@ -666,13 +629,12 @@ class StructuredTextProcessor:
             if top_type in self.__non_nestable_types:
                 self.__formatter.StartItem(top_type)
 
-
     def __SetType(self, type, indentation, label=None):
         """Set the environment type and indentation level."""
-        
+
         while 1:
             # Look at the current innermost environment (if there is
-            # eone). 
+            # eone).
             if len(self.__stack) == 0:
                 top_indentation = -1
             else:
@@ -708,7 +670,6 @@ class StructuredTextProcessor:
             self.__WriteText(label)
             self.__formatter.FinishDefinedTerm()
 
-
     def __WriteText(self, text):
         """Write paragraph text."""
 
@@ -719,7 +680,7 @@ class StructuredTextProcessor:
             (self.__strong_regex, "strong"),
             (self.__emph_regex, "emphasized"),
             (self.__underline_regex, "underlined"),
-            ]:
+        ]:
             # Find the first match.
             match = regex.search(text)
             if match is not None:
@@ -745,7 +706,7 @@ class StructuredTextProcessor:
         if match is not None:
             link_text = match.group(1).strip()
             # Is there a footnote providing a link target for this
-            # phrase? 
+            # phrase?
             if link_text in self.__hyperlinks:
                 # Yes.  Emit a hyperlink.
                 link_target = self.__hyperlinks[link_text]
@@ -800,7 +761,7 @@ def to_html(structured_text):
     __format(structured_text, formatter)
     # Return the resulting text.
     return output_string.getvalue()
-    
+
 
 def to_text(structured_text, width=78, indent=0):
     """Return 'structured_text' formatted as plain text.
@@ -838,12 +799,12 @@ def get_rest(structured_text):
     else:
         return ""
 
-        
+
 def get_paragraphs(structured_text):
     """Split 'structured_text' into paragraphs.
 
     'structured_text' -- A string consisting of structured text.
-    
+
     returns -- A sequence of pagraphs of structured text.  Each
     element in the sequence corresponds to a successive pagraph
     in the 'structured_text'.  If 'structured_text' is the empty
@@ -861,7 +822,7 @@ def get_paragraphs(structured_text):
         # If we are at the start of a paragraph, check to see if
         # we might be looking at a piece of verbatim text.
         if (len(structured_text) - end >= 6
-            and structured_text[end:end+3] == "'''"):
+                and structured_text[end:end+3] == "'''"):
             end = structured_text.find("'''", end + 3)
             if end > 0:
                 end = end + 3
@@ -890,7 +851,7 @@ def get_paragraphs(structured_text):
     # We may have stopped in the middle of a paragraph.
     if begin != end:
         paragraphs.append(structured_text[begin:end])
-        
+
     return paragraphs
 
 
@@ -903,10 +864,11 @@ def get_first_paragraph(structured_text):
     of the 'structured_text'."""
 
     return get_paragraphs(structured_text)[0]
-    
+
 ########################################################################
 # variables
 ########################################################################
+
 
 # Write a regular expression for finding characters that need to be
 # escaped as HTML entities.
@@ -936,8 +898,8 @@ __unicode_entity_char_replacement = lambda match, \
 # Write a function for use as the regex replacement that looks up the
 # corresponding entity for a matched character.
 __entity_char_replacement = lambda match, \
-                                   replacement_map=__entity_char_replacement: \
-                            replacement_map[match.group(0)]
+    replacement_map=__entity_char_replacement: \
+    replacement_map[match.group(0)]
 
 # Regex matching paragraph separators.
 __paragraph_regexp = re.compile("(?:\n *)+\n")
@@ -958,7 +920,7 @@ if __name__ == "__main__":
     long_options = [
         "html",
         "text",
-        ]
+    ]
     options, arguments = getopt.getopt(sys.argv[1:], "", long_options)
     # Interpret them.
     formatter = None

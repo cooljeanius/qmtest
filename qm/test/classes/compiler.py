@@ -7,7 +7,7 @@
 # Contents:
 #   Compiler
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -38,6 +38,7 @@ if sys.platform != "win32":
 # Classes
 ########################################################################
 
+
 class CompilerExecutable(RedirectedExecutable):
     """A 'CompilerExecutable' is a 'Compiler' that is being run."""
 
@@ -54,7 +55,6 @@ class CompilerExecutable(RedirectedExecutable):
         # Do whatever the base class version would otherwise do.
         RedirectedExecutable._InitializeChild(self)
 
-
     def _StdinPipe(self):
         """Return a pipe to which to redirect the standard input.
 
@@ -63,7 +63,6 @@ class CompilerExecutable(RedirectedExecutable):
 
         # The compiler should not need the standard input.
         return
-
 
     def _StderrPipe(self):
         """Return a pipe to which to redirect the standard input.
@@ -78,23 +77,22 @@ class CompilerExecutable(RedirectedExecutable):
         return
 
 
-
 class Compiler:
     """A 'Compiler' compiles and links source files."""
 
     MODE_PREPROCESS = 'preprocess'
     """Preprocess the source files, but do not compile them."""
-    
+
     MODE_COMPILE = 'compile'
     """Compile the source files, but do not assemble them."""
-    
+
     MODE_ASSEMBLE = 'assemble'
     """Compile the source files, but do not link them."""
 
     MODE_LINK = 'link'
     """Compile and link the source files."""
-    
-    modes = [ MODE_COMPILE, MODE_ASSEMBLE, MODE_LINK, MODE_PREPROCESS ]
+
+    modes = [MODE_COMPILE, MODE_ASSEMBLE, MODE_LINK, MODE_PREPROCESS]
     """The available compilation modes."""
 
     def __init__(self, path, options=None, ldflags=None):
@@ -112,12 +110,11 @@ class Compiler:
         self._path = path
         self.SetOptions(options or [])
         self.SetLDFlags(ldflags or [])
-            
 
-    def Compile(self, mode, files, dir, options = [], ldflags = [],
-                output = None, timeout = -1):
+    def Compile(self, mode, files, dir, options=[], ldflags=[],
+                output=None, timeout=-1):
         """Compile the 'files'.
-        
+
         'mode' -- The compilation mode (one of the 'Compiler.modes')
         that should be used to compile the 'files'.
 
@@ -126,7 +123,7 @@ class Compiler:
         and libraries) that should be compiled.
 
         'dir' -- The directory in which to run the compiler.
-        
+
         'options' -- A sequence of strings indicating additional
         options that should be provided to the compiler.
 
@@ -152,13 +149,12 @@ class Compiler:
                                              ldflags, output)
         # Invoke the compiler.
         return self.ExecuteCommand(dir, command, timeout)
-        
 
-    def ExecuteCommand(self, dir, command, timeout = -1):
+    def ExecuteCommand(self, dir, command, timeout=-1):
         """Execute 'command' in 'dir'.
 
         'dir' -- The directory in which to execute the command.
-        
+
         'command' --  A sequence of strings, as returned by
         'GetCompilationCommand'.
 
@@ -173,13 +169,12 @@ class Compiler:
 
         # Invoke the compiler.
         executable = CompilerExecutable(timeout)
-        status = executable.Run(command, dir = dir)
+        status = executable.Run(command, dir=dir)
         # Return all of the information.
         return (status, executable.stdout)
 
-        
     def GetCompilationCommand(self, mode, files, options=[],
-                              ldflags = [], output=None):
+                              ldflags=[], output=None):
         """Return the appropriate command for compiling 'files'.
 
         'mode' -- The compilation mode (one of the 'Compiler.modes')
@@ -223,9 +218,8 @@ class Compiler:
             command += self.GetLDFlags()
 
         return command
-        
 
-    def ParseOutput(self, output, ignore_regexps = ()):
+    def ParseOutput(self, output, ignore_regexps=()):
         """Turn the 'output' into a sqeuence of 'Diagnostic's.
 
         'output' -- A string containing the compiler's output.
@@ -239,17 +233,15 @@ class Compiler:
         emitted."""
 
         raise NotImplementedError
-        
-        
+
     def GetPath(self):
         """Return the location of the executable.
 
         returns -- A string giving the location of the executable.
         This location is the one that was specified as the 'path'
         argument to '__init__'."""
-        
-        return self._path
 
+        return self._path
 
     def GetOptions(self):
         """Return the list of compilation options.
@@ -259,16 +251,14 @@ class Compiler:
 
         return self._options
 
-
     def SetOptions(self, options):
         """Reset the list of compiler options.
-        
+
         'options' -- A list of strings indicating options to the
         compiler, or 'None' if there are no options."""
 
         self._options = options
 
-        
     def GetLDFlags(self):
         """Return the list of link options.
 
@@ -277,15 +267,13 @@ class Compiler:
 
         return self._ldflags
 
-
     def SetLDFlags(self, ldflags):
         """Reset the list of link options.
-        
+
         'ldflags' -- A list of strings indicating options to the
         linker, or 'None' if there are no flags."""
 
         self._ldflags = ldflags
-
 
     def GetExecutableExtension(self):
         """Return the extension for executables.
@@ -298,7 +286,6 @@ class Compiler:
         else:
             return ""
 
-        
     def GetObjectExtension(self):
         """Return the extension for object files.
 
@@ -309,8 +296,7 @@ class Compiler:
             return ".obj"
         else:
             return ".o"
-        
-    
+
     def _GetModeSwitches(self, mode):
         """Return the compilation switches for the compilation 'mode'.
 
@@ -325,11 +311,10 @@ class Compiler:
             return ["-S"]
         elif mode == self.MODE_ASSEMBLE:
             return ["-c"]
-            
+
         # Other modes require no special option.
         return []
-            
-        
+
 
 class SourcePosition:
     """A 'SourcePosition' indicates a location in source code.
@@ -361,7 +346,6 @@ class SourcePosition:
         self.line = line
         self.column = column
 
-        
     def __str__(self):
         """Return a textual representation of this 'SourcePosition'.
 
@@ -379,8 +363,7 @@ class SourcePosition:
 
         return result
 
-    
-        
+
 class Diagnostic:
     """A 'Diagnostic' is a message issued by a compiler.
 
@@ -390,7 +373,7 @@ class Diagnostic:
       diagnostic.
 
     - The severity of the diagnostic.
-    
+
     - The message issued by the compiler.
 
     A 'Diagnostic' may either be an actual diagnostic emitted by a
@@ -420,7 +403,6 @@ class Diagnostic:
         self.severity = severity
         self.message = message
 
-
     def __str__(self):
         """Return an informal representation of this 'Diagnostic'.
 
@@ -449,25 +431,25 @@ class Diagnostic:
 ########################################################################
 # Compilers
 ########################################################################
-    
+
 class GCC(Compiler):
     """A 'GCC' is a GNU Compiler Collection compiler."""
 
-    _severities = [ 'warning', 'error' ]
+    _severities = ['warning', 'error']
     """The diagnostic severities generated by the compiler.  Order
     matters; the order given here is the order that the
     '_severity_regexps' will be tried."""
 
     _severity_regexps = {
-        'warning' :
-          re.compile('^(?P<file>[^:]*):((?P<line>[^:]*):)?'
-                     r'(\s*(?P<column>[0-9]+):)? '
-                     'warning: (?P<message>.*)$'),
+        'warning':
+        re.compile('^(?P<file>[^:]*):((?P<line>[^:]*):)?'
+                   r'(\s*(?P<column>[0-9]+):)? '
+                   'warning: (?P<message>.*)$'),
         'error':
-          re.compile('^(?P<file>[^:]*):((?P<line>[^:]*):)?'
-                     r'(\s*(?P<column>[0-9]+):)? '
-                     '(?P<message>.*)$')
-        }
+        re.compile('^(?P<file>[^:]*):((?P<line>[^:]*):)?'
+                   r'(\s*(?P<column>[0-9]+):)? '
+                   '(?P<message>.*)$')
+    }
     """A map from severities to compiled regular expressions.  If the
     regular expression matches a line in the compiler output, then that
     line indicates a diagnostic with the indicated severity."""
@@ -481,8 +463,8 @@ class GCC(Compiler):
     """Precompile a header file."""
 
     modes = Compiler.modes + [MODE_PRECOMPILE]
-    
-    def ParseOutput(self, output, ignore_regexps = ()):
+
+    def ParseOutput(self, output, ignore_regexps=()):
         """Return the 'Diagnostic's indicated in the 'output'.
 
         'output' -- A string giving the output from the compiler.
@@ -490,7 +472,7 @@ class GCC(Compiler):
         'ignore_regexps' -- A sequence of regular expressions.  If a
         diagnostic message matches one of these regular expressions,
         it will be ignored.
-        
+
         returns -- A list of 'Diagnostic's corresponding to the
         messages indicated in 'output', in the order that they were
         emitted."""
@@ -520,7 +502,7 @@ class GCC(Compiler):
                 # the compiler crashed.
                 message = match.group('message')
                 if (severity == 'error'
-                    and self._internal_error_regexp.search(message)):
+                        and self._internal_error_regexp.search(message)):
                     severity = 'internal_error'
 
                 # If there is no line number, then we will not be
@@ -548,14 +530,13 @@ class GCC(Compiler):
         return diagnostics
 
 
-
 class EDG(Compiler):
     """An 'EDG' is an Edison Design Group compiler."""
 
     __diagnostic_regexp = re.compile('^"(?P<file>.*)", line (?P<line>.*): '
                                      '(?P<severity>.*): (?P<message>.*)$')
-    
-    def ParseOutput(self, output, ignore_regexps = ()):
+
+    def ParseOutput(self, output, ignore_regexps=()):
         """Return the 'Diagnostic's indicated in the 'output'.
 
         'output' -- A string giving the output from the compiler.
@@ -563,7 +544,7 @@ class EDG(Compiler):
         'ignore_regexps' -- A sequence of regular expressions.  If a
         diagnostic message matches one of these regular expressions,
         it will be ignored.
-        
+
         returns -- A list of 'Diagnostic's corresponding to the
         messages indicated in 'output', in the order that they were
         emitted."""
@@ -583,6 +564,5 @@ class EDG(Compiler):
                                         match.group('severity'),
                                         match.group('message'))
                 diagnostics.append(diagnostic)
-
 
         return diagnostics

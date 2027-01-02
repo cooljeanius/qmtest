@@ -7,7 +7,7 @@
 # Contents:
 #   Lock
 #
-# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -32,15 +32,13 @@ except:
     except ImportError:
         class Lock:
 
-            def acquire(blocking = 1):
+            def acquire(blocking=1):
                 # The lock can always be acquired.
                 pass
 
             def release():
                 # There is nothing to do to release the lock.
                 pass
-
-
 
         class RLock(Lock):
 

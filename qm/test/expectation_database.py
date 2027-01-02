@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest ExpectationDatabase class.
 #
-# Copyright (c) 2006 by CodeSourcery, Inc.  All rights reserved. 
+# Copyright (c) 2006 by CodeSourcery, Inc.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -25,6 +25,7 @@ from qm.test.result import Result
 # Classes
 ########################################################################
 
+
 class ExpectationDatabase(Extension):
     """An 'ExpectationDatabase' stores result expectations.
 
@@ -33,13 +34,10 @@ class ExpectationDatabase(Extension):
     By default, all tests are expected to pass.
     """
 
-
     kind = 'expectation_database'
-
 
     test_database = PythonField()
     testrun_parameters = PythonField()
-
 
     def Lookup(self, test_id):
         """Look up the expected outcome for the given test.
@@ -49,7 +47,6 @@ class ExpectationDatabase(Extension):
         returns -- a Result object associated with this test_id."""
 
         return Result(Result.TEST, test_id)
-
 
     def GetExpectedOutcomes(self):
         """Return a dict object mapping test ids to expected outcomes."""

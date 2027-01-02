@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest DirectorySuite class.
 #
-# Copyright (c) 2001 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -22,6 +22,7 @@ from qm.test.suite import *
 ########################################################################
 # classes
 ########################################################################
+
 
 class DirectorySuite(Suite):
     """A 'DirectorySuite' is a suite corresponding to a directory.
@@ -41,24 +42,22 @@ class DirectorySuite(Suite):
 
         # Construct the base class.
         super().__init__({},
-                                             qmtest_id = directory,
-                                             qmtest_database = database)
-
+                         qmtest_id=directory,
+                         qmtest_database=database)
 
     def GetTestIds(self):
         """Return the tests contained in this suite.
-        
+
         returns -- A sequence of labels corresponding to the tests
         contained in this suite.  Tests that are contained in this suite
         only because they are contained in a suite which is itself
         contained in this suite are not returned."""
 
         return self.GetDatabase().GetTestIds(self.GetId(), scan_subdirs=0)
-    
 
     def GetSuiteIds(self):
         """Return the suites contained in this suite.
-        
+
         returns -- A sequence of labels corresponding to the suites
         contained in this suite.  Suites that are contained in this
         suite only because they are contained in a suite which is itself
@@ -66,15 +65,13 @@ class DirectorySuite(Suite):
 
         return self.GetDatabase().GetSuiteIds(self.GetId(), scan_subdirs=0)
 
-
     def IsImplicit(self):
 
         return 1
-    
+
 ########################################################################
 # Local Variables:
 # mode: python
 # indent-tabs-mode: nil
 # fill-column: 72
 # End:
-

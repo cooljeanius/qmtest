@@ -1,3 +1,15 @@
+from .DT_Util import (
+    InstanceDict,
+    ParseError,
+    ValidationError,
+    VSEval,
+    expr_globals,
+    name_param,
+    parse_params,
+    render_blocks,
+)
+from .DT_InSV import opt, sequence_variables
+import re
 ##############################################################################
 #
 # Copyright (c) 2002 Zope Corporation and Contributors. All Rights Reserved.
@@ -329,73 +341,68 @@
         - The 'next' attribute was used and their are no
           next batches, or
 
-''' #'
+'''  # '
 
-__rcs_id__='$Id$'
-__version__='$Revision$'[11:-2]
+__rcs_id__ = '$Id$'
+__version__ = '$Revision$'[11:-2]
 
-import re
 
-from .DT_InSV import opt, sequence_variables
-from .DT_Util import (
-    InstanceDict,
-    ParseError,
-    ValidationError,
-    VSEval,
-    expr_globals,
-    name_param,
-    parse_params,
-    render_blocks,
-)
+TupleType = type(())
 
-TupleType=type(())
 
 class InFactory:
-    blockContinuations=('else',)
-    name='in'
+    blockContinuations = ('else',)
+    name = 'in'
 
     def __call__(self, blocks):
-        i=InClass(blocks)
-        if i.batch: return i.renderwb
-        else: return i.renderwob
+        i = InClass(blocks)
+        if i.batch:
+            return i.renderwb
+        else:
+            return i.renderwob
 
-In=InFactory()
+
+In = InFactory()
+
 
 class InClass:
-    elses=None
-    expr=sort=batch=mapping=None
-    start_name_re=None
-    reverse=None
-    sort_expr=reverse_expr=None
+    elses = None
+    expr = sort = batch = mapping = None
+    start_name_re = None
+    reverse = None
+    sort_expr = reverse_expr = None
 
     def __init__(self, blocks):
         tname, args, section = blocks[0]
-        args=parse_params(args, name='', start='1',end='-1',size='10',
-                          orphan='3',overlap='1',mapping=1,
-                          skip_unauthorized=1,
-                          previous=1, next=1, expr='', sort='',
-                          reverse=1, sort_expr='', reverse_expr='')
-        self.args=args
-        has_key=args.__contains__
+        args = parse_params(args, name='', start='1', end='-1', size='10',
+                            orphan='3', overlap='1', mapping=1,
+                            skip_unauthorized=1,
+                            previous=1, next=1, expr='', sort='',
+                            reverse=1, sort_expr='', reverse_expr='')
+        self.args = args
+        has_key = args.__contains__
 
         if has_key('sort'):
-            self.sort=sort=args['sort']
-            if sort=='sequence-item': self.sort=''
+            self.sort = sort = args['sort']
+            if sort == 'sequence-item':
+                self.sort = ''
 
         if has_key('sort_expr'):
-            self.sort_expr=VSEval.Eval(args['sort_expr'], expr_globals)
+            self.sort_expr = VSEval.Eval(args['sort_expr'], expr_globals)
 
         if has_key('reverse_expr'):
-            self.reverse_expr=VSEval.Eval(args['reverse_expr'], expr_globals)
+            self.reverse_expr = VSEval.Eval(args['reverse_expr'], expr_globals)
 
         if has_key('reverse'):
-            self.reverse=args['reverse']
-            
-        if has_key('mapping'): self.mapping=args['mapping']
-        for n in 'start', 'size', 'end':
-            if has_key(n): self.batch=1
+            self.reverse = args['reverse']
 
-        for n in 'orphan','overlap','previous','next':
+        if has_key('mapping'):
+            self.mapping = args['mapping']
+        for n in 'start', 'size', 'end':
+            if has_key(n):
+                self.batch = 1
+
+        for n in 'orphan', 'overlap', 'previous', 'next':
             if has_key(n) and not self.batch:
                 raise ParseError(
                     """
@@ -405,113 +412,125 @@ class InClass:
                     """ % n, 'in')
 
         if has_key('start'):
-            v=args['start']
-            if type(v)==str:
-                try: int(v)
+            v = args['start']
+            if type(v) == str:
+                try:
+                    int(v)
                 except:
 
-                    self.start_name_re=re.compile(
-                        '&+'+
-                        ''.join(["[%s]" % c for c in v])+
+                    self.start_name_re = re.compile(
+                        '&+' +
+                        ''.join(["[%s]" % c for c in v]) +
                         '=[0-9]+&+')
 
-        name,expr=name_param(args,'in',1)
-        if expr is not None: expr=expr.eval
+        name, expr = name_param(args, 'in', 1)
+        if expr is not None:
+            expr = expr.eval
         self.__name__, self.expr = name, expr
-        self.section=section.blocks
+        self.section = section.blocks
         if len(blocks) > 1:
-            if len(blocks) != 2: raise ParseError(
-                'too many else blocks', 'in')
+            if len(blocks) != 2:
+                raise ParseError(
+                    'too many else blocks', 'in')
             tname, args, section = blocks[1]
-            args=parse_params(args, name='')
+            args = parse_params(args, name='')
             if args:
-                ename=name_param(args)
+                ename = name_param(args)
                 if ename != name:
                     raise ParseError(
                         'name in else does not match in', 'in')
-            self.elses=section.blocks
-
+            self.elses = section.blocks
 
     def renderwb(self, md):
-        expr=self.expr
-        name=self.__name__
+        expr = self.expr
+        name = self.__name__
         if expr is None:
-            sequence=md[name]
-            cache={ name: sequence }
+            sequence = md[name]
+            cache = {name: sequence}
         else:
-            sequence=expr(md)
-            cache=None
+            sequence = expr(md)
+            cache = None
 
         if not sequence:
-            if self.elses: return render_blocks(self.elses, md)
+            if self.elses:
+                return render_blocks(self.elses, md)
             return ''
 
         if type(sequence) is str:
             raise ValueError(
                 'Strings are not allowed as input to the in tag.')
 
+        section = self.section
+        params = self.args
 
-        section=self.section
-        params=self.args
-
-        mapping=self.mapping
+        mapping = self.mapping
 
         if self.sort_expr is not None:
-            self.sort=self.sort_expr.eval(md)
-            sequence=self.sort_sequence(sequence)
+            self.sort = self.sort_expr.eval(md)
+            sequence = self.sort_sequence(sequence)
         elif self.sort is not None:
-            sequence=self.sort_sequence(sequence)
+            sequence = self.sort_sequence(sequence)
 
         if self.reverse_expr is not None and self.reverse_expr.eval(md) or self.reverse is not None:
-            sequence=self.reverse_sequence(sequence)
+            sequence = self.reverse_sequence(sequence)
 
-        next=previous=0
-        try: start=int_param(params,md,'start',0)
-        except: start=1
-        end=int_param(params,md,'end',0)
-        size=int_param(params,md,'size',0)
-        overlap=int_param(params,md,'overlap',0)
-        orphan=int_param(params,md,'orphan','3')
-        start,end,sz=opt(start,end,size,orphan,sequence)
-        if 'next' in params: next=1
-        if 'previous' in params: previous=1
+        next = previous = 0
+        try:
+            start = int_param(params, md, 'start', 0)
+        except:
+            start = 1
+        end = int_param(params, md, 'end', 0)
+        size = int_param(params, md, 'size', 0)
+        overlap = int_param(params, md, 'overlap', 0)
+        orphan = int_param(params, md, 'orphan', '3')
+        start, end, sz = opt(start, end, size, orphan, sequence)
+        if 'next' in params:
+            next = 1
+        if 'previous' in params:
+            previous = 1
 
-        last=end-1
-        first=start-1
+        last = end-1
+        first = start-1
 
-        try: query_string=md['QUERY_STRING']
-        except: query_string=''
+        try:
+            query_string = md['QUERY_STRING']
+        except:
+            query_string = ''
 
-        vars=sequence_variables(sequence,'?'+query_string,self.start_name_re)
-        kw=vars.data
-        kw['mapping']=mapping
-        kw['sequence-step-size']=sz
-        kw['sequence-step-overlap']=overlap
-        kw['sequence-step-start']=start
-        kw['sequence-step-end']=end
-        kw['sequence-step-start-index']=start-1
-        kw['sequence-step-end-index']=end-1
-        kw['sequence-step-orphan']=orphan
+        vars = sequence_variables(
+            sequence, '?'+query_string, self.start_name_re)
+        kw = vars.data
+        kw['mapping'] = mapping
+        kw['sequence-step-size'] = sz
+        kw['sequence-step-overlap'] = overlap
+        kw['sequence-step-start'] = start
+        kw['sequence-step-end'] = end
+        kw['sequence-step-start-index'] = start-1
+        kw['sequence-step-end-index'] = end-1
+        kw['sequence-step-orphan'] = orphan
 
-        push=md._push
-        pop=md._pop
-        render=render_blocks
+        push = md._push
+        pop = md._pop
+        render = render_blocks
 
-        if cache: push(cache)
+        if cache:
+            push(cache)
         push(vars)
         try:
             if previous:
                 if first > 0:
-                    pstart,pend,psize=opt(0,first+overlap,
-                                          sz,orphan,sequence)
-                    kw['previous-sequence']=1
-                    kw['previous-sequence-start-index']=pstart-1
-                    kw['previous-sequence-end-index']=pend-1
-                    kw['previous-sequence-size']=pend+1-pstart
-                    result=render(section,md)
+                    pstart, pend, psize = opt(0, first+overlap,
+                                              sz, orphan, sequence)
+                    kw['previous-sequence'] = 1
+                    kw['previous-sequence-start-index'] = pstart-1
+                    kw['previous-sequence-end-index'] = pend-1
+                    kw['previous-sequence-size'] = pend+1-pstart
+                    result = render(section, md)
 
-                elif self.elses: result=render(self.elses, md)
-                else: result=''
+                elif self.elses:
+                    result = render(self.elses, md)
+                else:
+                    result = ''
             elif next:
                 try:
                     # The following line is a sneaky way to test whether
@@ -519,156 +538,179 @@ class InClass:
                     # computing a length:
                     sequence[end]
                 except IndexError:
-                    if self.elses: result=render(self.elses, md)
-                    else: result=''
+                    if self.elses:
+                        result = render(self.elses, md)
+                    else:
+                        result = ''
                 else:
-                    pstart,pend,psize=opt(end+1-overlap,0,
-                                          sz,orphan,sequence)
-                    kw['next-sequence']=1
-                    kw['next-sequence-start-index']=pstart-1
-                    kw['next-sequence-end-index']=pend-1
-                    kw['next-sequence-size']=pend+1-pstart
-                    result=render(section,md)
+                    pstart, pend, psize = opt(end+1-overlap, 0,
+                                              sz, orphan, sequence)
+                    kw['next-sequence'] = 1
+                    kw['next-sequence-start-index'] = pstart-1
+                    kw['next-sequence-end-index'] = pend-1
+                    kw['next-sequence-size'] = pend+1-pstart
+                    result = render(section, md)
             else:
                 result = []
-                append=result.append
-                validate=md.validate
-                for index in range(first,end):
-                    if index==first and index > 0:
-                        pstart,pend,psize=opt(0,index+overlap,
-                                              sz,orphan,sequence)
-                        kw['previous-sequence']=1
-                        kw['previous-sequence-start-index']=pstart-1
-                        kw['previous-sequence-end-index']=pend-1
-                        kw['previous-sequence-size']=pend+1-pstart
+                append = result.append
+                validate = md.validate
+                for index in range(first, end):
+                    if index == first and index > 0:
+                        pstart, pend, psize = opt(0, index+overlap,
+                                                  sz, orphan, sequence)
+                        kw['previous-sequence'] = 1
+                        kw['previous-sequence-start-index'] = pstart-1
+                        kw['previous-sequence-end-index'] = pend-1
+                        kw['previous-sequence-size'] = pend+1-pstart
                     else:
-                        kw['previous-sequence']=0
-                        if index==last:
+                        kw['previous-sequence'] = 0
+                        if index == last:
                             try:
                                 # The following line is a sneaky way to
                                 # test whether there are more items,
                                 # without actually computing a length:
                                 sequence[end]
-                                pstart,pend,psize=opt(end+1-overlap,0,
-                                                      sz,orphan,sequence)
-                                kw['previous-sequence']=0
-                                kw['next-sequence']=1
-                                kw['next-sequence-start-index']=pstart-1
-                                kw['next-sequence-end-index']=pend-1
-                                kw['next-sequence-size']=pend+1-pstart
-                            except: pass
-        
-                    if index==last: kw['sequence-end']=1
+                                pstart, pend, psize = opt(end+1-overlap, 0,
+                                                          sz, orphan, sequence)
+                                kw['previous-sequence'] = 0
+                                kw['next-sequence'] = 1
+                                kw['next-sequence-start-index'] = pstart-1
+                                kw['next-sequence-end-index'] = pend-1
+                                kw['next-sequence-size'] = pend+1-pstart
+                            except:
+                                pass
 
-                    client=sequence[index]
+                    if index == last:
+                        kw['sequence-end'] = 1
+
+                    client = sequence[index]
 
                     if validate is not None:
-                        try: vv=validate(sequence,sequence,None,client,md)
-                        except: vv=0
+                        try:
+                            vv = validate(sequence, sequence, None, client, md)
+                        except:
+                            vv = 0
                         if not vv:
                             if (params.get('skip_unauthorized')):
-                                if index==first: kw['sequence-start']=0
+                                if index == first:
+                                    kw['sequence-start'] = 0
                                 continue
                             raise ValidationError(index)
 
-                    kw['sequence-index']=index
-                    if type(client)==TupleType and len(client)==2:
-                        client=client[1]
+                    kw['sequence-index'] = index
+                    if type(client) == TupleType and len(client) == 2:
+                        client = client[1]
 
-                    if mapping: push(client)
-                    else: push(InstanceDict(client, md))
+                    if mapping:
+                        push(client)
+                    else:
+                        push(InstanceDict(client, md))
 
-                    try: append(render(section, md))
-                    finally: pop(1)
+                    try:
+                        append(render(section, md))
+                    finally:
+                        pop(1)
 
-                    if index==first: kw['sequence-start']=0
+                    if index == first:
+                        kw['sequence-start'] = 0
 
-
-                result=''.join(result)
+                result = ''.join(result)
 
         finally:
-            if cache: pop()
+            if cache:
+                pop()
             pop()
 
         return result
 
     def renderwob(self, md):
         """RENDER WithOutBatch"""
-        expr=self.expr
-        name=self.__name__
+        expr = self.expr
+        name = self.__name__
         if expr is None:
-            sequence=md[name]
-            cache={ name: sequence }
+            sequence = md[name]
+            cache = {name: sequence}
         else:
-            sequence=expr(md)
-            cache=None
+            sequence = expr(md)
+            cache = None
 
         if not sequence:
-            if self.elses: return render_blocks(self.elses, md)
+            if self.elses:
+                return render_blocks(self.elses, md)
             return ''
 
         if type(sequence) is str:
             raise ValueError(
                 'Strings are not allowed as input to the in tag.')
 
-        section=self.section        
-        mapping=self.mapping
-
+        section = self.section
+        mapping = self.mapping
 
         if self.sort_expr is not None:
-            self.sort=self.sort_expr.eval(md)
-            sequence=self.sort_sequence(sequence)
+            self.sort = self.sort_expr.eval(md)
+            sequence = self.sort_sequence(sequence)
         elif self.sort is not None:
-            sequence=self.sort_sequence(sequence)
+            sequence = self.sort_sequence(sequence)
 
         if self.reverse_expr is not None and self.reverse_expr.eval(md) or self.reverse is not None:
-            sequence=self.reverse_sequence(sequence)
+            sequence = self.reverse_sequence(sequence)
 
-        vars=sequence_variables(sequence)
-        kw=vars.data
-        kw['mapping']=mapping
+        vars = sequence_variables(sequence)
+        kw = vars.data
+        kw['mapping'] = mapping
 
-        l=len(sequence)
-        last=l-1
+        l = len(sequence)
+        last = l-1
 
-        push=md._push
-        pop=md._pop
-        render=render_blocks
+        push = md._push
+        pop = md._pop
+        render = render_blocks
 
-        if cache: push(cache)
+        if cache:
+            push(cache)
         push(vars)
         try:
-                result = []
-                append=result.append
-                validate=md.validate
-                for index in range(l):
-                    if index==last: kw['sequence-end']=1
-                    client=sequence[index]
+            result = []
+            append = result.append
+            validate = md.validate
+            for index in range(l):
+                if index == last:
+                    kw['sequence-end'] = 1
+                client = sequence[index]
 
-                    if validate is not None:
-                        try: vv=validate(sequence,sequence,None,client,md)
-                        except: vv=0
-                        if not vv:
-                            if (self.args.get('skip_unauthorized')):
-                                if index==1: kw['sequence-start']=0
-                                continue
-                            raise ValidationError(index)
+                if validate is not None:
+                    try:
+                        vv = validate(sequence, sequence, None, client, md)
+                    except:
+                        vv = 0
+                    if not vv:
+                        if (self.args.get('skip_unauthorized')):
+                            if index == 1:
+                                kw['sequence-start'] = 0
+                            continue
+                        raise ValidationError(index)
 
-                    kw['sequence-index']=index
-                    if type(client)==TupleType and len(client)==2:
-                        client=client[1]
+                kw['sequence-index'] = index
+                if type(client) == TupleType and len(client) == 2:
+                    client = client[1]
 
-                    if mapping: push(client)
-                    else: push(InstanceDict(client, md))
+                if mapping:
+                    push(client)
+                else:
+                    push(InstanceDict(client, md))
 
-                    try: append(render(section, md))
-                    finally: pop()
-                    if index==0: kw['sequence-start']=0
+                try:
+                    append(render(section, md))
+                finally:
+                    pop()
+                if index == 0:
+                    kw['sequence-start'] = 0
 
-                result=''.join(result)
+            result = ''.join(result)
 
         finally:
-            if cache: pop()
+            if cache:
+                pop()
             pop()
 
         return result
@@ -678,68 +720,85 @@ class InClass:
         # Modified with multiple sort fields by Ross Lazarus
         # April 7 2000 rossl@med.usyd.edu.au
         # eg <dtml in "foo" sort=akey,anotherkey>
-        
-        sort=self.sort
-        sortfields = sort.split(',')   # multi sort = key1,key2 
-        multsort = len(sortfields) > 1 # flag: is multiple sort
-        mapping=self.mapping
-        isort=not sort
 
-        s=[]
+        sort = self.sort
+        sortfields = sort.split(',')   # multi sort = key1,key2
+        multsort = len(sortfields) > 1  # flag: is multiple sort
+        mapping = self.mapping
+        isort = not sort
+
+        s = []
         for client in sequence:
             k = None
-            if type(client)==TupleType and len(client)==2:
-                if isort: k=client[0]
-                v=client[1]
+            if type(client) == TupleType and len(client) == 2:
+                if isort:
+                    k = client[0]
+                v = client[1]
             else:
-                if isort: k=client
-                v=client
+                if isort:
+                    k = client
+                v = client
 
             if sort:
-                 if multsort: # More than one sort key.
-                     k = []
-                     for sk in sortfields:
-                         try:
-                             if mapping: akey = v[sk]
-                             else: akey = getattr(v, sk)
-                         except AttributeError: akey = None
-                         if not basic_type(akey):
-                             try: akey = akey()
-                             except: pass
-                         k.append(akey)
-                 else: # One sort key.
-                     try:
-                         if mapping: k = v[sort]
-                         else: k = getattr(v, sort)
-                     except AttributeError: k = None
-                     if not basic_type(k):           
-                         try: k = k()
-                         except: pass
+                if multsort:  # More than one sort key.
+                    k = []
+                    for sk in sortfields:
+                        try:
+                            if mapping:
+                                akey = v[sk]
+                            else:
+                                akey = getattr(v, sk)
+                        except AttributeError:
+                            akey = None
+                        if not basic_type(akey):
+                            try:
+                                akey = akey()
+                            except:
+                                pass
+                        k.append(akey)
+                else:  # One sort key.
+                    try:
+                        if mapping:
+                            k = v[sort]
+                        else:
+                            k = getattr(v, sort)
+                    except AttributeError:
+                        k = None
+                    if not basic_type(k):
+                        try:
+                            k = k()
+                        except:
+                            pass
 
-            s.append((k,client))
+            s.append((k, client))
 
         s.sort()
 
-        sequence=[]
+        sequence = []
         for k, client in s:
-             sequence.append(client)
+            sequence.append(client)
         return sequence
 
     def reverse_sequence(self, sequence):
-        s=list(sequence)
+        s = list(sequence)
         s.reverse()
         return s
 
 
-basic_type={str: 1, int: 1, float: 1, type(()): 1, type([]): 1,
-            type(None) : 1 }.__contains__
+basic_type = {str: 1, int: 1, float: 1, type(()): 1, type([]): 1,
+              type(None): 1}.__contains__
 
-def int_param(params,md,name,default=0, st=str):
-    try: v=params[name]
-    except: v=default
+
+def int_param(params, md, name, default=0, st=str):
+    try:
+        v = params[name]
+    except:
+        v = default
     if v:
-        try: v=int(v)
+        try:
+            v = int(v)
         except:
-            v=md[v]
-            if type(v) is st: v=int(v)
+            v = md[v]
+            if type(v) is st:
+                v = int(v)
     return v

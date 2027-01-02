@@ -7,7 +7,7 @@
 # Contents:
 #   Resource classes to manage temporary files and directories.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -28,6 +28,7 @@ from qm.test.test import *
 # classes
 ########################################################################
 
+
 class TempDirectoryResource(Resource):
     """Resource class to manage a temporary directory.
 
@@ -42,7 +43,7 @@ class TempDirectoryResource(Resource):
             description="The name of the context property which is "
             "set to the path to the temporary directory.",
             default_value="temp_dir_path"
-            ),
+        ),
 
         qm.fields.IntegerField(
             name="delete_recursively",
@@ -50,16 +51,14 @@ class TempDirectoryResource(Resource):
             description="""This field is obsolete  All temporary
             directories are removed recursively.""",
             default_value=1,
-            ),
-        ]
-
+        ),
+    ]
 
     def SetUp(self, context, result):
 
         # Generate a temporary file name.
         self.__dir = qm.temporary_directory.TemporaryDirectory()
         context[self.dir_path_property] = self.__dir.GetPath()
-    
 
     def CleanUp(self, result):
 

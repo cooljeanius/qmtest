@@ -7,7 +7,7 @@
 # Contents:
 #   Tracer
 #
-# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -24,6 +24,7 @@ import sys
 # Classes
 ########################################################################
 
+
 class Tracer:
     """A 'Tracer' outputs trace messages useful for debugging."""
 
@@ -34,7 +35,7 @@ class Tracer:
     environment variable has no associated level, the associated level
     is one.  Otherwise, the associated level is given by the value of
     the environment variable."""
-    
+
     def __init__(self, file=sys.stderr):
         """Construct a new 'Tracer'.
 
@@ -46,7 +47,7 @@ class Tracer:
         # Take any environment variables that begin with QM_THRESHOLD_
         # as the initial values for thresholds.
         keys = [key for key in list(os.environ.keys()) if (key[:len(Tracer.prefix)]
-                                    == Tracer.prefix)]
+                                                           == Tracer.prefix)]
         for key in keys:
             level = os.environ[key]
             if level:
@@ -54,8 +55,7 @@ class Tracer:
             else:
                 level = 1
             self.SetThreshold(key[len(Tracer.prefix):], level)
-                              
-                                    
+
     def Write(self, message, category, level=0):
         """Output a trace message.
 
@@ -77,7 +77,6 @@ class Tracer:
             self.__file.write("[%s]: %s\n" % (category, message))
             self.__file.flush()
 
-
     def GetThreshold(self, category):
         """Return the current threshold for 'category'.
 
@@ -88,7 +87,6 @@ class Tracer:
         zero."""
 
         return self.__thresholds.get(category, 0)
-
 
     def SetThreshold(self, category, level):
         """Set the threshold associated with 'category'.

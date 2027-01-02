@@ -7,7 +7,7 @@
 # Contents:
 #   QM Distutils setup script.
 #
-# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -23,6 +23,7 @@ from distutils.core import setup
 ########################################################################
 # Functions
 ########################################################################
+
 
 def find_packages_r(packages, dirname, names):
     """If 'dirname' is a QM package, add it to 'packages'.
@@ -53,11 +54,12 @@ def find_packages_r(packages, dirname, names):
 # Main Program
 ########################################################################
 
+
 # Find all of the packages that make up QM.
 packages = []
 os.path.walk(".", find_packages_r, packages)
 
-setup(name="qm", 
+setup(name="qm",
       version="1.1",
       packages=packages,
-      package_dir={ 'qm' : '.' })
+      package_dir={'qm': '.'})

@@ -7,7 +7,7 @@
 # Contents:
 #   Distribution class adding 'install_extensions' command.
 #
-# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -21,8 +21,8 @@ from distutils import dist
 from qm.dist.command.build_extensions import build_extensions
 from qm.dist.command.install_extensions import install_extensions
 
-class Distribution(dist.Distribution):
 
+class Distribution(dist.Distribution):
 
     def __init__(self, attrs=None):
 
@@ -36,7 +36,7 @@ class Distribution(dist.Distribution):
         self.cmdclass['install_extensions'] = install_extensions
 
         # Register the command as a sub-command of 'install'
-        def has_extensions(cmd): return self.qmtest_extensions 
+        def has_extensions(cmd): return self.qmtest_extensions
         build = self.get_command_class('build')
         build.sub_commands.append(('build_extensions', has_extensions))
         install = self.get_command_class('install')

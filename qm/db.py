@@ -8,7 +8,7 @@
 #   A few simple functions to help with connecting to SQL databases
 #   and using the DB 2.0 API.
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -50,21 +50,17 @@ class Connection:
                                   [""])
         self._connection = self._module.connect(*args, **more_args)
 
-
     def close(self):
 
         self._connection.close()
-
 
     def commit(self):
 
         self._connection.commit()
 
-
     def rollback(self):
 
         self._connection.rollback()
-
 
     def execute(self, sql):
         """Execute a SQL statement in this database.
@@ -74,7 +70,7 @@ class Connection:
         method.
 
         returns -- A database cursor.
-        
+
         """
 
         # According to the DB 2.0 spec, the following lines should be
@@ -83,13 +79,13 @@ class Connection:
         # do not try to expand parameters inside SQL string constants.
         # Since string constants are the main place where %'s may occur,
         # we do not quote %'s at all.
-        #if self._module.paramstyle in ["format", "pyformat"]:
+        # if self._module.paramstyle in ["format", "pyformat"]:
         #    sql = sql.replace("%", "%%")
         cursor = self._connection.cursor()
-        
+
         cursor.execute(sql)
         return cursor
-        
+
 
 ########################################################################
 # Functions

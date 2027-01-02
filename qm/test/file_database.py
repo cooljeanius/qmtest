@@ -8,7 +8,7 @@
 #   FileDatabase
 #   ExtensionDatabase
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -27,6 +27,7 @@ from qm.test.directory_suite import *
 ########################################################################
 # Classes
 ########################################################################
+
 
 class FileDatabase(Database):
     """A 'FileDatabase' stores each test as a single file.
@@ -47,7 +48,7 @@ class FileDatabase(Database):
         'test_id' -- A label naming the test.
 
         returns -- A 'TestDescriptor' corresponding to 'test_id'.
-        
+
         raises -- 'NoSuchTestError' if there is no test in the database
         named 'test_id'."""
 
@@ -56,7 +57,6 @@ class FileDatabase(Database):
             raise NoSuchTestError(test_id)
 
         return self._GetTestFromPath(test_id, os.path.normpath(path))
-
 
     def GetTestPath(self, test_id):
         """Return the file containing 'test_id'.
@@ -70,7 +70,6 @@ class FileDatabase(Database):
         Derived classes may override this method."""
 
         return self._GetPathFromLabel(test_id)
-
 
     def _IsTestFile(self, path):
         """Returns true if 'path' is a test file.
@@ -94,7 +93,7 @@ class FileDatabase(Database):
 
         returns -- An instance of 'Suite' (or a derived class of
         'Suite') corresponding to 'suite_id'.
-        
+
         raises -- 'NoSuchSuiteError' if there is no suite in the database
         named 'suite_id'."""
 
@@ -109,7 +108,6 @@ class FileDatabase(Database):
         else:
             return self._GetSuiteFromPath(suite_id, os.path.normpath(path))
 
-        
     def GetSuitePath(self, suite_id):
         """Return the file containing 'suite_id'.
 
@@ -122,7 +120,6 @@ class FileDatabase(Database):
         Derived classes may override this method."""
 
         return self._GetPathFromLabel(suite_id)
-
 
     def _IsSuiteFile(self, path):
         """Returns true if 'path' is a test suite file or directory.
@@ -141,7 +138,7 @@ class FileDatabase(Database):
         Derived classes must override this method."""
 
         raise NotImplementedError
-    
+
     # Methods that deal with resources.
 
     def GetResource(self, resource_id):
@@ -151,7 +148,7 @@ class FileDatabase(Database):
         'resource_id' -- A label naming the resource.
 
         returns -- A 'ResourceDescriptor' corresponding to 'resource_id'.
-        
+
         raises -- 'NoSuchResourceError' if there is no resource in the
         database named 'resource_id'."""
 
@@ -160,7 +157,6 @@ class FileDatabase(Database):
             raise NoSuchResourceError(resource_id)
 
         return self._GetResourceFromPath(resource_id, os.path.normpath(path))
-
 
     def GetResourcePath(self, resource_id):
         """Return the file containing 'resource_id'.
@@ -175,7 +171,6 @@ class FileDatabase(Database):
 
         return self._GetPathFromLabel(resource_id)
 
-
     def _IsResourceFile(self, path):
         """Returns true if 'path' is a resource file.
 
@@ -188,7 +183,7 @@ class FileDatabase(Database):
         Derived classes must override this method."""
 
         raise NotImplementedError
-    
+
     # Miscellaneous methods.
 
     def GetRoot(self):
@@ -200,8 +195,7 @@ class FileDatabase(Database):
         Derived classes may override this method."""
 
         return self.GetPath()
-    
-        
+
     def GetSubdirectories(self, directory):
         """Return the subdirectories of 'directory'.
 
@@ -223,19 +217,17 @@ class FileDatabase(Database):
                 continue
             entry_path = os.path.join(file_dir, entry)
             if (self._IsSuiteFile(entry_path)
-                and os.path.isdir(entry_path)):
+                    and os.path.isdir(entry_path)):
                 subdirs.append(root)
         return subdirs
 
-
-    def GetIds(self, kind, directory = "", scan_subdirs = 1):
+    def GetIds(self, kind, directory="", scan_subdirs=1):
 
         # Compute the path name of the directory in which to start.
         file_dir = self.GetSuitePath(directory)
         # Get all the files of the appropriate kind.
         return self._GetLabels(file_dir, scan_subdirs, directory,
                                lambda p: self._IsFile(kind, p))
-
 
     def _GetPath(self, kind, id):
         """Returns the file system path corresponding to 'id'.
@@ -246,11 +238,10 @@ class FileDatabase(Database):
 
         returns -- The path in which the entity is stored."""
 
-        return { Database.RESOURCE : self.GetResourcePath,
-                 Database.TEST : self.GetTestPath,
-                 Database.SUITE : self.GetSuitePath } [kind] (id)
-        
-        
+        return {Database.RESOURCE: self.GetResourcePath,
+                Database.TEST: self.GetTestPath,
+                Database.SUITE: self.GetSuitePath}[kind](id)
+
     def _IsFile(self, kind, path):
         """Returns true if 'path' is a file of the indicated 'kind'.
 
@@ -262,17 +253,17 @@ class FileDatabase(Database):
 
         Derived classes must override this method."""
 
-        return { Database.TEST : self._IsTestFile,
-                 Database.RESOURCE : self._IsResourceFile,
-                 Database.SUITE : self._IsSuiteFile } [kind] (path)
-        
+        return {Database.TEST: self._IsTestFile,
+                Database.RESOURCE: self._IsResourceFile,
+                Database.SUITE: self._IsSuiteFile}[kind](path)
+
     # Derived classes must override these methods.
 
     def _GetTestFromPath(self, test_id, path):
         """Return a descriptor for the test given by 'path'.
 
         'test_id' -- The label naming the test.
-        
+
         'path' -- An absolute path to a test file.  The 'path' satisfies
         '_IsTestFile'.
 
@@ -281,13 +272,12 @@ class FileDatabase(Database):
         Derived classes must override this method."""
 
         raise NotImplementedError
-        
 
     def _GetSuiteFromPath(self, suite_id, path):
         """Return a the 'Suite' given by 'path'.
 
         'suite_id' -- The label naming the suite.
-        
+
         'path' -- An absolute path to a suite file.  The 'path'
         satisfies '_IsSuiteFile' and is a file, not a directory.
 
@@ -296,13 +286,12 @@ class FileDatabase(Database):
         Derived classes must override this method."""
 
         raise NotImplementedError
-        
 
     def _GetResourceFromPath(self, resource_id, path):
         """Return a descriptor for the resource given by 'path'.
 
         'resource_id' -- The label naming the resource.
-        
+
         'path' -- An absolute path to a resource file.  The 'path'
         satisfies '_IsResourceFile'.
 
@@ -312,7 +301,6 @@ class FileDatabase(Database):
         Derived classes must override this method."""
 
         raise NotImplementedError
-
 
     def _GetPathFromLabel(self, label):
         """Returns the file system path corresponding to 'label'.
@@ -325,7 +313,6 @@ class FileDatabase(Database):
         return os.path.join(self.GetRoot(),
                             self._GetRelativeLabelPath(label))
 
-
     def _GetLabelFromBasename(self, basename):
         """Returns the label associated with a file named 'basename'.
 
@@ -334,9 +321,8 @@ class FileDatabase(Database):
         returns -- The corresponding label.
 
         Derived classes may override this method."""
- 
-        return basename
 
+        return basename
 
     def _GetLabels(self, directory, scan_subdirs, label, predicate):
         """Returns the labels of entities in 'directory'.
@@ -374,26 +360,24 @@ class FileDatabase(Database):
                 labels.append(self.JoinLabels(label, entry_label))
             # If it is a subdirectory, recurse.
             if (scan_subdirs and os.path.isdir(entry_path)
-                and self._IsSuiteFile(entry_path)):
+                    and self._IsSuiteFile(entry_path)):
                 labels.extend(self._GetLabels(entry_path,
                                               scan_subdirs,
-                                              self.JoinLabels(label, 
+                                              self.JoinLabels(label,
                                                               entry_label),
                                               predicate))
 
         return labels
-        
 
     def RemoveExtension(self, id, kind):
 
         path = self._GetPath(kind, id)
         if not os.path.isfile(path):
-            raise { Database.RESOURCE : NoSuchResourceError,
-                    Database.TEST: NoSuchTestError,
-                    Database.SUITE: NoSuchSuiteError }[kind](id)
+            raise {Database.RESOURCE: NoSuchResourceError,
+                   Database.TEST: NoSuchTestError,
+                   Database.SUITE: NoSuchSuiteError}[kind](id)
 
         os.remove(path)
-
 
     def _AreLabelsPaths(self):
         """Returns true if labels are to be thought of as file names.
@@ -407,7 +391,6 @@ class FileDatabase(Database):
 
         return self.label_class == "file_label.FileLabel"
 
-
     def _GetRelativeLabelPath(self, label):
         """Returns a representation of 'label' as a relative filename.
 
@@ -417,7 +400,6 @@ class FileDatabase(Database):
             return label
 
         return os.path.join(*self.GetLabelComponents(label))
-
 
 
 class ExtensionDatabase(FileDatabase):
@@ -455,15 +437,15 @@ class ExtensionDatabase(FileDatabase):
             The extension (including the leading period) used for files
             containing resources.""",
             default_value=".qma"),
-        ]
+    ]
 
-    def __init__(self, path, arguments = None, **args):
+    def __init__(self, path, arguments=None, **args):
 
         super().__init__(path, arguments, **args)
-        self._extensions = { Database.TEST : self.test_extension,
-                             Database.RESOURCE : self.resource_extension,
-                             Database.SUITE : self.suite_extension }
-        
+        self._extensions = {Database.TEST: self.test_extension,
+                            Database.RESOURCE: self.resource_extension,
+                            Database.SUITE: self.suite_extension}
+
     def GetTestExtension(self):
         """Return the extension that indicates a file is a test.
 
@@ -471,8 +453,7 @@ class ExtensionDatabase(FileDatabase):
         indicates that a file is a test."""
 
         return self.test_extension
-    
-        
+
     def GetSuiteExtension(self):
         """Return the extension that indicates a file is a suite.
 
@@ -480,8 +461,7 @@ class ExtensionDatabase(FileDatabase):
         indicates that a file is a suite."""
 
         return self.suite_extension
-    
-        
+
     def GetResourceExtension(self):
         """Return the extension that indicates a file is a resource.
 
@@ -490,14 +470,12 @@ class ExtensionDatabase(FileDatabase):
 
         return self.resource_extension
 
-
     def GetTestPath(self, test_id):
 
         test_path = self._GetPathFromLabel(test_id)
         if not self._AreLabelsPaths():
             test_path += self.test_extension
         return test_path
-
 
     def _IsTestFile(self, path):
 
@@ -509,7 +487,6 @@ class ExtensionDatabase(FileDatabase):
 
         return os.path.isfile(path)
 
-    
     def GetSuitePath(self, suite_id):
 
         # The top-level suite is just the directory containing the
@@ -522,12 +499,11 @@ class ExtensionDatabase(FileDatabase):
                 suite_path += self.suite_extension
             return suite_path
 
-
     def _IsSuiteFile(self, path):
 
         if path == self.GetRoot():
             return 1
-        
+
         extension = self.GetSuiteExtension()
         if extension:
             e = os.path.splitext(path)[1]
@@ -536,14 +512,12 @@ class ExtensionDatabase(FileDatabase):
 
         return os.path.isfile(path) or os.path.isdir(path)
 
-
     def GetResourcePath(self, resource_id):
 
         test_path = self._GetPathFromLabel(resource_id)
         if not self._AreLabelsPaths():
             test_path += self.resource_extension
         return test_path
-        
 
     def _IsResourceFile(self, path):
 
@@ -555,7 +529,6 @@ class ExtensionDatabase(FileDatabase):
 
         return os.path.isfile(path)
 
-        
     def _GetPathFromLabel(self, label):
 
         if self._AreLabelsPaths():
@@ -565,14 +538,12 @@ class ExtensionDatabase(FileDatabase):
 
         return os.path.join(self.GetRoot(), path)
 
-        
     def _GetLabelFromBasename(self, basename):
 
         if self._AreLabelsPaths():
             return basename
         else:
             return os.path.splitext(basename)[0]
-
 
     def _GetRelativeLabelPath(self, label):
         """Returns a representation of 'label' as a filename.
@@ -586,7 +557,7 @@ class ExtensionDatabase(FileDatabase):
         components = self.GetLabelComponents(label)
         if not components:
             return path
-        
+
         for c in components[:-1]:
             path = os.path.join(path, c + self.suite_extension)
         path = os.path.join(path, components[-1])

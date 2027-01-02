@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest ResultReader class.
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -23,6 +23,7 @@ import qm.extension
 # Classes
 ########################################################################
 
+
 class ResultReader(qm.extension.Extension):
     """A 'ResultReader' provides access to stored test results.
 
@@ -37,16 +38,15 @@ class ResultReader(qm.extension.Extension):
 
     def __init__(self, arguments, **args):
 
-        if arguments: args.update(arguments)
+        if arguments:
+            args.update(arguments)
         super().__init__(**args)
-
 
     def GetAnnotations(self):
         """Return this run's dictionary of annotations."""
 
         # For backwards compatibility, don't raise an exception.
         return {}
-
 
     def GetResult(self):
         """Return the next 'Result' from this reader.
@@ -55,7 +55,6 @@ class ResultReader(qm.extension.Extension):
         """
 
         raise NotImplementedError
-
 
     def __iter__(self):
         """A 'ResultReader' can be iterated over."""

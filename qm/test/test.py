@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest Test class.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -59,7 +59,6 @@ class TargetGroupField(qm.fields.TextField):
         return desc
 
 
-
 class Test(qm.test.runnable.Runnable):
     """A 'Test' is run to check for correct behavior.
 
@@ -79,7 +78,7 @@ class Test(qm.test.runnable.Runnable):
     Each test class also defines a 'Run' method that indicates how
     to run tests in that class.  The 'Run' method is responsible for
     actually performing the test and for reporting the results.
-    
+
     'Test' is an abstract class.
 
     You can extend QMTest by providing your own test class
@@ -108,13 +107,11 @@ class Test(qm.test.runnable.Runnable):
             qm.fields.EnumerationField.__init__(
                 self, name,
                 qm.test.result.Result.PASS,
-                [ qm.test.result.Result.PASS,
-                  qm.test.result.Result.FAIL,
-                  qm.test.result.Result.UNTESTED,
-                  qm.test.result.Result.ERROR ],
+                [qm.test.result.Result.PASS,
+                 qm.test.result.Result.FAIL,
+                 qm.test.result.Result.UNTESTED,
+                 qm.test.result.Result.ERROR],
                 **properties)
-
-
 
     class TestField(qm.fields.ChoiceField):
         """A 'TestField' contains the name of a test.
@@ -125,7 +122,6 @@ class Test(qm.test.runnable.Runnable):
 
             database = qm.test.database.get_database()
             return database.GetTestIds()
-
 
     arguments = [
         TargetGroupField(
@@ -138,32 +134,31 @@ class Test(qm.test.runnable.Runnable):
             group name, the test can be run on targets in that
             group.""",
             default_value=".*"
-            ),
+        ),
         qm.fields.SetField(
             qm.fields.TupleField(
                 "prerequisites",
                 (TestField(
-                    name = "test_id",
-                    title = "Test",
-                    description = """The name of the prerequisite test.""",
-                    default_value = "",
-                    ),
-                 OutcomeField(
-                    name = "outcome",
-                    title = "Outcome",
-                    description \
-                    = """The required outcome for the prerequisite test.
+                    name="test_id",
+                    title="Test",
+                    description="""The name of the prerequisite test.""",
+                    default_value="",
+                ),
+                    OutcomeField(
+                    name="outcome",
+                    title="Outcome",
+                    description="""The required outcome for the prerequisite test.
                         
                           If the outcome is different from that given here,
                           the dependent test will not be run.""",
-                    )),
+                )),
                 title="Prerequisite Tests",
                 description="""The tests on which this test depends.
                 
                 Every test can depend on other tests.  Those tests will be
                 run before this test.  If the prerequisite test does not
                 have the outcome indicated, this test will not be run.""",
-                ))
+            ))
     ]
 
     kind = "test"
@@ -188,7 +183,6 @@ class Test(qm.test.runnable.Runnable):
         Derived classes must override this method."""
 
         raise NotImplementedError
-
 
     def GetTargetGroup(self):
         """Returns the pattern for the targets that can run this test.

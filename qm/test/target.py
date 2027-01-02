@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest Target class.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -32,6 +32,7 @@ from qm.test.result import *
 ########################################################################
 # classes
 ########################################################################
+
 
 class Target(qm.extension.Extension):
     """Base class for target implementations.
@@ -72,7 +73,7 @@ class Target(qm.extension.Extension):
             test can specify a pattern indicating the set of targets
             on which it will run.""",
             default_value="")
-        ]
+    ]
 
     kind = "target"
 
@@ -86,10 +87,8 @@ class Target(qm.extension.Extension):
             set up."""
 
             self.resource = resource
-            
 
-            
-    def __init__(self, database, arguments = None, **args):
+    def __init__(self, database, arguments=None, **args):
         """Construct a 'Target'.
 
         'database' -- The 'Database' containing the tests that will be
@@ -99,19 +98,18 @@ class Target(qm.extension.Extension):
 
         'args' -- As for 'Extension.__init__'."""
 
-        if arguments: args.update(arguments)
+        if arguments:
+            args.update(arguments)
         super().__init__(**args)
-        
-        self.__database = database
 
+        self.__database = database
 
     def GetName(self):
         """Return the name of the target.
 
         Derived classes must not override this method."""
-        
-        return self.name
 
+        return self.name
 
     def GetGroup(self):
         """Return the group of which the target is a member.
@@ -119,7 +117,6 @@ class Target(qm.extension.Extension):
         Derived classes must not override this method."""
 
         return self.group
-
 
     def GetDatabase(self):
         """Return the 'Database' containing the tests this target will run.
@@ -131,7 +128,6 @@ class Target(qm.extension.Extension):
 
         return self.__database
 
-
     def IsIdle(self):
         """Return true if the target is idle.
 
@@ -141,7 +137,6 @@ class Target(qm.extension.Extension):
         Derived classes must override this method."""
 
         raise NotImplementedError
-
 
     def IsInGroup(self, group_pattern):
         """Returns true if this 'Target' is in a particular group.
@@ -153,18 +148,17 @@ class Target(qm.extension.Extension):
         false otherwise."""
 
         return re.match(group_pattern, self.GetGroup())
-        
-        
+
     def Start(self, response_queue, engine=None):
         """Start the target.
 
         'response_queue' -- The 'Queue' in which the results of test
         executions are placed.
-        
+
         'engine' -- The 'ExecutionEngine' that is starting the target,
         or 'None' if this target is being started without an
         'ExecutionEngine'.
-        
+
         Derived classes may override this method, but the overriding
         method must call this method at some point during its
         execution."""
@@ -175,16 +169,15 @@ class Target(qm.extension.Extension):
         self.__resources = {}
         self.__order_of_resources = []
 
-        
     def Stop(self):
         """Stop the target.
 
         Clean up all resources that have been set up on this target
         and take whatever other actions are required to stop the
         target.
-        
+
         Derived classes may override this method."""
-        
+
         # Clean up any available resources.
         self.__order_of_resources.reverse()
         for name in self.__order_of_resources:
@@ -195,7 +188,6 @@ class Target(qm.extension.Extension):
         del self.__engine
         del self.__resources
         del self.__order_of_resources
-
 
     def RunTest(self, descriptor, context):
         """Run the test given by 'test_id'.
@@ -232,7 +224,7 @@ class Target(qm.extension.Extension):
                 # Note the end time.
                 result[Result.END_TIME] = qm.common.format_time_iso()
         except KeyboardInterrupt:
-            result.NoteException(cause = "Interrupted by user.")
+            result.NoteException(cause="Interrupted by user.")
             # We received a KeyboardInterrupt, indicating that the
             # user would like to exit QMTest.  Ask the execution
             # engine to stop.
@@ -240,7 +232,7 @@ class Target(qm.extension.Extension):
                 self.__engine.RequestTermination()
         except qm.platform.SignalException as e:
             # Note the exception.
-            result.NoteException(cause = str(e))
+            result.NoteException(cause=str(e))
             # If we get a SIGTERM, propagate it so that QMTest
             # terminates.
             if e.GetSignalNumber() == signal.SIGTERM:
@@ -261,7 +253,6 @@ class Target(qm.extension.Extension):
         # Record the result.
         self._RecordResult(result)
 
-
     def _RecordResult(self, result):
         """Record the 'result'.
 
@@ -275,7 +266,6 @@ class Target(qm.extension.Extension):
         result[Result.TARGET] = self.GetName()
         # Put the result into the response queue.
         self.__response_queue.put(result)
-            
 
     def _BeginResourceSetUp(self, resource_name):
         """Begin setting up the indicated resource.
@@ -306,12 +296,11 @@ class Target(qm.extension.Extension):
         self.__resources[resource_name] = (None, None, None)
         return None
 
-
     def _FinishResourceSetUp(self, resource, result, properties):
         """Finish setting up a resource.
 
         'resource' -- The 'Resource' itself.
-        
+
         'result' -- The 'Result' associated with setting up the
         resource.
 
@@ -331,7 +320,6 @@ class Target(qm.extension.Extension):
         self.__order_of_resources.append(result.GetId())
         return rop
 
-
     def __SetUpResources(self, descriptor, context):
         """Set up all the resources associated with 'descriptor'.
 
@@ -344,12 +332,12 @@ class Target(qm.extension.Extension):
         returns -- A tuple of the same form as is returned by
         '_BeginResourceSetUp' when the resource has already been set
         up."""
-        
+
         # See if there are resources that need to be set up.
         for resource in descriptor.GetResources():
             (r, outcome, resource_properties) \
                 = self._SetUpResource(resource, context)
-            
+
             # If the resource was not set up successfully,
             # indicate that the test itself could not be run.
             if outcome != Result.PASS:
@@ -358,8 +346,7 @@ class Target(qm.extension.Extension):
             context.update(resource_properties)
 
         return context
-    
-        
+
     def _SetUpResource(self, resource_name, context):
         """Set up the resource given by 'resource_id'.
 
@@ -397,14 +384,15 @@ class Target(qm.extension.Extension):
             resource = resource_desc.GetItem()
         except self.__ResourceSetUpException as e:
             result.Fail(qm.message("failed resource"),
-                        { result.RESOURCE : e.resource })
+                        {result.RESOURCE: e.resource})
         except NoSuchResourceError:
-            result.NoteException(cause="Resource is missing from the database.")
+            result.NoteException(
+                cause="Resource is missing from the database.")
             self._RecordResult(result)
             return (None, result, None)
         except qm.test.base.CouldNotLoadExtensionError as e:
             result.NoteException(e.exc_info,
-                                 cause = "Could not load extension class")
+                                 cause="Could not load extension class")
         except KeyboardInterrupt:
             result.NoteException()
             # We received a KeyboardInterrupt, indicating that the
@@ -419,7 +407,6 @@ class Target(qm.extension.Extension):
         # And update the table of available resources.
         return self._FinishResourceSetUp(resource, result,
                                          wrapper.GetAddedProperties())
-
 
     def _CleanUpResource(self, name, resource):
         """Clean up the 'resource'.
@@ -436,11 +423,10 @@ class Target(qm.extension.Extension):
             result.NoteException()
         self._RecordResult(result)
 
-
     def _GetTemporaryDirectory(self):
         """Return the path to a temporary directory.
 
         returns -- The path to a temporary directory to pass along to
         tests and resources via the 'TMPDIR_CONTEXT_PROPERTY'."""
-        
+
         raise NotImplementedError

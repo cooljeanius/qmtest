@@ -55,7 +55,8 @@ class build_html_tutorial(build.build):
 
         if newer_group(source_files, 'html/tutorial'):
             self.announce("building html tutorial")
-            if os.path.isdir('html/tutorial'): remove_tree('html/tutorial')
+            if os.path.isdir('html/tutorial'):
+                remove_tree('html/tutorial')
             self.mkpath('tutorial/html')
             cmd = xsltproc.split() + [
                 '--novalid', '--xinclude', '-o', 'html/tutorial/',
@@ -111,7 +112,8 @@ class build_pdf_tutorial(build.build):
             fop = True
         if not foproc:
             foproc = find_executable('xmlroff')
-            if foproc: foproc += ' --compat'
+            if foproc:
+                foproc += ' --compat'
         if not foproc:
             self.warn("could not find either of xep, fop, or xmlroff in PATH")
             self.warn("cannot build tutorial.pdf")

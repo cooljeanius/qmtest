@@ -26,6 +26,7 @@ from .DT_Var import Call, Comment, Var
 
 _marker = []  # Create a new marker object.
 
+
 class String:
     """Document templates defined from strings.
 
@@ -44,48 +45,52 @@ class String:
 
     """
 
-    isDocTemp=1
+    isDocTemp = 1
 
     # Document Templates masquerade as functions:
-    class func_code: pass
-    func_code=func_code()
-    func_code.co_varnames='self','REQUEST'
-    func_code.co_argcount=2
-    func_code.__roles__=()
+    class func_code:
+        pass
+    func_code = func_code()
+    func_code.co_varnames = 'self', 'REQUEST'
+    func_code.co_argcount = 2
+    func_code.__roles__ = ()
 
-    func_defaults__roles__=()
-    func_defaults=()
+    func_defaults__roles__ = ()
+    func_defaults = ()
 
-    errQuote__roles__=()
+    errQuote__roles__ = ()
     def errQuote(self, s): return s
 
-    parse_error__roles__=()
+    parse_error__roles__ = ()
+
     def parse_error(self, mess, tag, text, start):
         raise ParseError("%s, for tag %s, on line %s of %s" % (
             mess, self.errQuote(tag), len(text[:start].split('\n')),
             self.errQuote(self.__name__)))
 
-    commands__roles__=()
-    commands={
+    commands__roles__ = ()
+    commands = {
         'var': Var,
         'call': Call,
-        'in': ('in', 'DT_In','In'),
-        'with': ('with', 'DT_With','With'),
-        'if': ('if', 'DT_If','If'),
-        'unless': ('unless', 'DT_If','Unless'),
-        'else': ('else', 'DT_If','Else'),
+        'in': ('in', 'DT_In', 'In'),
+        'with': ('with', 'DT_With', 'With'),
+        'if': ('if', 'DT_If', 'If'),
+        'unless': ('unless', 'DT_If', 'Unless'),
+        'else': ('else', 'DT_If', 'Else'),
         'comment': Comment,
-        'raise': ('raise', 'DT_Raise','Raise'),
-        'try': ('try', 'DT_Try','Try'),
+        'raise': ('raise', 'DT_Raise', 'Raise'),
+        'try': ('try', 'DT_Try', 'Try'),
         'let': ('let', 'DT_Let', 'Let'),
         'return': ReturnTag,
-        }
+    }
 
-    SubTemplate__roles__=()
+    SubTemplate__roles__ = ()
+
     def SubTemplate(self, name):
         return String('', __name__=name)
 
-    tagre__roles__=()
+    tagre__roles__ = ()
+
     def tagre(self):
         return re.compile(
             '%\\('                                  # beginning
@@ -96,12 +101,13 @@ class String:
             '[\000- ]+(?=[\000- ]"|[^\000- "])'
             '(?P<args>([^\\)"]("[^"]*")?)*)'          # arguments
             ')?'
-            '\\)(?P<fmt>[0-9]*(?:[.][0-9]*)?[a-z]|[]![])' # end
+            '\\)(?P<fmt>[0-9]*(?:[.][0-9]*)?[a-z]|[]![])'  # end
             , re.IGNORECASE)
 
-    _parseTag__roles__=()
+    _parseTag__roles__ = ()
+
     def _parseTag(self, match_ob, command=None, sargs='', tt=type(())):
-        tag, args, command, coname = self.parseTag(match_ob,command,sargs)
+        tag, args, command, coname = self.parseTag(match_ob, command, sargs)
         if type(command) is tt:
             cname, module, name = command
             try:
@@ -117,10 +123,11 @@ class String:
                 command = d[name]
             else:
                 command = getattr(command_module, name)
-            self.commands[cname]=command
+            self.commands[cname] = command
         return tag, args, command, coname
 
-    parseTag__roles__=()
+    parseTag__roles__ = ()
+
     def parseTag(self, match_ob, command=None, sargs=''):
         """Parse a tag using an already matched re
 
@@ -134,147 +141,173 @@ class String:
                  or None otherwise
         """
         tag, name, args, fmt = match_ob.group(0, 'name', 'args', 'fmt')
-        args=args and args.strip() or ''
+        args = args and args.strip() or ''
 
-        if fmt==']':
+        if fmt == ']':
             if not command or name != command.name:
                 raise ParseError('unexpected end tag', tag)
             return tag, args, None, None
-        elif fmt=='[' or fmt=='!':
+        elif fmt == '[' or fmt == '!':
             if command and name in command.blockContinuations:
 
-                if name=='else' and args:
+                if name == 'else' and args:
                     # Waaaaaah! Have to special case else because of
                     # old else start tag usage. Waaaaaaah!
-                    l=len(args)
-                    if not (args==sargs or
-                            args==sargs[:l] and sargs[l:l+1] in ' \t\n'):
+                    l = len(args)
+                    if not (args == sargs or
+                            args == sargs[:l] and sargs[l:l+1] in ' \t\n'):
                         return tag, args, self.commands[name], None
 
                 return tag, args, None, name
 
-            try: return tag, args, self.commands[name], None
+            try:
+                return tag, args, self.commands[name], None
             except KeyError:
                 raise ParseError('Unexpected tag', tag)
         else:
             # Var command
-            args=args and ("%s %s" % (name, args)) or name
+            args = args and ("%s %s" % (name, args)) or name
             return tag, args, Var, None
 
-    varExtra__roles__=()
+    varExtra__roles__ = ()
+
     def varExtra(self, match_ob):
         return match_ob.group('fmt')
 
-    parse__roles__=()
-    def parse(self,text,start=0,result=None,tagre=None):
-        if result is None: result=[]
-        if tagre is None: tagre=self.tagre()
-        mo = tagre.search(text,start)
-        while mo :
+    parse__roles__ = ()
+
+    def parse(self, text, start=0, result=None, tagre=None):
+        if result is None:
+            result = []
+        if tagre is None:
+            tagre = self.tagre()
+        mo = tagre.search(text, start)
+        while mo:
             l = mo.start(0)
 
-            try: tag, args, command, coname = self._parseTag(mo)
-            except ParseError as m: self.parse_error(m[0],m[1],text,l)
+            try:
+                tag, args, command, coname = self._parseTag(mo)
+            except ParseError as m:
+                self.parse_error(m[0], m[1], text, l)
 
-            s=text[start:l]
-            if s: result.append(s)
-            start=l+len(tag)
+            s = text[start:l]
+            if s:
+                result.append(s)
+            start = l+len(tag)
 
-            if hasattr(command,'blockContinuations'):
-                start=self.parse_block(text, start, result, tagre,
-                                       tag, l, args, command)
+            if hasattr(command, 'blockContinuations'):
+                start = self.parse_block(text, start, result, tagre,
+                                         tag, l, args, command)
             else:
                 try:
-                    if command is Var: r=command(args, self.varExtra(mo))
-                    else: r=command(args)
-                    if hasattr(r,'simple_form'): r=r.simple_form
+                    if command is Var:
+                        r = command(args, self.varExtra(mo))
+                    else:
+                        r = command(args)
+                    if hasattr(r, 'simple_form'):
+                        r = r.simple_form
                     result.append(r)
-                except ParseError as m: self.parse_error(m[0],tag,text,l)
+                except ParseError as m:
+                    self.parse_error(m[0], tag, text, l)
 
-            mo = tagre.search(text,start)
+            mo = tagre.search(text, start)
 
-        text=text[start:]
-        if text: result.append(text)
+        text = text[start:]
+        if text:
+            result.append(text)
         return result
 
-    skip_eol__roles__=()
+    skip_eol__roles__ = ()
+
     def skip_eol(self, text, start, eol=re.compile('[ \t]*\n')):
         # if block open is followed by newline, then skip past newline
-        mo =eol.match(text,start)
+        mo = eol.match(text, start)
         if mo is not None:
             start = start + mo.end(0) - mo.start(0)
 
         return start
 
-    parse_block__roles__=()
+    parse_block__roles__ = ()
+
     def parse_block(self, text, start, result, tagre,
                     stag, sloc, sargs, scommand):
 
-        start=self.skip_eol(text,start)
+        start = self.skip_eol(text, start)
 
-        blocks=[]
-        tname=scommand.name
-        sname=stag
-        sstart=start
-        sa=sargs
+        blocks = []
+        tname = scommand.name
+        sname = stag
+        sstart = start
+        sa = sargs
         while 1:
 
-            mo = tagre.search(text,start)
-            if mo is None: self.parse_error('No closing tag', stag, text, sloc)
+            mo = tagre.search(text, start)
+            if mo is None:
+                self.parse_error('No closing tag', stag, text, sloc)
             l = mo.start(0)
 
-            try: tag, args, command, coname= self._parseTag(mo,scommand,sa)
-            except ParseError as m: self.parse_error(m[0],m[1], text, l)
+            try:
+                tag, args, command, coname = self._parseTag(mo, scommand, sa)
+            except ParseError as m:
+                self.parse_error(m[0], m[1], text, l)
 
             if command:
-                start=l+len(tag)
+                start = l+len(tag)
                 if hasattr(command, 'blockContinuations'):
                     # New open tag.  Need to find closing tag.
-                    start=self.parse_close(text, start, tagre, tag, l,
-                                           command, args)
+                    start = self.parse_close(text, start, tagre, tag, l,
+                                             command, args)
             else:
                 # Either a continuation tag or an end tag
-                section=self.SubTemplate(sname)
-                section._v_blocks=section.blocks=self.parse(text[:l],sstart)
-                section._v_cooked=None
-                blocks.append((tname,sargs,section))
+                section = self.SubTemplate(sname)
+                section._v_blocks = section.blocks = self.parse(
+                    text[:l], sstart)
+                section._v_cooked = None
+                blocks.append((tname, sargs, section))
 
-                start=self.skip_eol(text,l+len(tag))
+                start = self.skip_eol(text, l+len(tag))
 
                 if coname:
-                    tname=coname
-                    sname=tag
-                    sargs=args
-                    sstart=start
+                    tname = coname
+                    sname = tag
+                    sargs = args
+                    sstart = start
                 else:
                     try:
-                        r=scommand(blocks)
-                        if hasattr(r,'simple_form'): r=r.simple_form
+                        r = scommand(blocks)
+                        if hasattr(r, 'simple_form'):
+                            r = r.simple_form
                         result.append(r)
-                    except ParseError as m: self.parse_error(m[0],stag,text,l)
+                    except ParseError as m:
+                        self.parse_error(m[0], stag, text, l)
 
                     return start
 
-    parse_close__roles__=()
+    parse_close__roles__ = ()
+
     def parse_close(self, text, start, tagre, stag, sloc, scommand, sa):
         while 1:
-            mo = tagre.search(text,start)
-            if mo is None: self.parse_error('No closing tag', stag, text, sloc)
+            mo = tagre.search(text, start)
+            if mo is None:
+                self.parse_error('No closing tag', stag, text, sloc)
             l = mo.start(0)
 
-            try: tag, args, command, coname= self._parseTag(mo,scommand,sa)
-            except ParseError as m: self.parse_error(m[0],m[1], text, l)
+            try:
+                tag, args, command, coname = self._parseTag(mo, scommand, sa)
+            except ParseError as m:
+                self.parse_error(m[0], m[1], text, l)
 
-            start=l+len(tag)
+            start = l+len(tag)
             if command:
                 if hasattr(command, 'blockContinuations'):
                     # New open tag.  Need to find closing tag.
-                    start=self.parse_close(text, start, tagre, tag, l,
-                                           command,args)
-            elif not coname: return start
+                    start = self.parse_close(text, start, tagre, tag, l,
+                                             command, args)
+            elif not coname:
+                return start
 
-    shared_globals__roles__=()
-    shared_globals={}
+    shared_globals__roles__ = ()
+    shared_globals = {}
 
     def __init__(self, source_string='', mapping=None, __name__='<string>',
                  **vars):
@@ -284,19 +317,19 @@ class String:
         The optional parameter, 'mapping', may be used to provide a
         mapping object containing defaults for values to be inserted.
         """
-        self.raw=source_string
+        self.raw = source_string
         self.initvars(mapping, vars)
         self.setName(__name__)
 
-
     def name(self): return self.__name__
-    id=name
+    id = name
 
-    setName__roles__=()
-    def setName(self,v): self.__dict__['__name__']=v
+    setName__roles__ = ()
+    def setName(self, v): self.__dict__['__name__'] = v
 
-    default__roles__=()
-    def default(self,name=None,**kw):
+    default__roles__ = ()
+
+    def default(self, name=None, **kw):
         """\
         Change or query default values in a document template.
 
@@ -305,12 +338,15 @@ class String:
 
         Keyword arguments are used to provide default values.
         """
-        if name: name=self.globals[name]
-        for key in list(kw.keys()): self.globals[key]=kw[key]
+        if name:
+            name = self.globals[name]
+        for key in list(kw.keys()):
+            self.globals[key] = kw[key]
         return name
 
-    var__roles__=()
-    def var(self,name=None,**kw):
+    var__roles__ = ()
+
+    def var(self, name=None, **kw):
         """\
         Change or query a variable in a document template.
 
@@ -319,61 +355,72 @@ class String:
 
         Keyword arguments are used to provide variable values.
         """
-        if name: name=self._vars[name]
-        for key in list(kw.keys()): self._vars[key]=kw[key]
+        if name:
+            name = self._vars[name]
+        for key in list(kw.keys()):
+            self._vars[key] = kw[key]
         return name
 
-    munge__roles__=()
-    def munge(self,source_string=None,mapping=None,**vars):
+    munge__roles__ = ()
+
+    def munge(self, source_string=None, mapping=None, **vars):
         """\
         Change the text or default values for a document template.
         """
         if mapping is not None or vars:
             self.initvars(mapping, vars)
         if source_string is not None:
-            self.raw=source_string
+            self.raw = source_string
         self.cook()
 
-    manage_edit__roles__=()
-    def manage_edit(self,data,REQUEST=None):
+    manage_edit__roles__ = ()
+
+    def manage_edit(self, data, REQUEST=None):
         self.munge(data)
 
-    read_raw__roles__=()
-    def read_raw(self,raw=None):
+    read_raw__roles__ = ()
+
+    def read_raw(self, raw=None):
         return self.raw
 
-    read__roles__=()
-    def read(self,raw=None):
+    read__roles__ = ()
+
+    def read(self, raw=None):
         return self.read_raw()
 
-    cook__roles__=()
+    cook__roles__ = ()
+
     def cook(self,
              cooklock=_thread.allocate_lock(),
              ):
         cooklock.acquire()
         try:
-            self._v_blocks=self.parse(self.read())
-            self._v_cooked=None
+            self._v_blocks = self.parse(self.read())
+            self._v_cooked = None
         finally:
             cooklock.release()
 
-    initvars__roles__=()
+    initvars__roles__ = ()
+
     def initvars(self, globals, vars):
         if globals:
             for k in list(globals.keys()):
-                if k[:1] != '_' and k not in vars: vars[k]=globals[k]
-        self.globals=vars
-        self._vars={}
+                if k[:1] != '_' and k not in vars:
+                    vars[k] = globals[k]
+        self.globals = vars
+        self._vars = {}
 
     ZDocumentTemplate_beforeRender__roles__ = ()
+
     def ZDocumentTemplate_beforeRender(self, md, default):
         return default
 
     ZDocumentTemplate_afterRender__roles__ = ()
+
     def ZDocumentTemplate_afterRender(self, md, result):
         pass
 
-    def __call__(self,client=None,mapping={},**kw):
+    def __call__(self, client=None, mapping={}, **kw):
         '''\
         Generate a document from a document template.
 
@@ -418,97 +465,112 @@ class String:
         # print mapping
         # print '============================================================'
 
-        if mapping is None: mapping = {}
+        if mapping is None:
+            mapping = {}
 
-        if not hasattr(self,'_v_cooked'):
-            try: changed=self.__changed__()
-            except: changed=1
+        if not hasattr(self, '_v_cooked'):
+            try:
+                changed = self.__changed__()
+            except:
+                changed = 1
             self.cook()
-            if not changed: self.__changed__(0)
+            if not changed:
+                self.__changed__(0)
 
-        pushed=None
+        pushed = None
         try:
-            if mapping.__class__ is TemplateDict: pushed=0
-        except: pass
+            if mapping.__class__ is TemplateDict:
+                pushed = 0
+        except:
+            pass
 
-        globals=self.globals
+        globals = self.globals
         if pushed is not None:
             # We were passed a TemplateDict, so we must be a sub-template
-            md=mapping
-            push=md._push
+            md = mapping
+            push = md._push
             if globals:
                 push(self.globals)
-                pushed=pushed+1
+                pushed = pushed+1
         else:
-            md=TemplateDict()
-            push=md._push
-            shared_globals=self.shared_globals
-            if shared_globals: push(shared_globals)
-            if globals: push(globals)
+            md = TemplateDict()
+            push = md._push
+            shared_globals = self.shared_globals
+            if shared_globals:
+                push(shared_globals)
+            if globals:
+                push(globals)
             if mapping:
                 push(mapping)
-            md.validate=self.validate
+            md.validate = self.validate
             if client is not None:
-                if type(client)==type(()):
-                    md.this=client[-1]
-                else: md.this=client
-            pushed=0
+                if type(client) == type(()):
+                    md.this = client[-1]
+                else:
+                    md.this = client
+            pushed = 0
 
-        level=md.level
-        if level > 200: raise SystemError(
-            'infinite recursion in document template')
-        md.level=level+1
+        level = md.level
+        if level > 200:
+            raise SystemError(
+                'infinite recursion in document template')
+        md.level = level+1
 
         if client is not None:
-            if type(client)==type(()):
+            if type(client) == type(()):
                 # if client is a tuple, it represents a "path" of clients
                 # which should be pushed onto the md in order.
                 for ob in client:
-                    push(InstanceDict(ob, md)) # Circ. Ref. 8-|
-                    pushed=pushed+1
+                    push(InstanceDict(ob, md))  # Circ. Ref. 8-|
+                    pushed = pushed+1
             else:
                 # otherwise its just a normal client object.
-                push(InstanceDict(client, md)) # Circ. Ref. 8-|
-                pushed=pushed+1
+                push(InstanceDict(client, md))  # Circ. Ref. 8-|
+                pushed = pushed+1
 
         if self._vars:
             push(self._vars)
-            pushed=pushed+1
+            pushed = pushed+1
 
         if kw:
             push(kw)
-            pushed=pushed+1
+            pushed = pushed+1
 
         try:
             value = self.ZDocumentTemplate_beforeRender(md, _marker)
             if value is _marker:
-                try: result = render_blocks(self._v_blocks, md)
-                except DTReturn as v: result = v.v
+                try:
+                    result = render_blocks(self._v_blocks, md)
+                except DTReturn as v:
+                    result = v.v
                 self.ZDocumentTemplate_afterRender(md, result)
                 return result
             else:
                 return value
         finally:
-            if pushed: md._pop(pushed) # Get rid of circular reference!
-            md.level=level # Restore previous level
+            if pushed:
+                md._pop(pushed)  # Get rid of circular reference!
+            md.level = level  # Restore previous level
 
-    validate__roles__=()
-    validate=None
+    validate__roles__ = ()
+    validate = None
 
     def __str__(self):
         return self.read()
 
     def __getstate__(self, _special=('_v_', '_p_')):
         # Waaa, we need _v_ behavior but we may not subclass Persistent
-        d={}
+        d = {}
         for k, v in list(self.__dict__.items()):
-            if k[:3] in _special: continue
-            d[k]=v
+            if k[:3] in _special:
+                continue
+            d[k] = v
         return d
+
 
 class FileMixin:
     # Mix-in class to abstract certain file-related attributes
-    edited_source=''
+    edited_source = ''
 
     def __init__(self, file_name='', mapping=None, __name__='', **vars):
         """\
@@ -517,15 +579,19 @@ class FileMixin:
         The optional parameter, 'mapping', may be used to provide a
         mapping object containing defaults for values to be inserted.
         """
-        self.raw=file_name
+        self.raw = file_name
         self.initvars(mapping, vars)
         self.setName(__name__ or file_name)
 
-    read_raw__roles__=()
+    read_raw__roles__ = ()
+
     def read_raw(self):
-        if self.edited_source: return self.edited_source
-        if self.raw: return open(self.raw,'r').read()
+        if self.edited_source:
+            return self.edited_source
+        if self.raw:
+            return open(self.raw, 'r').read()
         return ''
+
 
 class File(FileMixin, String):
     """\
@@ -537,5 +603,5 @@ class File(FileMixin, String):
     Note that the file will not be read until the document
     template is used the first time.
     """
-    manage_edit__roles__=()
-    def manage_edit(self,data): raise TypeError('cannot edit files')
+    manage_edit__roles__ = ()
+    def manage_edit(self, data): raise TypeError('cannot edit files')

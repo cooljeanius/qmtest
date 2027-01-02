@@ -7,7 +7,7 @@
 # Contents:
 #   TemporaryDirectory
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -24,6 +24,7 @@ import qm
 ########################################################################
 # Classes
 ########################################################################
+
 
 class TemporaryDirectory:
     """A 'TemporaryDirectory' is a directory for temporary files.
@@ -43,12 +44,11 @@ class TemporaryDirectory:
         except:
             exc_info = sys.exc_info()
             raise qm.common.QMException(qm.error("temp dir error",
-                           dir_path=dir_path,
-                           exc_class=str(exc_info[0]),
-                           exc_arg=str(exc_info[1])))
+                                                 dir_path=dir_path,
+                                                 exc_class=str(exc_info[0]),
+                                                 exc_arg=str(exc_info[1])))
 
         self.__directory = dir_path
-    
 
     def GetPath(self):
         """Returns the path to the temporary directory.
@@ -56,29 +56,26 @@ class TemporaryDirectory:
         returns -- The path to the temporary directory."""
 
         return self.__directory
-    
-        
+
     def __del__(self):
 
         self.Remove()
 
-        
     def Remove(self):
         """Remove the temporary directory.
 
         Removes the temporary directory, and all files and directories
         contained within it, from the file system."""
-        
+
         if self.__directory is not None:
             self.__RemoveDirectory(self.__directory)
         self.__directory = None
-
 
     def __RemoveDirectory(self, path):
         """Remove the directory 'path'.
 
         Removes 'path', after first removing all of its contents."""
-        
+
         # Remove everything in the directory.
         for entry in sorted(os.listdir(path)):
             entry_path = os.path.join(path, entry)
@@ -88,5 +85,3 @@ class TemporaryDirectory:
                 os.unlink(entry_path)
         # Remove the directory itself.
         os.rmdir(path)
-            
-        

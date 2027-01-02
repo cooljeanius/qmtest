@@ -7,7 +7,7 @@
 # Contents:
 #   Platform-specific function for UNIX and UNIX-like systems.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -61,12 +61,10 @@ class SignalException(common.QMException):
         # Store the signal number.
         self.__signal_number = signal_number
 
-
     def GetSignalNumber(self):
         """Return the number of the signal that caused this exception."""
 
         return self.__signal_number
-
 
 
 ########################################################################
@@ -126,6 +124,7 @@ def get_host_name():
 # initialization
 ########################################################################
 
+
 def _initialize():
     """Perform module initialization."""
 
@@ -137,6 +136,7 @@ def _initialize():
               signal.SIGUSR2):
         install_signal_handler(s)
 
+
 _initialize()
 
 ########################################################################
@@ -145,4 +145,3 @@ _initialize()
 # indent-tabs-mode: nil
 # fill-column: 72
 # End:
-

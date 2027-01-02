@@ -7,7 +7,7 @@
 # Contents:
 #   TETStream
 #
-# Copyright (c) 2004 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2004 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -30,9 +30,10 @@ from .dejagnu_test import DejaGNUTest
 # Classes
 ########################################################################
 
+
 class TETStream(FileResultStream):
     """A 'TETStream' formats results as a TET journal.
-    
+
     Provides special handling for 'DejaGNUTest' results.
 
     TET: http://tetworks.opengroup.org/
@@ -76,7 +77,7 @@ class TETStream(FileResultStream):
               o Unreported - a major error occurred during the testset
                 execution.  (The TET manual calls this NORESULT.)
     (From http://www.linuxbase.org/test/lsb-runtime-test-faq.html )
-    
+
     DejaGNU test results are described as:
         * PASS - A test has succeeded.
         * FAIL - A test has produced the bug it was intended to
@@ -115,7 +116,7 @@ class TETStream(FileResultStream):
     framework".)
 
     """
-    
+
     # TET result codes:
     PASS = (0, "PASS")
     WARNING = (101, "WARNING")
@@ -129,11 +130,10 @@ class TETStream(FileResultStream):
     UNRESOLVED = (2, "UNRESOLVED")
     UNREPORTED = (7, "UNREPORTED")
 
-
-    def __init__(self, arguments = None, **args):
+    def __init__(self, arguments=None, **args):
 
         super().__init__(arguments, **args)
-        
+
         self._start_time = "<unknown_start_time>"
         self._finish_time = "<unknown_finish_time>"
         self._aborted = False
@@ -146,13 +146,11 @@ class TETStream(FileResultStream):
 
         self._tcc_number = 0
         self._printed_initial_stuff = False
-            
-            
+
     def _WriteLine(self, code, data, comment):
         """Write a line in TET journal format."""
 
         self.file.write("%i|%s|%s\n" % (code, data, comment))
-
 
     def _IsDejaGNUResult(self, result):
         """Returns 'True' if 'result' has DejaGNU subtests."""
@@ -161,7 +159,6 @@ class TETStream(FileResultStream):
             if key.startswith(DejaGNUTest.RESULT_PREFIX):
                 return True
         return False
-
 
     def _TETFormatTime(self, time_string):
         """Converts an ISO-format date-time to a TET-format date-time.
@@ -174,7 +171,6 @@ class TETStream(FileResultStream):
         return (time.strftime("%H:%M:%S", t),
                 time.strftime("%Y%m%d", t))
 
-
     def _ExtractTime(self, result, key):
         """Extracts the start time from a result."""
 
@@ -183,15 +179,14 @@ class TETStream(FileResultStream):
         else:
             return "00:00:00"
 
-
     def WriteAnnotation(self, key, value):
 
         if key == "qmtest.run.start_time":
             self._start_time, self._start_date \
-                              = self._TETFormatTime(value)
+                = self._TETFormatTime(value)
         elif key == "qmtest.run.end_time":
             self._finish_time, self._finish_data \
-                               = self._TETFormatTime(value)
+                = self._TETFormatTime(value)
         elif key == "qmtest.run.aborted" and value == "true":
             self._aborted = True
         elif key == "qmtest.run.username":
@@ -206,7 +201,6 @@ class TETStream(FileResultStream):
             self._cmdline = value
         else:
             self._settings[key] = value
-
 
     def _WriteInitialStuff(self):
         """Print TET header information, but only on first call.
@@ -240,9 +234,8 @@ class TETStream(FileResultStream):
         # Configuration end
         # 40 || text
         self._WriteLine(40, "", "Config End")
-        
-        self._printed_initial_stuff = True
 
+        self._printed_initial_stuff = True
 
     def WriteResult(self, result):
 
@@ -257,7 +250,6 @@ class TETStream(FileResultStream):
             # We have a resource result.
             self._WriteResourceResult(result)
 
-
     def _WriteTCStart(self, result):
         """Write a TET test case start line."""
 
@@ -268,7 +260,6 @@ class TETStream(FileResultStream):
                              "/" + result.GetId(),
                              started)
         self._WriteLine(10, data, "TC Start")
-
 
     def _WriteResultAnnotations(self, result, purpose,
                                 num_restrict=None, seq_start=1):
@@ -298,7 +289,7 @@ class TETStream(FileResultStream):
                     prefix = "INFO: "
                 elif not key.endswith("_%i" % num_restrict):
                     continue
-                    
+
             text = qm.common.html_to_text(value)
             for line in text.split("\n"):
                 # Test case information
@@ -322,14 +313,14 @@ class TETStream(FileResultStream):
                                 "%s%s: %s" % (prefix, key, line))
                 seqnum += 1
 
-
     def _WriteDejaGNUResult(self, result):
         """Write out a result that has DejaGNU subtest information."""
 
         self._WriteTCStart(result)
-        
+
         # Get the DejaGNU annotations in sorted order.
-        keys = [k for k in list(result.keys()) if k.startswith(DejaGNUTest.RESULT_PREFIX)]
+        keys = [k for k in list(result.keys()) if k.startswith(
+            DejaGNUTest.RESULT_PREFIX)]
         keys.sort(lambda k1, k2: cmp(int(k1[len(DejaGNUTest.RESULT_PREFIX):]),
                                      int(k2[len(DejaGNUTest.RESULT_PREFIX):])))
 
@@ -348,7 +339,7 @@ class TETStream(FileResultStream):
                             "TP Start")
 
             outcome_num, outcome_name \
-                = { DejaGNUTest.PASS: self.PASS,
+                = {DejaGNUTest.PASS: self.PASS,
                     DejaGNUTest.XPASS: self.PASS,
                     DejaGNUTest.FAIL: self.FAIL,
                     DejaGNUTest.XFAIL: self.FAIL,
@@ -361,7 +352,7 @@ class TETStream(FileResultStream):
                     # the correct correspondent for DejaGNU's
                     # UNSUPPORTED.
                     DejaGNUTest.UNSUPPORTED: self.UNTESTED,
-                    }[outcome]
+                   }[outcome]
             # As a special case, check for magic annotation.
             if "test_not_relevant_to_testing_mode" in result:
                 outcome_num, outcome_name = self.NOTINUSE
@@ -379,7 +370,7 @@ class TETStream(FileResultStream):
             self._WriteLine(220, data, outcome_name)
 
             purpose += 1
-            
+
         # Test case end
         # 80 | activity_number completion_status time | text
         # "completion status" appears undocumented; it is zero in all of
@@ -388,7 +379,6 @@ class TETStream(FileResultStream):
                         "%i 0 %s" % (self._tcc_number, end_time),
                         "TC End")
 
-            
     def _WriteTestResult(self, result):
         """Write out a result that does not have DejaGNU annotations."""
 
@@ -399,11 +389,11 @@ class TETStream(FileResultStream):
         data = "%i 1 %s" % (self._tcc_number, start_time)
         self._WriteLine(200, data, "TP Start")
 
-        outcome_num, outcome_name = { Result.FAIL: self.FAIL,
-                                      Result.PASS: self.PASS,
-                                      Result.UNTESTED: self.UNINITIATED,
-                                      Result.ERROR: self.UNREPORTED,
-                                    }[result.GetOutcome()]
+        outcome_num, outcome_name = {Result.FAIL: self.FAIL,
+                                     Result.PASS: self.PASS,
+                                     Result.UNTESTED: self.UNINITIATED,
+                                     Result.ERROR: self.UNREPORTED,
+                                     }[result.GetOutcome()]
         if result.GetOutcome() == Result.ERROR:
             # Test case information
             # 520 | activity_num tp_num context block sequence | text
@@ -428,7 +418,6 @@ class TETStream(FileResultStream):
         self._WriteLine(80,
                         "%i 0 %s" % (self._tcc_number, end_time),
                         "TC End")
-
 
     def _WriteResourceResult(self, result):
         """Write out information on a resource result.
@@ -455,11 +444,10 @@ class TETStream(FileResultStream):
                 for line in value.split("\n"):
                     self._WriteLine(50, "", "%s: %s" % (key, line))
 
-
     def Summarize(self):
 
         self._WriteInitialStuff()
-        
+
         if self._aborted:
             # User abort
             # 90 | time | text

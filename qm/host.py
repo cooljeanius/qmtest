@@ -7,7 +7,7 @@
 # Contents:
 #   Host
 #
-# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -24,6 +24,7 @@ from qm.extension import Extension
 # Classes
 #######################################################################
 
+
 class Host(Extension):
     """A 'Host' is a logical machine.
 
@@ -39,7 +40,7 @@ class Host(Extension):
     on many hosts."""
 
     kind = "host"
-    
+
     class Executable(RedirectedExecutable):
         """An 'Executable' is a simple redirected executable.
 
@@ -52,21 +53,20 @@ class Host(Extension):
 
            ssh machine echo hi <&-
 
-        will hang with some versions of SSH."""     
+        will hang with some versions of SSH."""
 
         def _StderrPipe(self):
 
             return None
 
+    def __init__(self, arguments=None, **args):
 
-    def __init__(self, arguments = None, **args):
-
-        if arguments: args.update(arguments)
+        if arguments:
+            args.update(arguments)
         super().__init__(**args)
 
-
-    def Run(self, path, arguments, environment = None, timeout = -1,
-            relative = False):
+    def Run(self, path, arguments, environment=None, timeout=-1,
+            relative=False):
         """Run a program on the remote host.
 
         'path' -- The name of the program to run, on the remote host.
@@ -74,13 +74,13 @@ class Host(Extension):
         but does contain at least one directory separator, then 'path'
         is interpreted relative to the default directory.  Otherwise,
         'path' is used unmodified.
-        
+
         'arguments' -- The sequence of arguments that should be passed
         to the program.
 
         'environment' -- If not 'None', a dictionary of pairs of
         strings to add to the environment of the running program.
-        
+
         'timeout' -- The number of seconds the program is permitted
         to execute.  After the 'timeout' expires, the program will be
         terminated.  However, in some cases (such as when using 'rsh')
@@ -88,12 +88,12 @@ class Host(Extension):
         The remote side of the connection may or may not continue to
         operate, depending on the vagaries of the remote operating
         system.
-        
+
         returns -- A pair '(status, output)'.  The 'status' is the
         exit status returned by the program, or 'None' if the exit
         status is not available.  The 'output' is a string giving the
         combined standard output and standard error output from the
-        program.""" 
+        program."""
 
         # Compute the full environment for the child.
         if environment is not None:
@@ -106,8 +106,7 @@ class Host(Extension):
         status = executable.Run([path] + arguments, environment)
         return (status, executable.stdout)
 
-
-    def UploadFile(self, local_file, remote_file = None):
+    def UploadFile(self, local_file, remote_file=None):
         """Copy 'local_file' to 'remote_file'.
 
         'local_file' -- The name of the file on the local machine.
@@ -122,7 +121,6 @@ class Host(Extension):
         function succeeds, but takes no action."""
 
         raise NotImplementedError
-
 
     def DownloadFile(self, remote_file, local_file):
         """Copy 'remote_file' to 'local_file'.
@@ -140,9 +138,8 @@ class Host(Extension):
 
         raise NotImplementedError
 
-
-    def UploadAndRun(self, path, arguments, environment = None,
-                     timeout = -1):
+    def UploadAndRun(self, path, arguments, environment=None,
+                     timeout=-1):
         """Run a program on the remote host.
 
         'path' -- The name of the program to run, as a path on the
@@ -151,25 +148,24 @@ class Host(Extension):
         'arguments' -- As for 'Run'.
 
         'environment' -- As for 'Run'.
-        
+
         'timeout' -- As for 'Run'.
 
         returns -- As for 'Run'.
 
         The program is uploaded to the default directory on the remote
         host, run, and then deleted."""
-        
+
         self.UploadFile(path)
         basename = os.path.basename(path)
         result = self.Run(basename,
                           arguments,
                           environment,
                           timeout,
-                          relative = True)
+                          relative=True)
         self.DeleteFile(basename)
         return result
-        
-        
+
     def DeleteFile(self, remote_file):
         """Delete the 'remote_file'.
 

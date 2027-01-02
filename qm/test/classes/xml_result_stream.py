@@ -7,7 +7,7 @@
 # Contents:
 #   XMLResultStream, XMLResultReader
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -24,6 +24,7 @@ from qm.test.result import Result
 # classes
 ########################################################################
 
+
 class XMLResultStream(FileResultStream):
     """An 'XMLResultStream' writes out results as XML.
 
@@ -35,11 +36,11 @@ class XMLResultStream(FileResultStream):
     individual result.  The closing tag for the results file will
     be missing."""
 
-    def __init__(self, arguments = None, **args):
+    def __init__(self, arguments=None, **args):
 
         # Initialize the base class.
         super().__init__(arguments, **args)
-        
+
         # Create an XML document, since the DOM API requires you
         # to have a document when you create a node.
         self.__document = qm.xmlutil.create_dom_document(
@@ -53,22 +54,19 @@ class XMLResultStream(FileResultStream):
         # Begin the list of results.
         self.file.write("<results>\n")
 
-
     def WriteAnnotation(self, key, value):
 
         element = self.__document.createElement("annotation")
         element.setAttribute("key", key)
         text = self.__document.createTextNode(value)
         element.appendChild(text)
-        element.writexml(self.file, addindent = " ", newl = "\n")
-
+        element.writexml(self.file, addindent=" ", newl="\n")
 
     def WriteResult(self, result):
 
         element = result.MakeDomNode(self.__document)
-        element.writexml(self.file, indent = " ", addindent = " ",
-                         newl = "\n")
-        
+        element.writexml(self.file, indent=" ", addindent=" ",
+                         newl="\n")
 
     def Summarize(self):
 
@@ -78,20 +76,20 @@ class XMLResultStream(FileResultStream):
         FileResultStream.Summarize(self)
 
 
-
 class XMLResultReader(FileResultReader):
     """Reads in 'Result's from an XML-formatted results file.
 
     To write such a file, see 'XMLResultStream'."""
 
-    def __init__(self, arguments = None, **args):
+    def __init__(self, arguments=None, **args):
 
         super().__init__(arguments, **args)
 
         # Make sure that this file really is an XML result stream.
         tag = self.file.read(5)
         if tag != "<?xml":
-            raise FileResultReader.InvalidFile("file is not an XML result stream")
+            raise FileResultReader.InvalidFile(
+                "file is not an XML result stream")
         self.file.seek(0)
 
         document = qm.xmlutil.load_xml(self.file)
@@ -107,11 +105,9 @@ class XMLResultReader(FileResultReader):
             value = qm.xmlutil.get_dom_text(node).strip()
             self._annotations[key] = value
 
-
     def GetAnnotations(self):
 
         return self._annotations
-
 
     def GetResult(self):
 
@@ -119,7 +115,6 @@ class XMLResultReader(FileResultReader):
             return self._GetResultFromDomNode(next(self.__node_iterator))
         except StopIteration:
             return None
-
 
     def _GetResultFromDomNode(self, node):
         """Extract a result from a DOM node.
@@ -163,7 +158,6 @@ class XMLResultReader(FileResultReader):
             result[name] = value
 
         return result
-
 
 
 ########################################################################

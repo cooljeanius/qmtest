@@ -7,7 +7,7 @@
 # Contents:
 #   Test classes for tests written in Python.
 #
-# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -32,6 +32,7 @@ from qm.test.test import *
 # classes
 ########################################################################
 
+
 class ExecTest(Test):
     """Check that a Python expression evaluates to true.
 
@@ -53,7 +54,7 @@ class ExecTest(Test):
             verbatim="true",
             multiline="true",
             default_value="pass"
-            ),
+        ),
 
         qm.fields.TextField(
             name="expression",
@@ -68,9 +69,8 @@ class ExecTest(Test):
             verbatim="true",
             multiline="true",
             default_value="1"
-            )
-        ]
-
+        )
+    ]
 
     def Run(self, context, result):
 
@@ -80,7 +80,7 @@ class ExecTest(Test):
         if not self.source:
             self.source = "\n"
         elif self.source[-1] != "\n":
-            self.source += "\n" 
+            self.source += "\n"
         global_namespace, local_namespace = make_namespaces(context)
         # Execute the source code.
         try:
@@ -91,7 +91,7 @@ class ExecTest(Test):
             result.NoteException(cause="Exception executing source.")
         else:
             # The source code executed OK.  Was an additional expression
-            # provided? 
+            # provided?
             if self.expression is not None:
                 # Yes; evaluate it.
                 try:
@@ -100,18 +100,18 @@ class ExecTest(Test):
                 except:
                     # Oops, an exception while evaluating the
                     # expression.  The test fails.
-                    result.NoteException(cause=
-                                         "Exception evaluating expression.")
+                    result.NoteException(
+                        cause="Exception evaluating expression.")
                 else:
                     # We evaluated the expression.  The test passes iff
                     # the expression's value is boolean true.
                     if not value:
                         result.Fail("Expression evaluates to false.",
-                                    { "ExecTest.expr" : self.expression,
-                                      "ExecTest.value" : repr(value) })
+                                    {"ExecTest.expr": self.expression,
+                                     "ExecTest.value": repr(value)})
             else:
                 # No expression provided; if we got this far, the test
-                # passes. 
+                # passes.
                 pass
 
 
@@ -129,7 +129,7 @@ class BaseExceptionTest(Test):
             verbatim="true",
             multiline="true",
             default_value="pass"
-            ),
+        ),
 
         qm.fields.TextField(
             name="exception_argument",
@@ -142,9 +142,8 @@ class BaseExceptionTest(Test):
             If this field is left blank, the value of the exception is
             ignored.""",
             default_value=""
-            )
-        ]
-
+        )
+    ]
 
     def Run(self, context, result):
 
@@ -154,7 +153,7 @@ class BaseExceptionTest(Test):
             self.has_exception_argument = 1
         else:
             self.has_exception_argument = 0
-            
+
         global_namespace, local_namespace = make_namespaces(context)
         try:
             # Execute the test code.
@@ -171,7 +170,6 @@ class BaseExceptionTest(Test):
             # The test code didn't raise an exception.
             result.Fail(qm.message("test did not raise"))
 
-
     def CheckArgument(self, exc_info, result):
         """Check that the exception argument matches expectations.
 
@@ -184,18 +182,15 @@ class BaseExceptionTest(Test):
             if cmp(argument, self.exception_argument):
                 cause = qm.message("test raised wrong argument")
                 result.Fail(cause,
-                            { "BaseExceptionTest.type" :
-                              str(exc_info[0]),
-                              "BaseExceptionTest.argument" :
-                               repr(argument) })
-
+                            {"BaseExceptionTest.type":
+                             str(exc_info[0]),
+                             "BaseExceptionTest.argument":
+                             repr(argument)})
 
     def MakeResult(self, exc_info, result):
         """Check the exception in 'exc_info' and construct the result.
 
         'result' -- The result object for this test."""
-
-
 
 
 class ExceptionTest(BaseExceptionTest):
@@ -217,9 +212,8 @@ class ExceptionTest(BaseExceptionTest):
             exception raised is not an instance of this class, the
             test fails.""",
             default_value="Exception"
-            )
-        ]
-
+        )
+    ]
 
     def MakeResult(self, exc_info, result):
         # Make sure the exception is an object.
@@ -232,7 +226,6 @@ class ExceptionTest(BaseExceptionTest):
             cause = qm.message("test raised wrong class",
                                class_name=exception_class_name)
             result.Fail(cause=cause)
-
 
     def CheckArgument(self, exc_info, result):
         """Check that the exception argument matches expectations.
@@ -250,9 +243,9 @@ class ExceptionTest(BaseExceptionTest):
                 # for Exception.
                 result.Fail("Exception object does not provide access "
                             "to arguments provided to 'raise'",
-                            { "ExceptionTest.type" : str(exc_info[0]) })
+                            {"ExceptionTest.type": str(exc_info[0])})
                 return
-                
+
             # Now the expected argument.
             expected_argument = self.exception_argument
             # Python wraps the arguments to class exceptions in strange
@@ -272,9 +265,8 @@ class ExceptionTest(BaseExceptionTest):
                 # We got a different argument.  The test fails.
                 cause = qm.message("test raised wrong argument")
                 result.Fail(cause,
-                            { "ExceptionTest.type" : str(exc_info[0]),
-                              "ExceptionTest.argument" : repr(argument) })
-
+                            {"ExceptionTest.type": str(exc_info[0]),
+                             "ExceptionTest.argument": repr(argument)})
 
 
 class StringExceptionTest(BaseExceptionTest):
@@ -290,9 +282,8 @@ class StringExceptionTest(BaseExceptionTest):
             title="Exception Text",
             description="The expected exception string.",
             default_value="exception"
-            )
-        ]
-
+        )
+    ]
 
     def MakeResult(self, exc_info, result):
         # Make sure the exception is an object.
@@ -303,7 +294,6 @@ class StringExceptionTest(BaseExceptionTest):
         if exc_info[0] != self.exception_text:
             result.Fail(qm.message("test raised wrong string",
                                    text=exc_info[0]))
-        
 
 
 ########################################################################
@@ -320,10 +310,10 @@ def make_namespaces(context):
     # The global namespace contains only the context object.
     global_namespace = {
         "context": context,
-        }
+    }
     # The local namespace is empty.
     local_namespace = {
-        }
+    }
     # FIXME: As of 2005-03-21, all python versions I tested with
     #        contain a bug that makes non-trivial code fail when
     #        global_namespace != local_namespace. See bug #1167300
@@ -331,7 +321,7 @@ def make_namespaces(context):
     #        Meanwhile, we use the global namespace for both, which
     #        yields the same as when calling 'exec source in globals()'
 
-    #return global_namespace, local_namespace
+    # return global_namespace, local_namespace
     return global_namespace, global_namespace
 
 

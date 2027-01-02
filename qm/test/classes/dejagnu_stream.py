@@ -7,7 +7,7 @@
 # Contents:
 #   DejaGNUStream
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -31,20 +31,21 @@ from .dejagnu_test import DejaGNUTest
 # Classes
 ########################################################################
 
+
 class DejaGNUStream(FileResultStream):
     """A 'DejaGNUStream' formats its output like DejaGNU."""
 
     arguments = [
         qm.fields.BooleanField(
-            name = "show_expected_outcomes",
-            title = "Show Expected Outcomes",
-            description = """True if expected outcomes should be displayed.
+            name="show_expected_outcomes",
+            title="Show Expected Outcomes",
+            description="""True if expected outcomes should be displayed.
 
             By default, only information about unexpected outcomes is
             displayed.""",
-            default_value = "false"
-            )
-        ]
+            default_value="false"
+        )
+    ]
 
     __summary_outcomes = [
         DejaGNUTest.PASS,
@@ -56,9 +57,9 @@ class DejaGNUStream(FileResultStream):
         DejaGNUTest.UNRESOLVED,
         DejaGNUTest.UNTESTED,
         DejaGNUTest.UNSUPPORTED
-        ]
+    ]
     """The outcomes for which summary output should be produced."""
-    
+
     __outcome_descs = {
         DejaGNUTest.PASS: "expected passes",
         DejaGNUTest.FAIL: "unexpected failures",
@@ -69,7 +70,7 @@ class DejaGNUStream(FileResultStream):
         DejaGNUTest.UNRESOLVED: "unresolved testcases",
         DejaGNUTest.UNTESTED: "untested testcases",
         DejaGNUTest.UNSUPPORTED: "unsupported tests",
-        }
+    }
     """A map from DejaGNU outcomes to descriptions.
 
     See 'init_testcounts' in the DejaGNU distribution for the code
@@ -82,24 +83,24 @@ class DejaGNUStream(FileResultStream):
         DejaGNUTest.UNRESOLVED,
         DejaGNUTest.UNSUPPORTED,
         DejaGNUTest.UNTESTED
-        )
+    )
     """The DejaGNU outcomes that are considered "expected" results.
 
     DejaGNU results with these outcomes are not displayed unless
     'show_expected_outcomes' is true."""
 
-    def __init__(self, arguments = None, **args):
+    def __init__(self, arguments=None, **args):
 
         super().__init__(arguments, **args)
         self.__outcomes = {}
         for o in DejaGNUTest.dejagnu_outcomes:
             self.__outcomes[o] = 0
-            
-            
+
     def WriteResult(self, result):
 
         # Get the DejaGNU annotations in sorted order.
-        keys = [k for k in list(result.keys()) if k.startswith(DejaGNUTest.RESULT_PREFIX)]
+        keys = [k for k in list(result.keys()) if k.startswith(
+            DejaGNUTest.RESULT_PREFIX)]
         keys.sort(lambda k1, k2: cmp(int(k1[len(DejaGNUTest.RESULT_PREFIX):]),
                                      int(k2[len(DejaGNUTest.RESULT_PREFIX):])))
         has_error = 0
@@ -107,7 +108,7 @@ class DejaGNUStream(FileResultStream):
             r = result[k]
             outcome = r[:r.find(":")]
             if (self.show_expected_outcomes == "true"
-                or outcome not in self.__expected_outcomes):
+                    or outcome not in self.__expected_outcomes):
                 self.file.write(r + "\n")
             # Keep track of the outcomes.
             self.__outcomes[outcome] += 1
@@ -117,11 +118,10 @@ class DejaGNUStream(FileResultStream):
         # If something went wrong running the test, emit an ERROR
         # message even if DejaGNU would not have.  These cases usually
         # indicate problems with the DejaGNU test itself.
-        if not has_error and result.GetOutcome () == result.ERROR:
+        if not has_error and result.GetOutcome() == result.ERROR:
             self.file.write("ERROR: %s (%s)\n"
                             % (result.GetId(), result.GetCause()))
             self.__outcomes[DejaGNUTest.ERROR] += 1
-
 
     def Summarize(self):
 
@@ -135,7 +135,6 @@ class DejaGNUStream(FileResultStream):
                 if len(desc) < 24:
                     self.file.write("\t")
                 self.file.write("\t%d\n" % self.__outcomes[o])
-
 
 
 class DejaGNUReader(FileResultReader):
@@ -154,10 +153,9 @@ class DejaGNUReader(FileResultReader):
 
     arguments = [
         qm.fields.BooleanField(
-            name = "is_combined",
-            title = "Combined Format?",
-            description=\
-            """True if multiple results for the same test should be combined.
+            name="is_combined",
+            title="Combined Format?",
+            description="""True if multiple results for the same test should be combined.
 
             DejaGNU will sometimes print multiple results for the same
             test.  For example, when testing a compiler, DejaGNU may
@@ -173,40 +171,40 @@ class DejaGNUReader(FileResultReader):
             to see statistics that precisely match DejaGNU, you should
             not use the combined format.""",
             default_value="true",
-            ),
+        ),
         qm.fields.BooleanField(
-            name = "expectations",
-            title = "GenerateExpectations?",
-            description=\
-            """True if expected (not actual) results should be generated.
+            name="expectations",
+            title="GenerateExpectations?",
+            description="""True if expected (not actual) results should be generated.
 
             In this mode, the actual results will be ignored.
             Instead, a results file indicated expected failures as
             actual failures will be generated.""",
             default_value="false",
-            ),
-        ]
-            
+        ),
+    ]
+
     __id_regexp = re.compile("^[^:]*:[\\s]*(?P<id>[^\\s]*)")
     """A regular expression for determining test names.
 
     When applied to an outcome line from DejaGNU, this regular
     expression's 'id' field gives the name of the test, in the
     combined mode."""
-    
+
     __cause_regexp = re.compile("\\((?P<cause>.*)\\)\\s*$")
     """A regular expression for determining failure causes.
 
     When applied to an outcome line from DejaGNU, this regular
     expression's 'cause' field gives the cause of the failure."""
-    
-    def __init__(self, arguments = None, **args):
+
+    def __init__(self, arguments=None, **args):
 
         # Initialize the base class.
         super().__init__(arguments, **args)
         # DejaGNU files start with "Test Run".
         if self.file.read(len("Test Run")) != "Test Run":
-            raise FileResultReader.InvalidFile("file is not a DejaGNU result stream")
+            raise FileResultReader.InvalidFile(
+                "file is not a DejaGNU result stream")
         self.file.seek(0)
         if self.__UseCombinedMode():
             test_id, dejagnu_outcome, cause = self.__NextOutcome()
@@ -215,7 +213,6 @@ class DejaGNUReader(FileResultReader):
                 self.__UpdateResult(self.__next_result,
                                     dejagnu_outcome,
                                     cause)
-
 
     def GetResult(self):
 
@@ -244,7 +241,6 @@ class DejaGNUReader(FileResultReader):
                 break
         return result
 
-
     def __NextOutcome(self):
         """The next DejaGNU outcome in the file.
 
@@ -267,10 +263,10 @@ class DejaGNUReader(FileResultReader):
             dejagnu_outcome = None
             for o in DejaGNUTest.dejagnu_outcomes:
                 # Ignore WARNING and ERROR; those are not really test
-                # results. 
+                # results.
                 if (o not in (DejaGNUTest.WARNING,
                               DejaGNUTest.ERROR)
-                    and line.startswith(o)):
+                        and line.startswith(o)):
                     o_len = len(o)
                     if line[o_len:o_len + 2] == ": ":
                         dejagnu_outcome = o
@@ -302,8 +298,7 @@ class DejaGNUReader(FileResultReader):
         else:
             cause = ""
         return test_id, dejagnu_outcome, cause
-        
-    
+
     def __UpdateResult(self, result, dejagnu_outcome, cause):
         """Update 'result' as indicated.
 
@@ -321,7 +316,7 @@ class DejaGNUReader(FileResultReader):
         reuslt has an outcome of 'Result.FAIL' upon entry to this
         return, it will never have an outcome of 'Result.PASS' upon
         return."""
-                       
+
         # Translate the DejaGNU outcome into a QMTest outcome.
         if self.__GenerateExpectations():
             if dejagnu_outcome in (DejaGNUTest.KFAIL,
@@ -358,7 +353,6 @@ class DejaGNUReader(FileResultReader):
                 old_cause += cgi.escape(cause)
                 result.SetCause(old_cause)
 
-
     def __UseCombinedMode(self):
         """Returns true in the combined mode.
 
@@ -366,7 +360,6 @@ class DejaGNUReader(FileResultReader):
         mode."""
 
         return self.is_combined == "true"
-
 
     def __GenerateExpectations(self):
         """Returns true if expected results should be generated.
@@ -379,5 +372,6 @@ class DejaGNUReader(FileResultReader):
 ########################################################################
 # Miscellaneous
 ########################################################################
+
 
 __all__ = ["DejaGNUReader", "DejaGNUStream"]

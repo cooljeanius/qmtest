@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest ReportGenerator class.
 #
-# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -31,6 +31,7 @@ from qm.test.result import Result
 # Classes
 ########################################################################
 
+
 class ReportGenerator:
     """A 'ReportGenerator' generates a test report from one or more
     result files."""
@@ -45,7 +46,6 @@ class ReportGenerator:
         self.__document = qm.xmlutil.create_dom_document(
             public_id="QMTest/Report",
             document_element_tag="report")
-
 
     def GenerateReport(self, flat, arguments):
         """Generates a report file with results collected from a set of
@@ -67,7 +67,7 @@ class ReportGenerator:
                 input.append((arguments[0], arguments[2]))
                 arguments = arguments[3:]
             else:
-                input.append((arguments[0],None))
+                input.append((arguments[0], None))
                 arguments = arguments[1:]
 
         # Write out the prologue.
@@ -79,7 +79,7 @@ class ReportGenerator:
         self.output.write("  <runs>\n")
         for test_run, expectations in test_runs:
             self.output.write("  <run>\n")
-        
+
             annotations = test_run.GetAnnotations()
             for key, value in annotations.items():
 
@@ -87,7 +87,7 @@ class ReportGenerator:
                 element.setAttribute("key", key)
                 text = self.__document.createTextNode(value)
                 element.appendChild(text)
-                element.writexml(self.output, addindent = " ", newl = "\n")
+                element.writexml(self.output, addindent=" ", newl="\n")
             self.output.write("  </run>\n")
         self.output.write("  </runs>\n")
 
@@ -95,9 +95,8 @@ class ReportGenerator:
             self._ReportFlat(test_runs)
         else:
             self._Report(test_runs)
-            
-        self.output.write("</report>\n")
 
+        self.output.write("</report>\n")
 
     def _LoadTestRuns(self, input):
         """Load test runs from the provided input.
@@ -121,13 +120,12 @@ class ReportGenerator:
                     reader = base.load_results(file, self.database)
                     expectations = ReaderTestRun(reader)
             except OSError as e:
-                raise PythonException("Error reading '%s'"%file, IOError, e)
+                raise PythonException("Error reading '%s'" % file, IOError, e)
             except xml.sax.SAXException as e:
-                raise PythonException("Error loading '%s'"%file,
+                raise PythonException("Error loading '%s'" % file,
                                       xml.sax.SAXException, e)
             runs.append((results, expectations))
         return runs
-
 
     def _GetIds(self, test_runs):
         """Return a list of ids to report results from.
@@ -160,7 +158,6 @@ class ReportGenerator:
                         resource_cleanup_ids.append(result.GetId())
         return test_ids, resource_setup_ids, resource_cleanup_ids
 
-
     def _ReportFlat(self, test_runs):
         """Generate test report with the given set of test runs.
         The report will contain a flat list of item ids.
@@ -176,9 +173,8 @@ class ReportGenerator:
             for id in ids[k]:
                 self._ReportItem(kinds[k], id, id, test_runs, element)
 
-        element.writexml(self.output, indent = " ", addindent = " ",
-                         newl = "\n")
-
+        element.writexml(self.output, indent=" ", addindent=" ",
+                         newl="\n")
 
     def _Report(self, test_runs):
         """Generate test report with the given set of test runs.
@@ -191,7 +187,6 @@ class ReportGenerator:
         root = self._ReportSubdirectory('', test_runs, element)
         root.writexml(self.output, indent=" ", addindent=" ", newl="\n")
 
-
     def _ReportSubdirectory(self, directory, test_runs, element=None):
         """Generate a DOM node for the given directory containing its results.
 
@@ -201,12 +196,13 @@ class ReportGenerator:
 
         'element' -- DOM element to store results into.
         If this is None, an element will be created.
-        
+
         returns -- DOM element node containing the xmlified results."""
 
         if not element:
             element = self.__document.createElement('subdirectory')
-            element.setAttribute('name', self.database.SplitLabel(directory)[1])
+            element.setAttribute(
+                'name', self.database.SplitLabel(directory)[1])
 
         # Start with the subdirectories.
         for dir in self.database.GetSubdirectories(directory):
@@ -224,7 +220,6 @@ class ReportGenerator:
             self._ReportItem('resource_cleanup', id, self.database.SplitLabel(id)[1],
                              test_runs, element)
         return element
-
 
     def _ReportItem(self, kind, item_id, name, test_runs, parent):
         """Report a single item.

@@ -23,37 +23,40 @@
     <!--#/if-->
 
 '''
-__rcs_id__='$Id$'
-__version__='$Revision$'[11:-2]
-
 from .DT_Util import name_param, parse_params, render_blocks
+__rcs_id__ = '$Id$'
+__version__ = '$Revision$'[11:-2]
 
 
 class Raise:
-    blockContinuations=()
-    name='raise'
-    expr=''
+    blockContinuations = ()
+    name = 'raise'
+    expr = ''
 
     def __init__(self, blocks):
 
         tname, args, section = blocks[0]
-        self.section=section.blocks
-        args=parse_params(args, type='', expr='')
+        self.section = section.blocks
+        args = parse_params(args, type='', expr='')
         self.__name__, self.expr = name_param(args, 'raise', 1, attr='type')
 
-    def render(self,md):
-        expr=self.expr
+    def render(self, md):
+        expr = self.expr
         if expr is None:
-            t=self.__name__
-            if t[-5:]=='Error' and t in __builtins__:
-                t=__builtins__[t]
+            t = self.__name__
+            if t[-5:] == 'Error' and t in __builtins__:
+                t = __builtins__[t]
         else:
-            try: t=expr.eval(md)
-            except: t='Invalid Error Type Expression'
+            try:
+                t = expr.eval(md)
+            except:
+                t = 'Invalid Error Type Expression'
 
-        try: v=render_blocks(self.section,md)
-        except: v='Invalid Error Value'
+        try:
+            v = render_blocks(self.section, md)
+        except:
+            v = 'Invalid Error Value'
 
         raise t(v)
 
-    __call__=render
+    __call__ = render

@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest TextResultStream class.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -27,6 +27,7 @@ from qm.test.result import *
 # classes
 ########################################################################
 
+
 class TextResultStream(FileResultStream):
     """A 'TextResultStream' displays test results textually.
 
@@ -36,9 +37,9 @@ class TextResultStream(FileResultStream):
 
     arguments = [
         qm.fields.EnumerationField(
-            name = "format",
-            title = "Format",
-            description = """The output format used by this result stream.
+            name="format",
+            title="Format",
+            description="""The output format used by this result stream.
 
             There are three sections to the output:
 
@@ -82,13 +83,13 @@ class TextResultStream(FileResultStream):
 
             In the "stats" format only the summary statistics are
             displayed.""",
-            enumerals = ["brief", "batch", "full", "stats"]),
+            enumerals=["brief", "batch", "full", "stats"]),
         qm.fields.TextField(
-            name = "statistics_format",
-            title = "Statistics Format",
-            verbatim = "true",
-            multiline = "true",
-            description = """The format string used to display statistics.
+            name="statistics_format",
+            title="Statistics Format",
+            verbatim="true",
+            multiline="true",
+            description="""The format string used to display statistics.
 
             The format string is an ordinary Python format string.
             The following fill-ins are available:
@@ -117,9 +118,9 @@ class TextResultStream(FileResultStream):
             'O_UNEXEPECTED_PERCENT' -- The ratio of tests without an
             unexpected outcome of 'O' to total tests, as a floating
             point value."""),
-        ]
-    
-    def __init__(self, arguments = None, **args):
+    ]
+
+    def __init__(self, arguments=None, **args):
         """Construct a 'TextResultStream'.
 
         'args' -- As for 'Extension.__init__'."""
@@ -135,7 +136,7 @@ class TextResultStream(FileResultStream):
                     self.format = "brief"
             except:
                 pass
-            
+
         self.__first_test = 1
         # Keep track of tests and resources that had unexpected outcomes.
         self.__unexpected_test_results = []
@@ -150,7 +151,6 @@ class TextResultStream(FileResultStream):
         self.__unexpected_outcome_counts = {}
         for o in Result.outcomes:
             self.__unexpected_outcome_counts[o] = 0
-
 
     def WriteResult(self, result):
         """Output a test or resource result.
@@ -173,18 +173,18 @@ class TextResultStream(FileResultStream):
                 self.__unexpected_test_results.append(result)
         else:
             if (self.format != "stats"
-                and result.GetOutcome() != result.PASS):
+                    and result.GetOutcome() != result.PASS):
                 self.__unexpected_resource_results.append(result)
-            
+
         # In some modes, no results are displayed as the tests are run.
         if self.format == "batch" or self.format == "stats":
             return
-        
+
         # Display a heading before the first result.
         if self.__first_test:
             self._DisplayHeading("TEST RESULTS")
             self.__first_test = 0
-        
+
         # Display the result.
         self._DisplayResult(result, self.format)
 
@@ -193,7 +193,6 @@ class TextResultStream(FileResultStream):
             or (self.format == "brief"
                 and result.GetOutcome() != Result.PASS)):
             self._DisplayAnnotations(result)
-
 
     def Summarize(self):
         """Output summary information about the results.
@@ -208,7 +207,7 @@ class TextResultStream(FileResultStream):
 
         # Show results for tests with unexpected outcomes.
         if self.format in ("full", "brief", "batch"):
-            compare_ids = lambda r1, r2: cmp(r1.GetId(), r2.GetId())
+            def compare_ids(r1, r2): return cmp(r1.GetId(), r2.GetId())
 
             # Sort test results by ID.
             self.__unexpected_test_results.sort(compare_ids)
@@ -228,10 +227,9 @@ class TextResultStream(FileResultStream):
 
         if self.format != "batch":
             self._DisplayStatistics()
-        
+
         # Invoke the base class method.
         super().Summarize()
-
 
     def _DisplayStatistics(self):
         """Write out statistical information about the results.
@@ -245,7 +243,6 @@ class TextResultStream(FileResultStream):
             self._SummarizeRelativeTestStats()
         else:
             self._SummarizeTestStats()
-
 
     def _SummarizeTestStats(self):
         """Generate statistics about the overall results."""
@@ -270,7 +267,6 @@ class TextResultStream(FileResultStream):
 
         self._FormatStatistics(format)
 
-        
     def _SummarizeRelativeTestStats(self):
         """Generate statistics showing results relative to expectations."""
 
@@ -298,7 +294,6 @@ class TextResultStream(FileResultStream):
 
         self._FormatStatistics(format)
 
-
     def _FormatStatistics(self, format):
         """Output statistical information.
 
@@ -311,9 +306,9 @@ class TextResultStream(FileResultStream):
         num_tests = self.__num_tests
         unexpected = len(self.__unexpected_test_results)
         expected = num_tests - unexpected
-        values = { "TOTAL" : num_tests,
-                   "EXPECTED" : expected,
-                   "UNEXPECTED" : unexpected }
+        values = {"TOTAL": num_tests,
+                  "EXPECTED": expected,
+                  "UNEXPECTED": unexpected}
         if num_tests:
             values["EXPECTED_PERCENT"] = (100. * expected) / num_tests
         else:
@@ -334,7 +329,6 @@ class TextResultStream(FileResultStream):
 
         self.file.write(format % values)
 
-        
     def _SummarizeResults(self, results):
         """Summarize each of the results.
 
@@ -349,7 +343,6 @@ class TextResultStream(FileResultStream):
             self._DisplayResult(result, self.format)
             if self.format == "batch":
                 self._DisplayAnnotations(result)
-
 
     def _DisplayResult(self, result, format):
         """Display 'result'.
@@ -369,7 +362,7 @@ class TextResultStream(FileResultStream):
             expected_outcome = \
                 self.expected_outcomes.get(id_, Result.PASS)
             if (outcome == Result.PASS
-                and expected_outcome == Result.FAIL):
+                    and expected_outcome == Result.FAIL):
                 self._WriteOutcome(id_, kind, "XPASS")
             elif (outcome == Result.FAIL
                   and expected_outcome == Result.FAIL):
@@ -387,9 +380,8 @@ class TextResultStream(FileResultStream):
             cause = qm.common.html_to_text(cause)
             for l in cause.splitlines():
                 self.file.write("    " + l + "\n")
-            
-        self.file.write('\n')
 
+        self.file.write('\n')
 
     def _DisplayAnnotations(self, result):
         """Display the annotations associated with 'result'.
@@ -412,7 +404,6 @@ class TextResultStream(FileResultStream):
             for l in text.splitlines():
                 self.file.write("      " + l + "\n")
             self.file.write("\n")
-        
 
     def _WriteOutcome(self, name, kind, outcome, expected_outcome=None):
         """Write a line indicating the outcome of a test or resource.
@@ -420,7 +411,7 @@ class TextResultStream(FileResultStream):
         'name' -- The name of the test or resource.
 
         'kind' -- The kind of result being displayed.
-        
+
         'outcome' -- A string giving the outcome.
 
         'expected_outcome' -- If not 'None', the expected outcome."""
@@ -429,14 +420,13 @@ class TextResultStream(FileResultStream):
             name = "Setup " + name
         elif kind == Result.RESOURCE_CLEANUP:
             name = "Cleanup " + name
-        
+
         if expected_outcome:
             self.file.write("  %-46s: %-8s, expected %-8s\n"
                             % (name, outcome, expected_outcome))
         else:
             self.file.write("  %-46s: %-8s\n" % (name, outcome))
 
-            
     def _DisplayHeading(self, heading):
         """Display 'heading'.
 

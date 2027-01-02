@@ -7,7 +7,7 @@
 # Contents:
 #   XML-based test database implementation.
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -34,10 +34,9 @@ from qm.test.suite import *
 # classes
 ########################################################################
 
+
 class TestFileError(RuntimeError):
     """An error in the format or contents of an XML test file."""
-
-
 
 
 class XMLDatabase(ExtensionDatabase):
@@ -50,7 +49,6 @@ class XMLDatabase(ExtensionDatabase):
         # Create an AttachmentStore for this database.
         self.__store = qm.attachment.FileAttachmentStore(path)
 
-
     def _GetTestFromPath(self, test_id, test_path):
         try:
             return self.__LoadItem(test_id, test_path,
@@ -61,7 +59,6 @@ class XMLDatabase(ExtensionDatabase):
                                test_id=test_id,
                                message=str(exception))
             raise TestFileError(message)
-        
 
     def _GetResourceFromPath(self, resource_id, resource_path):
         try:
@@ -73,7 +70,7 @@ class XMLDatabase(ExtensionDatabase):
                                resource_id=resource_id,
                                message=str(exception))
             raise TestFileError(message)
-        
+
     # Helper functions.
 
     def __StoreAttachments(self, item):
@@ -98,7 +95,7 @@ class XMLDatabase(ExtensionDatabase):
                 found = 0
                 for n in new_attachments:
                     if (n.GetStore() == store
-                        and n.GetFileName() == o.GetFileName()):
+                            and n.GetFileName() == o.GetFileName()):
                         found = 1
                         break
                 if not found:
@@ -111,7 +108,6 @@ class XMLDatabase(ExtensionDatabase):
                                                    a.GetFileName())
                 a.Move(store, location)
 
-         
     def __MakeDataFilePath(self, item_id, file_name):
         """Construct the path to an attachment data file.
 
@@ -119,7 +115,7 @@ class XMLDatabase(ExtensionDatabase):
         is part.
 
         'file_name' -- The file name specified for the attachment."""
-        
+
         # Convert the item's containing suite to a path.
         parent_suite_path \
             = os.path.dirname(self._GetPathFromLabel(item_id))
@@ -127,7 +123,7 @@ class XMLDatabase(ExtensionDatabase):
         # the part after the parent_suite_path and the directory
         # name separator character(s).
         abs_len = len(parent_suite_path) + len(os.sep)
-        
+
         # Construct a file name free of suspicious characters.
         base, extension = os.path.splitext(file_name)
         safe_file_name = qm.label.thunk(base) + extension
@@ -152,7 +148,6 @@ class XMLDatabase(ExtensionDatabase):
                 return data_file_path[abs_len:]
             index = index + 1
 
-
     def __LoadItem(self, item_id, path, document_parser):
         """Load an item (a test or resource) from an XML file.
 
@@ -172,7 +167,6 @@ class XMLDatabase(ExtensionDatabase):
 
         return item
 
-
     def __ParseTestDocument(self, test_id, document):
         """Return a test object constructed from a test document.
 
@@ -180,12 +174,12 @@ class XMLDatabase(ExtensionDatabase):
 
         'document' -- A DOM document containing a single test element
         from which the test is constructed."""
-        
+
         # Parse the DOM node.
         test_class, arguments \
             = (qm.extension.parse_dom_element
                (document.documentElement,
-                lambda n : qm.test.base.get_test_class(n, self),
+                lambda n: qm.test.base.get_test_class(n, self),
                 self.__store))
         test_class_name = qm.extension.get_extension_class_name(test_class)
         # For backwards compatibility, look for "prerequisite" elements.
@@ -205,7 +199,6 @@ class XMLDatabase(ExtensionDatabase):
                               test_class_name,
                               arguments)
         return test
-        
 
     def __ParseResourceDocument(self, resource_id, document):
         """Return a resource object constructed from a resource document.
@@ -219,7 +212,7 @@ class XMLDatabase(ExtensionDatabase):
         resource_class, arguments \
             = (qm.extension.parse_dom_element
                (document.documentElement,
-                lambda n : qm.test.base.get_resource_class(n, self)))
+                lambda n: qm.test.base.get_resource_class(n, self)))
         resource_class_name \
             = qm.extension.get_extension_class_name(resource_class)
         # Construct a descriptor for it.
@@ -228,7 +221,6 @@ class XMLDatabase(ExtensionDatabase):
                                       resource_class_name,
                                       arguments)
         return resource
-    
 
     def _GetSuiteFromPath(self, suite_id, path):
         """Load the test suite file at 'path' with suite ID 'suite_id'.
@@ -251,14 +243,14 @@ class XMLDatabase(ExtensionDatabase):
             suite_ids = qm.xmlutil.get_child_texts(suite, "suite_id")
             # Make sure they're all valid.
             for id_ in test_ids + suite_ids:
-                if not self.IsValidLabel(id_, is_component = 0):
+                if not self.IsValidLabel(id_, is_component=0):
                     raise RuntimeError(qm.error("invalid id", id=id_))
             # Construct the suite.
-            return ExplicitSuite({ "is_implicit" : "false",
-                                   "test_ids" : test_ids,
-                                   "suite_ids" : suite_ids },
-                                 **{ ExplicitSuite.EXTRA_ID : suite_id,
-                                     ExplicitSuite.EXTRA_DATABASE : self })
+            return ExplicitSuite({"is_implicit": "false",
+                                  "test_ids": test_ids,
+                                  "suite_ids": suite_ids},
+                                 **{ExplicitSuite.EXTRA_ID: suite_id,
+                                     ExplicitSuite.EXTRA_DATABASE: self})
         else:
             # Load the extension.
             extension_class, arguments = \
@@ -267,10 +259,9 @@ class XMLDatabase(ExtensionDatabase):
                     lambda n: get_extension_class(n, "suite", self),
                     self.GetAttachmentStore())
             # Construct the actual instance.
-            extras = { extension_class.EXTRA_ID : suite_id,
-                       extension_class.EXTRA_DATABASE : self }
+            extras = {extension_class.EXTRA_ID: suite_id,
+                      extension_class.EXTRA_DATABASE: self}
             return extension_class(arguments, **extras)
-
 
     def WriteExtension(self, id, extension):
 
@@ -284,8 +275,7 @@ class XMLDatabase(ExtensionDatabase):
         if not os.path.isdir(containing_directory):
             os.makedirs(containing_directory)
         extension.Write(open(path, "w"))
-        
-                 
+
     def GetAttachmentStore(self):
         """Returns the 'AttachmentStore' associated with the database.
 
@@ -293,7 +283,6 @@ class XMLDatabase(ExtensionDatabase):
         associated with tests and resources in this database."""
 
         return self.__store
-
 
     def _Trace(self, message,):
         """Write a trace 'message'.

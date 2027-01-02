@@ -19,21 +19,25 @@ def reset_config_variables(config_file, **vars):
 
     script = open(config_file, 'r').read()
     for v in vars:
-        script, found = re.subn('%s=.*'%v,'%s=%s'%(v, repr(vars[v])), script)
-        if not found: script += '%s=%s'%(v, repr(vars[v]))
+        script, found = re.subn('%s=.*' % v, '%s=%s' %
+                                (v, repr(vars[v])), script)
+        if not found:
+            script += '%s=%s' % (v, repr(vars[v]))
     open(config_file, 'w').write(script)
 
 
 def install():
     print('Adjusting configuration parameters...')
-    site_packages = join(sysconfig.get_config_var('BINLIBDEST'), 'site-packages')
+    site_packages = join(sysconfig.get_config_var(
+        'BINLIBDEST'), 'site-packages')
     config_file = join(site_packages, 'qm', 'config.py')
     prefix = sysconfig.get_config_var('prefix')
     version = sys.version_info[:2]
-    extension_path = join('share', 'qmtest', 'site-extensions-%d.%d'%version)
+    extension_path = join('share', 'qmtest', 'site-extensions-%d.%d' % version)
     reset_config_variables(config_file,
                            prefix=prefix, extension_path=extension_path)
     print('Done.')
+
 
 def remove():
     pass

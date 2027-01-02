@@ -7,7 +7,7 @@
 # Contents:
 #   SSHHost, RSHHost
 #
-# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -27,53 +27,52 @@ from qm.host import Host
 # Classes
 #######################################################################
 
+
 class SSHHost(Host):
     """An 'SSHHost' is accessible via 'ssh' or a similar program."""
 
-    # If not empty, the name of the remote host. 
+    # If not empty, the name of the remote host.
     host_name = TextField()
     # The path to "ssh".
     ssh_program = TextField(
-        default_value = "ssh",
-        description = """The path to the remote shell program."""
-        )
-    # Any arguments that must be provided to "ssh". 
+        default_value="ssh",
+        description="""The path to the remote shell program."""
+    )
+    # Any arguments that must be provided to "ssh".
     ssh_args = SetField(
-        TextField(description =
-                  """The arguments to the remote shell program."""))
+        TextField(description="""The arguments to the remote shell program."""))
     # The path to "scp".
     scp_program = TextField(
-        default_value = "scp",
-        description = """The path to the remote copy program."""
-        )
+        default_value="scp",
+        description="""The path to the remote copy program."""
+    )
     # Any arguments that must be provided to "scp".
     scp_args = SetField(
-        TextField(description =
-                  """The arguments to the remote copy program."""))
+        TextField(description="""The arguments to the remote copy program."""))
     # The default directory on the remote system.
     default_dir = TextField(
-        description = """The default directory on the remote system."""
-        )
+        description="""The default directory on the remote system."""
+    )
 
     nfs_dir = TextField(
-        description = """The default directory, as seen from the local host.
+        description="""The default directory, as seen from the local host.
     
         If not empty, 'nfs_dir' is a directory on the local machine
         that is equivalent to the default directory on the remote
         machine.  In that case, files will be copied to and from this
         directory on the local machine, rather than by using
         'scp'."""
-        )
+    )
 
     user_name = TextField(
-        description = """The user name on the remote host.
+        description="""The user name on the remote host.
 
         If not empty, the user name that should be used when
         connecting to the remote host."""
-        )
-    
-    def Run(self, path, arguments, environment = None, timeout = -1,
-            relative = False):
+    )
+
+    def Run(self, path, arguments, environment=None, timeout=-1,
+            relative=False):
 
         default_dir = self.default_dir
         if not default_dir:
@@ -88,15 +87,14 @@ class SSHHost(Host):
                                                    environment)
         return super().Run(path, arguments, None, timeout)
 
-
-    def UploadFile(self, local_file, remote_file = None):
+    def UploadFile(self, local_file, remote_file=None):
 
         if remote_file is None:
             remote_file = os.path.basename(local_file)
         if self.nfs_dir:
             remote_file = os.path.join(self.nfs_dir, remote_file)
             super().UploadFile(local_file, remote_file)
-        else:    
+        else:
             if self.default_dir:
                 remote_file = os.path.join(self.default_dir, remote_file)
             command = self._FormSCPCommandLine(True, local_file,
@@ -106,11 +104,10 @@ class SSHHost(Host):
             if ((sys.platform != "win32"
                  and (not os.WIFEXITED(status)
                       or os.WEXITSTATUS(status) != 0))
-                or (sys.platform == "win32" and status != 0)):
+                    or (sys.platform == "win32" and status != 0)):
                 raise qm.common.QMException("could not upload file")
-        
 
-    def DownloadFile(self, remote_file, local_file = None):
+    def DownloadFile(self, remote_file, local_file=None):
 
         if local_file is None:
             local_file = os.path.basename(remote_file)
@@ -125,20 +122,18 @@ class SSHHost(Host):
             executable = self.Executable()
             executable.Run(command)
 
-
     def DeleteFile(self, remote_file):
 
         if self.default_dir:
             remote_file = os.path.join(self.default_dir, remote_file)
         return self.Run("rm", [remote_file])
 
-        
-    def _FormSSHCommandLine(self, path, arguments, environment = None):
+    def _FormSSHCommandLine(self, path, arguments, environment=None):
         """Form the 'ssh' command line.
 
         'path' -- The remote command, in the same format expected by
         'Run'. 
-        
+
         'arguments' -- The arguments to the remote command.
 
         'environment' -- As for 'Run'.
@@ -158,7 +153,6 @@ class SSHHost(Host):
         command += arguments
 
         return self.ssh_program, command
-
 
     def _FormSCPCommandLine(self, upload, local_file, remote_file):
         """Form the 'scp' command line.
@@ -184,8 +178,7 @@ class SSHHost(Host):
         else:
             command += [remote_file, local_file]
 
-        return command    
-
+        return command
 
 
 class RSHHost(SSHHost):
@@ -198,20 +191,20 @@ class RSHHost(SSHHost):
 
     # Override the default values.
     ssh_program = TextField(
-        default_value = "rsh",
-        description = """The path to the remote shell program."""
-        )
+        default_value="rsh",
+        description="""The path to the remote shell program."""
+    )
     scp_program = TextField(
-        default_value = "rcp",
-        description = """The path to the remote copy program."""
-        )
+        default_value="rcp",
+        description="""The path to the remote copy program."""
+    )
 
-    def Run(self, path, arguments, environment = None, timeout = -1):
+    def Run(self, path, arguments, environment=None, timeout=-1):
 
         status, output = \
-                super().Run(path, arguments,
-                                         environment, timeout)
+            super().Run(path, arguments,
+                        environment, timeout)
         # The exit status of 'rsh' is not the exit status of the
         # remote program.  The exit status of the remote program is
-        # unavailable. 
+        # unavailable.
         return (None, output)

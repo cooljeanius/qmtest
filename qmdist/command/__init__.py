@@ -31,7 +31,7 @@ def get_relative_path(dir1, dir2):
     'dir1' -- The path to a directory.
 
     'dir2' -- The path to a directory.
-    
+
     returns -- The relative path from 'dir1' to 'dir2'."""
 
     dir1 = os.path.abspath(dir1)
@@ -59,7 +59,8 @@ def reset_config_variables(config_file, **vars):
     for v in vars:
         script, found = re.subn('%s=.*' % v, '%s=%s' % (v, repr(vars[v])),
                                 script)
-        if not found: script += '%s=%s' % (v, repr(vars[v]))
+        if not found:
+            script += '%s=%s' % (v, repr(vars[v]))
     c = open(config_file, 'w')
     c.write(script)
     c.close()

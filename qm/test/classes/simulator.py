@@ -7,7 +7,7 @@
 # Contents:
 #   Simulator
 #
-# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -23,6 +23,7 @@ from .local_host import LocalHost
 # Classes
 #######################################################################
 
+
 class Simulator(LocalHost):
     """A 'Simulator' is a semi-hosted simulation environment.
 
@@ -30,14 +31,14 @@ class Simulator(LocalHost):
     simulator is used to execute programs."""
 
     simulator = TextField(
-        description = """The simulation program."""
-        )
+        description="""The simulation program."""
+    )
 
     # Any arguments that must be provided to the simulator.
     simulator_args = SetField(
-        TextField(description = """Arguments to the simulation program."""))
-    
-    def Run(self, path, arguments, environment = None, timeout = -1):
+        TextField(description="""Arguments to the simulation program."""))
+
+    def Run(self, path, arguments, environment=None, timeout=-1):
 
         arguments = self.simulator_args + [path] + arguments
         return super(Simulator, self.Run(self.simulator,

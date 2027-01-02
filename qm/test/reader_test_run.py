@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest ReaderTestRun class.
 #
-# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -23,6 +23,7 @@ from qm.test.test_run import TestRun
 ########################################################################
 # Classes
 ########################################################################
+
 
 class ReaderTestRun(TestRun):
     """A 'ReaderTestRun' reads its results using a 'ResultReader'.
@@ -47,29 +48,22 @@ class ReaderTestRun(TestRun):
         # Read the annotations.
         self.__annotations = reader.GetAnnotations()
 
-
-    def GetResult(self, id, kind = Result.TEST):
+    def GetResult(self, id, kind=Result.TEST):
 
         return self.__results[kind].get(id)
-
 
     def GetAnnotation(self, key):
 
         return self.__annotations.get(key)
-        
 
     def GetAnnotations(self):
 
         return self.__annotations
 
-
-    def GetAllResults(self, directory = "", kind = Result.TEST):
+    def GetAllResults(self, directory="", kind=Result.TEST):
 
         if directory == "":
             return list(self.__results[kind].values())
         else:
             return [self.__results[kind][id] for id in self.__results[kind]
                     if id.startswith(directory)]
-
-    
-

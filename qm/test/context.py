@@ -7,7 +7,7 @@
 # Contents:
 #   QMTest Context class
 #
-# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2001, 2002, 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -24,10 +24,11 @@ import qm.common
 # Classes
 ########################################################################
 
+
 class ContextException(qm.common.QMException):
     """A 'ContextException' indicates an invalid context variable."""
 
-    def __init__(self, key, msg = "missing context variable"):
+    def __init__(self, key, msg="missing context variable"):
         """Construct a new 'ContextException'.
 
         'key' -- A string giving the context key for which no valid
@@ -36,12 +37,11 @@ class ContextException(qm.common.QMException):
         'msg' -- A diagnostic identifier explaining the problem.  The
         message string may contain a fill-in for the key."""
 
-        msg = qm.error(msg, key = key)
+        msg = qm.error(msg, key=key)
         qm.common.QMException.__init__(self, msg)
         self.key = key
 
-        
-    
+
 class ContextWrapper:
     """Do-nothing class to preserve pickle compatability.
 
@@ -50,8 +50,6 @@ class ContextWrapper:
     'Result's.  Because of how pickles work, this means that the only way
     to unpickle these old 'Result's is to have a do-nothing placeholder
     class that can be instantiated and then thrown away."""
-
-
 
 
 class Context(dict):
@@ -72,7 +70,7 @@ class Context(dict):
 
     A 'Context' object is effectively a mapping object whose keys must
     be labels and values must be strings."""
-    
+
     TARGET_CONTEXT_PROPERTY = "qmtest.target"
     """The context variable giving the name of the current target."""
 
@@ -90,7 +88,7 @@ class Context(dict):
 
     This value of this context variable will be the string giving the
     name of the of the test or resource that is presently executing."""
-    
+
     TMPDIR_CONTEXT_PROPERTY = "qmtest.tmpdir"
     """A context property whose value is a string giving the path to a
     temporary directory.  This directory will be used only by the
@@ -103,7 +101,7 @@ class Context(dict):
     __safe_for_unpickling__ = 1
     """Required to unpickle new-style classes under Python 2.2."""
 
-    def __init__(self, context = None):
+    def __init__(self, context=None):
         """Construct a new context.
 
         'context' -- If not 'None', the existing 'Context' being
@@ -112,7 +110,7 @@ class Context(dict):
         super().__init__()
 
         self.__context = context
-        
+
         # Stuff everything in the RC configuration into the context.
         options = qm.rc.GetOptions()
         for option in options:
@@ -120,8 +118,7 @@ class Context(dict):
             assert value is not None
             self[option] = value
 
-
-    def GetDerivedValue(self, klass, variable, default = None):
+    def GetDerivedValue(self, klass, variable, default=None):
         """Return the value for 'variable' in scope 'klass'.
         Scopes are nested with '.', and inner variables hide
         outer variables of the same name. Thus, looking up the
@@ -139,7 +136,6 @@ class Context(dict):
 
         'default' -- Default value."""
 
-
         while True:
 
             if klass:
@@ -155,8 +151,7 @@ class Context(dict):
             else:
                 klass = klass[0:klass.rfind('.')]
 
-
-    def GetBoolean(self, key, default = None):
+    def GetBoolean(self, key, default=None):
         """Return the boolean value associated with 'key'.
 
         'key' -- A string.
@@ -186,9 +181,8 @@ class Context(dict):
             return qm.common.parse_boolean(valstr)
         except ValueError:
             raise ContextException(key, "invalid boolean context var")
-        
 
-    def GetStringList(self, key, default = None):
+    def GetStringList(self, key, default=None):
         """Return the list of strings associated with 'key'.
 
         'key' -- A string.
@@ -204,7 +198,7 @@ class Context(dict):
         exception is raised.  If the value is a string, but does not
         correspond to a string list, an exception is raised.
         """
-        
+
         valstr = self.get(key)
         if valstr is None:
             if default is None:
@@ -217,7 +211,6 @@ class Context(dict):
         except ValueError:
             raise ContextException(key, "invalid string list context var")
 
-
     def GetTemporaryDirectory(self):
         """Return the path to the a temporary directory.
 
@@ -225,10 +218,9 @@ class Context(dict):
         'Runnable' object may make free use of this temporary
         directory; no other 'Runnable's will use the same directory at
         the same time."""
-        
+
         return self[self.TMPDIR_CONTEXT_PROPERTY]
 
-    
     def Read(self, file_name):
         """Read the context file 'file_name'.
 
@@ -245,7 +237,8 @@ class Context(dict):
             try:
                 file = open(file_name, "r")
             except:
-                raise qm.cmdline.CommandError(qm.error("could not read file", path=file_name))
+                raise qm.cmdline.CommandError(
+                    qm.error("could not read file", path=file_name))
         # Read the assignments.
         assignments = qm.common.read_assignments(file)
         # Add them to the context.
@@ -258,7 +251,6 @@ class Context(dict):
                 # raise a 'CommandError' instead.
                 raise qm.cmdline.CommandError(msg)
 
-    
     # Methods to simulate a map object.
 
     def __contains__(self, key):
@@ -270,21 +262,18 @@ class Context(dict):
             return self.__context.__contains__(key)
 
         return 0
-        
 
-    def get(self, key, default = None):
+    def get(self, key, default=None):
 
         if key in self:
             return self[key]
 
         return default
-    
 
     def has_key(self, key):
 
         return key in self
 
-    
     def __getitem__(self, key):
         try:
             return super().__getitem__(key)
@@ -295,7 +284,6 @@ class Context(dict):
                 return self.__context[key]
             except KeyError:
                 raise ContextException(key)
-
 
     def items(self):
 
@@ -310,7 +298,6 @@ class Context(dict):
             unified_dict.update(self)
             return list(unified_dict.items())
 
-
     # Helper methods.
 
     def GetAddedProperties(self):
@@ -321,8 +308,7 @@ class Context(dict):
 
         if self.__context is None:
             return {}
-        
+
         added = self.__context.GetAddedProperties()
         added.update(self)
         return added
-

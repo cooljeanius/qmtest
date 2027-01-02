@@ -36,7 +36,6 @@ else:
     # Classes
     ########################################################################
 
-
     class build_scripts(base):
         """Build scripts required for installation. Extend the default
         build_scripts command as that ommitted to make the scripts executable."""
