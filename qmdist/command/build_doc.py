@@ -7,7 +7,7 @@
 # Contents:
 #   command to build documentation as an extension to distutils
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -33,17 +33,18 @@ class build_html_tutorial(build.build):
 
         tempdir = os.path.abspath(os.path.join(self.build_temp, 'doc'))
         srcdir = os.getcwd()
-        source_files = [os.path.abspath(p)
-                        for p in ['doc/tutorial.xml',
-                                  'doc/concepts.xml',
-                                  'doc/cli_reference.xml',
-                                  'doc/customizing.xml',
-                                  'doc/extending.xml']]
+        source_files = [
+            os.path.abspath(p) for p in [
+                'doc/tutorial.xml', 'doc/concepts.xml',
+                'doc/cli_reference.xml', 'doc/customizing.xml',
+                'doc/extending.xml'
+            ]
+        ]
 
         # Look for programs and supporting libraries required to build
         # DocBook documentation.
         xsltproc = find_executable('xsltproc')
-        
+
         if not xsltproc:
             self.warn("could not find xsltproc in PATH")
             self.warn("cannot build html tutorial")
@@ -56,10 +57,10 @@ class build_html_tutorial(build.build):
             self.announce("building html tutorial")
             if os.path.isdir('html/tutorial'): remove_tree('html/tutorial')
             self.mkpath('tutorial/html')
-            cmd = xsltproc.split() + ['--novalid', '--xinclude',
-                                      '-o', 'html/tutorial/',
-                                      srcdir + '/doc/html.xsl',
-                                      srcdir + '/doc/tutorial.xml']
+            cmd = xsltproc.split() + [
+                '--novalid', '--xinclude', '-o', 'html/tutorial/',
+                srcdir + '/doc/html.xsl', srcdir + '/doc/tutorial.xml'
+            ]
             self.announce(' '.join(cmd))
             spawn(cmd)
             copy_file(srcdir + '/doc/cs.css', 'html/tutorial/cs.css')
@@ -81,12 +82,13 @@ class build_pdf_tutorial(build.build):
 
         tempdir = os.path.abspath(os.path.join(self.build_temp, 'doc'))
         srcdir = os.getcwd()
-        source_files = [os.path.abspath(p)
-                        for p in ['doc/tutorial.xml',
-                                  'doc/concepts.xml',
-                                  'doc/cli_reference.xml',
-                                  'doc/customizing.xml',
-                                  'doc/extending.xml']]
+        source_files = [
+            os.path.abspath(p) for p in [
+                'doc/tutorial.xml', 'doc/concepts.xml',
+                'doc/cli_reference.xml', 'doc/customizing.xml',
+                'doc/extending.xml'
+            ]
+        ]
 
         # Look for programs and supporting libraries required to build
         # DocBook documentation.
@@ -94,7 +96,7 @@ class build_pdf_tutorial(build.build):
         foproc = None
         xep = False
         fop = False
-        
+
         if not xsltproc:
             self.warn("could not find xsltproc in PATH")
             self.warn("cannot build tutorial")
@@ -120,20 +122,22 @@ class build_pdf_tutorial(build.build):
         if newer_group(source_files, 'print/tutorial.pdf'):
             self.announce("building pdf tutorial")
             self.mkpath('print')
-            cmd = xsltproc.split() + ['--novalid', '--xinclude',
-                                      '-o', 'print/tutorial.fo',
-                                      srcdir + '/doc/fo.xsl',
-                                      srcdir + '/doc/tutorial.xml']
+            cmd = xsltproc.split() + [
+                '--novalid', '--xinclude', '-o', 'print/tutorial.fo',
+                srcdir + '/doc/fo.xsl', srcdir + '/doc/tutorial.xml'
+            ]
             self.announce(' '.join(cmd))
             spawn(cmd)
             if xep:
                 cmd = foproc.split() + ['print/tutorial.fo']
             elif fop:
-                cmd = foproc.split() + ['print/tutorial.fo',
-                                        'print/tutorial.pdf']
+                cmd = foproc.split() + [
+                    'print/tutorial.fo', 'print/tutorial.pdf'
+                ]
             else:
-                cmd = foproc.split() + ['-o', 'print/tutorial.pdf',
-                                        'print/tutorial.fo']
+                cmd = foproc.split() + [
+                    '-o', 'print/tutorial.pdf', 'print/tutorial.fo'
+                ]
             self.announce(' '.join(cmd))
             spawn(cmd)
             self.mkpath(srcdir + '/share/doc/qmtest/print')
@@ -144,16 +148,13 @@ class build_pdf_tutorial(build.build):
         os.chdir(srcdir)
 
 
-
 class build_ref_manual(build.build):
     """Defines the procedure to build API reference manual."""
 
     description = "build API reference manual"
 
-    user_options = [
-        ("generator=", None, "name of the doc generator to use"),
-        ("args=", None, "options to pass to the generator")
-        ]
+    user_options = [("generator=", None, "name of the doc generator to use"),
+                    ("args=", None, "options to pass to the generator")]
 
     def initialize_options(self):
 
@@ -161,7 +162,6 @@ class build_ref_manual(build.build):
         self.args = None
         build.build.initialize_options(self)
 
-        
     def run(self):
         """Run this command, i.e. do the actual document generation."""
 
@@ -208,10 +208,12 @@ class build_man_page(build.build):
         man_dir = 'share/man/man1'
         self.mkpath(man_dir)
 
-        command = [help2man, '-N', '-n',
-                   'QMTest is an automated software test execution tool.']
-      
-        output = '%s/qmtest.1'%man_dir
+        command = [
+            help2man, '-N', '-n',
+            'QMTest is an automated software test execution tool.'
+        ]
+
+        output = '%s/qmtest.1' % man_dir
         command += ['-o', output, 'scripts/qmtest']
         spawn(command)
         if gzip:
@@ -236,14 +238,16 @@ class build_doc(build.build):
         ("no-ref-manual", None, "do not generate reference manual"),
         ("man-page", None, "generate man page"),
         ("no-man-page", None, "do not generate man page"),
-        ]
+    ]
 
-    boolean_options = [ "html", "pdf", "ref-manual", "man-page"]
-    negative_opt = { "no-html" : "html",
-                     "no-pdf" : "pdf",
-                     "no-ref-manual" : "ref-manual",
-                     "no-man-page" : "man-page"}
-    
+    boolean_options = ["html", "pdf", "ref-manual", "man-page"]
+    negative_opt = {
+        "no-html": "html",
+        "no-pdf": "pdf",
+        "no-ref-manual": "ref-manual",
+        "no-man-page": "man-page"
+    }
+
     def initialize_options(self):
 
         self.html = True
@@ -252,17 +256,15 @@ class build_doc(build.build):
         self.man_page = True
         build.build.initialize_options(self)
 
-        
     def run(self):
         """Run this command, i.e. do the actual document generation."""
-
 
         tempdir = os.path.abspath(os.path.join(self.build_temp, 'doc'))
         srcdir = os.getcwd()
 
         self.mkpath(tempdir)
 
-        # 
+        #
         # Write the version to a file so the tutorial can refer to it.  This
         # file contains exactly the version number -- there must be no
         # trailing newline, for example.
@@ -272,14 +274,20 @@ class build_doc(build.build):
         f.write(self.distribution.get_version())
         f.close()
 
-        for c in self.get_sub_commands(): 
+        for c in self.get_sub_commands():
             self.run_command(c)
 
+    def build_html_tutorial(self):
+        return self.html
 
-    def build_html_tutorial(self) : return self.html
-    def build_pdf_tutorial(self) : return self.pdf
-    def build_ref_manual(self) : return self.ref_manual
-    def build_man_page(self) : return self.man_page
+    def build_pdf_tutorial(self):
+        return self.pdf
+
+    def build_ref_manual(self):
+        return self.ref_manual
+
+    def build_man_page(self):
+        return self.man_page
 
     sub_commands = [('build_html_tutorial', build_html_tutorial),
                     ('build_pdf_tutorial', build_pdf_tutorial),

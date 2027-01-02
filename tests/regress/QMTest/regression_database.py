@@ -7,12 +7,12 @@
 # Contents:
 #   QMTest regression database class.
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
 ########################################################################
-# Imports 
+# Imports
 ########################################################################
 
 import os
@@ -22,6 +22,7 @@ from qm.test.database import *
 ########################################################################
 # Classes
 ########################################################################
+
 
 class RegressionDatabase(Database):
     """Database storing regression tests for QMTest.
@@ -38,7 +39,6 @@ class RegressionDatabase(Database):
         arguments["modifiable"] = "false"
         Database.__init__(self, path, arguments)
 
-        
     def GetTest(self, test_id):
 
         path = os.path.join(self.GetPath(), test_id)
@@ -46,10 +46,9 @@ class RegressionDatabase(Database):
             raise NoSuchTestError
 
         return TestDescriptor(self, test_id, 'selftest.RegTest',
-                              { 'path' : path })
+                              {'path': path})
 
-        
-    def GetIds(self, kind, directory = "", scan_subdirs = 1):
+    def GetIds(self, kind, directory="", scan_subdirs=1):
 
         assert directory == ""
 
@@ -62,4 +61,3 @@ class RegressionDatabase(Database):
                     ids.append(entry)
 
         return ids
-    

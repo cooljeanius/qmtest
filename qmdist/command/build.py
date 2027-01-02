@@ -7,7 +7,7 @@
 # Contents:
 #   Command to create the build files.
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -24,6 +24,7 @@ from os.path import join
 # Classes
 ########################################################################
 
+
 class build(base):
     """Build files required for installation."""
 
@@ -32,7 +33,6 @@ class build(base):
         # Do the default actions.
         base.run(self)
         # Copy the classes.qmc file.
-        self.copy_file(join ("qm", "test", "classes", "classes.qmc"),
-                       join(self.build_lib, "qm", "test", "classes",
-                            "classes.qmc"))
-                                
+        self.copy_file(
+            join("qm", "test", "classes", "classes.qmc"),
+            join(self.build_lib, "qm", "test", "classes", "classes.qmc"))

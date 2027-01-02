@@ -27,51 +27,50 @@ from qm.test.test import *
 # classes
 ########################################################################
 
+
 class ResultsFileTest(Test):
     """A 'ResultsFileTest' tests that QMTest can load a results file.
     """
 
     arguments = [
         qm.fields.TextField(
-            name        = "results_file",
-            title       = "Path to results file.",
-            verbatim    = "true",
-            multiline   = "false",
-            description = """The pathname of the results file."""
-            ),
+            name="results_file",
+            title="Path to results file.",
+            verbatim="true",
+            multiline="false",
+            description="""The pathname of the results file."""),
         qm.fields.TextField(
-            name        = "tdb",
-            title       = "Path to test database.",
-            verbatim    = "true",
-            multiline   = "false",
-            description = """The pathname of the test database file.
+            name="tdb",
+            title="Path to test database.",
+            verbatim="true",
+            multiline="false",
+            description="""The pathname of the test database file.
 
             All tests in this database will be run, and the outcomes
-            compared to those stored in the results file."""
-            ),
-        ]
+            compared to those stored in the results file."""),
+    ]
 
     def Run(self, context, result):
 
         # Sanity check the arguments.
         assert os.path.isfile(self.results_file)
         assert os.path.isdir(self.tdb)
-        
+
         # The QMTest binary to test is specified as a context variable.
         qmtest = context['qmtest_path']
 
-        argv = (qmtest, "-D", self.tdb,
-                "run", "-O", self.results_file, "--no-output")
+        argv = (qmtest, "-D", self.tdb, "run", "-O", self.results_file,
+                "--no-output")
 
         e = qm.executable.RedirectedExecutable()
         status = e.Run(argv)
 
         result.Annotate({
-            "selftest.RegTest.cmdline"  : ' '.join(argv),
-            "selftest.RegTest.exitcode" : ("%d" % status),
-            "selftest.RegTest.stdout"   : result.Quote(e.stdout),
-            "selftest.RegTest.stderr"   : result.Quote(e.stderr),
-            })
+            "selftest.RegTest.cmdline": ' '.join(argv),
+            "selftest.RegTest.exitcode": ("%d" % status),
+            "selftest.RegTest.stdout": result.Quote(e.stdout),
+            "selftest.RegTest.stderr": result.Quote(e.stderr),
+        })
 
         if e.stderr != '':
             # Printing anything to stderr is a failure.
@@ -82,4 +81,3 @@ class ResultsFileTest(Test):
             # an unsuccessful exit, and we want to pick the more specific
             # failure cause.
             result.Fail("Child process exited unsuccessfully")
-        

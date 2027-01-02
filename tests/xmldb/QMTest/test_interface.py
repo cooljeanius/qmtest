@@ -7,7 +7,7 @@
 # Contents:
 #   TestInterface test class.
 #
-# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -15,13 +15,13 @@
 # Imports
 ########################################################################
 
-
 from qm.test.database import Database
 from qm.test.test import Test
 
 ########################################################################
 # Classes
 ########################################################################
+
 
 class TestInterface(Test):
     """A 'TestInterface' test tests the interface of the 'Test' class.
@@ -37,7 +37,6 @@ class TestInterface(Test):
         # the constructor take place.
         Test.__init__(self, arguments, **extras)
 
-
     def Run(self, context, result):
 
         try:
@@ -46,4 +45,4 @@ class TestInterface(Test):
             if not isinstance(self.GetDatabase(), Database):
                 result.Fail("GetDatabase() did not return a Database.")
         except:
-            result.NoteException(outcome = Result.FAIL)
+            result.NoteException(outcome=Result.FAIL)

@@ -7,7 +7,7 @@
 # Contents:
 #   Command to build the scripts.
 #
-# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2005 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -22,19 +22,20 @@ import sys
 
 # The workaround is only needed on posix systems for
 # python version < 2.3.
-if os.name != 'posix' or sys.version_info[:2] > (2,2):
+if os.name != 'posix' or sys.version_info[:2] > (2, 2):
 
     # The original command is good enough.
     from distutils.command.build_scripts import build_scripts
 
 else:
-    
+
     from distutils.command.build_scripts import build_scripts as base
     from stat import ST_MODE
 
     ########################################################################
     # Classes
     ########################################################################
+
 
     class build_scripts(base):
         """Build scripts required for installation. Extend the default
@@ -50,11 +51,11 @@ else:
                 script = os.path.join(self.build_dir, os.path.basename(s))
 
                 if self.dry_run:
-                    self.announce("changing mode of %s"%script)
+                    self.announce("changing mode of %s" % script)
                 else:
                     oldmode = os.stat(script)[ST_MODE] & int('7777', 8)
                     newmode = (oldmode | int('555', 8)) & int('7777', 8)
                     if newmode != oldmode:
-                        self.announce("changing mode of %s from %o to %o"%(script, oldmode, newmode)),
+                        self.announce("changing mode of %s from %o to %o" %
+                                      (script, oldmode, newmode)),
                         os.chmod(script, newmode)
-

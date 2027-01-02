@@ -9,7 +9,7 @@
 # Contents:
 #   Script to set up a PostgreSQL results database.
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -28,7 +28,7 @@ import pgdb
 ########################################################################
 
 if len(sys.argv) != 2:
-    print("Usage: %s <database_name>" % (sys.argv[0],))
+    print("Usage: %s <database_name>" % (sys.argv[0], ))
     sys.exit(1)
 
 dbname = sys.argv[1]
@@ -63,7 +63,7 @@ cursor.execute("""
         PRIMARY KEY (run_id, key)
     )
     """)
-        
+
 cursor.execute("""
     CREATE TABLE results (
         run_id INT NOT NULL,

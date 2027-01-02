@@ -5,11 +5,13 @@ from qm.test.command_thread import CommandThread
 
 
 class Descriptor:
+
     def GetId(self):
         return "example"
 
 
 class RecordingThread(CommandThread):
+
     def __init__(self, target):
         CommandThread.__init__(self, target)
         self.events = []
@@ -21,10 +23,11 @@ class RecordingThread(CommandThread):
         self.events.append(("run", descriptor, context))
 
     def _Stop(self):
-        self.events.append(("stop",))
+        self.events.append(("stop", ))
 
 
 class CommandThreadTests(unittest.TestCase):
+
     def test_stop_without_pending_commands(self):
         thread = RecordingThread(None)
         # A daemon thread and bounded join keep a broken stop from hanging tests.
@@ -33,7 +36,7 @@ class CommandThreadTests(unittest.TestCase):
         thread.Stop()
         thread.join(2)
         self.assertFalse(thread.is_alive())
-        self.assertEqual(thread.events, [("stop",)])
+        self.assertEqual(thread.events, [("stop", )])
 
     def test_dispatches_queued_tests_before_stopping(self):
         target = object()
@@ -47,8 +50,8 @@ class CommandThreadTests(unittest.TestCase):
         thread.start()
         thread.join(2)
         self.assertFalse(thread.is_alive())
-        self.assertEqual(thread.events,
-                         [("run", descriptor, context), ("stop",)])
+        self.assertEqual(thread.events, [("run", descriptor, context),
+                                         ("stop", )])
 
 
 if __name__ == "__main__":

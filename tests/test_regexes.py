@@ -24,8 +24,9 @@ def load_patterns():
                         "DT_String.py")
     with open(path) as source:
         tree = ast.parse(source.read(), filename=path)
-    string_class = next(node for node in tree.body
-                        if isinstance(node, ast.ClassDef) and node.name == "String")
+    string_class = next(
+        node for node in tree.body
+        if isinstance(node, ast.ClassDef) and node.name == "String")
     tagre = next(node for node in string_class.body
                  if isinstance(node, ast.FunctionDef) and node.name == "tagre")
     module = ast.Module(body=[tagre], type_ignores=[])
@@ -35,6 +36,7 @@ def load_patterns():
 
 
 class RegexTests(unittest.TestCase):
+
     @classmethod
     def setUpClass(cls):
         cls.structured, cls.sequence, cls.tag = load_patterns()
@@ -64,26 +66,26 @@ class RegexTests(unittest.TestCase):
             ("12.item", None),
         ]:
             match = self.sequence.match(text)
-            self.assertEqual((match.group(0), match.group(1))
-                             if match else None, expected, text)
+            self.assertEqual(
+                (match.group(0), match.group(1)) if match else None, expected,
+                text)
 
     def test_template_tags(self):
         for text, expected in [
             ('%(name)s', ('%(name)s', 'name', None, 's')),
             ('%(name)12.2d', ('%(name)12.2d', 'name', None, '12.2d')),
             ('%(name).2f', ('%(name).2f', 'name', None, '.2f')),
-            ('%(if expr="a)b" other=1)[', (
-                '%(if expr="a)b" other=1)[', 'if',
-                'expr="a)b" other=1', '[')),
-            ('%(if  "abc")[', (
-                '%(if  "abc")[', 'if', ' "abc"', '[')),
+            ('%(if expr="a)b" other=1)[', ('%(if expr="a)b" other=1)[', 'if',
+                                           'expr="a)b" other=1', '[')),
+            ('%(if  "abc")[', ('%(if  "abc")[', 'if', ' "abc"', '[')),
             ('%(name )!', ('%(name )!', 'name', '', '!')),
             ('%(if "abc")[', None),
             ('%(if x="abc)[', None),
         ]:
             match = self.tag.search(text)
-            self.assertEqual(match.group(0, "name", "args", "fmt")
-                             if match else None, expected, text)
+            self.assertEqual(
+                match.group(0, "name", "args", "fmt") if match else None,
+                expected, text)
 
     def test_template_parser_integration(self):
         from qm.common import html_to_text, load_module, wrap_lines
@@ -94,12 +96,11 @@ class RegexTests(unittest.TestCase):
             expr_globals,
         )
 
-        self.assertEqual(String("hello %(name)s")(name="world"),
-                         "hello world")
-        self.assertEqual(HTML("hello <dtml-var name>")(name="world"),
-                         "hello world")
-        self.assertEqual(HTML("<dtml-if name>yes</dtml-if>")(name="world"),
-                         "yes")
+        self.assertEqual(String("hello %(name)s")(name="world"), "hello world")
+        self.assertEqual(
+            HTML("hello <dtml-var name>")(name="world"), "hello world")
+        self.assertEqual(
+            HTML("<dtml-if name>yes</dtml-if>")(name="world"), "yes")
         loop_values = {"values": ["a", "b"]}
         self.assertEqual(
             HTML("<dtml-in values><dtml-var sequence-item></dtml-in>")(
@@ -110,20 +111,19 @@ class RegexTests(unittest.TestCase):
         self.assertEqual(html_to_text("<p>hello</p>").strip(), "hello")
         self.assertEqual(wrap_lines("abcdefghij", columns=5),
                          "abcd\\\nefgh\\\nij")
-        self.assertEqual(load_module(
-            "qm.external.DocumentTemplate.DT_Raise").__name__,
-            "qm.external.DocumentTemplate.DT_Raise")
         self.assertEqual(
-            String('%(if expr="1 < 2")[yes%(if)]')(), "yes")
+            load_module("qm.external.DocumentTemplate.DT_Raise").__name__,
+            "qm.external.DocumentTemplate.DT_Raise")
+        self.assertEqual(String('%(if expr="1 < 2")[yes%(if)]')(), "yes")
 
         namespace = TemplateDict()
         namespace.validate = None
         namespace._push({"name": "world", "values": ["x", "y"]})
-        self.assertTrue(Eval('name.upper() == "WORLD"',
-                             expr_globals).eval(namespace))
+        self.assertTrue(
+            Eval('name.upper() == "WORLD"', expr_globals).eval(namespace))
         self.assertEqual(Eval("values[0]", expr_globals).eval(namespace), "x")
-        self.assertEqual(Eval("values[:1]", expr_globals).eval(namespace),
-                         ["x"])
+        self.assertEqual(
+            Eval("values[:1]", expr_globals).eval(namespace), ["x"])
         self.assertEqual(Eval("6 * 7", expr_globals).eval(namespace), 42)
         with self.assertRaises(TypeError):
             Eval('"x" * 1001', expr_globals).eval(namespace)
@@ -132,8 +132,8 @@ class RegexTests(unittest.TestCase):
 
     def test_long_malformed_inputs_finish(self):
         # Run pathological cases in a child process so a regex hang is bounded.
-        process = subprocess.Popen([sys.executable, __file__,
-                                    "--long-input-probe"])
+        process = subprocess.Popen(
+            [sys.executable, __file__, "--long-input-probe"])
         deadline = time.time() + 8
         while process.poll() is None and time.time() < deadline:
             time.sleep(0.05)

@@ -7,7 +7,7 @@
 # Contents:
 #   Support functions for installation scripts.
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -23,6 +23,7 @@ import re
 ########################################################################
 # Functions
 ########################################################################
+
 
 def get_relative_path(dir1, dir2):
     """Return the relative path from 'dir1' to 'dir2'.
@@ -56,8 +57,9 @@ def reset_config_variables(config_file, **vars):
 
     script = open(config_file, 'r').read()
     for v in vars:
-        script, found = re.subn('%s=.*'%v,'%s=%s'%(v, repr(vars[v])), script)
-        if not found: script += '%s=%s'%(v, repr(vars[v]))
+        script, found = re.subn('%s=.*' % v, '%s=%s' % (v, repr(vars[v])),
+                                script)
+        if not found: script += '%s=%s' % (v, repr(vars[v]))
     c = open(config_file, 'w')
     c.write(script)
     c.close()

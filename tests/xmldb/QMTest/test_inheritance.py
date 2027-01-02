@@ -7,7 +7,7 @@
 # Contents:
 #   TestInheritance test class.
 #
-# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2002 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
@@ -23,24 +23,19 @@ from qm.test.test import Test
 # Classes
 ########################################################################
 
+
 class Base(Test):
     """A 'Base' has one test argument."""
 
-    arguments = [
-        qm.fields.IntegerField(name = "a")
-        ]
-
+    arguments = [qm.fields.IntegerField(name="a")]
 
 
 class Derived(Base):
     """A 'Derived' overrides the argument from 'Base'."""
 
-    arguments = [
-        qm.fields.IntegerField(name = "a",
-                               computed = "true")
-        ]
+    arguments = [qm.fields.IntegerField(name="a", computed="true")]
 
-    b = qm.fields.IntegerField(name = "b", default_value = 42)
+    b = qm.fields.IntegerField(name="b", default_value=42)
 
     def Run(self, context, result):
 

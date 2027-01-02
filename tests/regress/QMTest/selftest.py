@@ -29,6 +29,7 @@ from qm.test.test import *
 # classes
 ########################################################################
 
+
 class RegTest(Test):
     """A 'RegTest' performs a regression test on QMTest itself.
 
@@ -45,18 +46,16 @@ class RegTest(Test):
     it as a context file."""
 
     arguments = [
-        qm.fields.TextField(
-            name        = "path",
-            title       = "Path to test",
-            verbatim    = "true",
-            multiline   = "false",
-            description = """The pathname of the test.
+        qm.fields.TextField(name="path",
+                            title="Path to test",
+                            verbatim="true",
+                            multiline="false",
+                            description="""The pathname of the test.
 
             This is a path to a directory in the file system containing
             a complete, self-contained test database.  All the tests in
-            this database will be executed to perform the regression test."""
-            )
-        ]
+            this database will be executed to perform the regression test.""")
+    ]
 
     # This pattern is matched against the output of a QMTest subprocess
     # to determine if there were any unexpected outcomes.
@@ -74,13 +73,13 @@ class RegTest(Test):
         # Sanity check the target location.
         assert os.path.isdir(os.path.join(path, "QMTest"))
         assert os.path.isfile(results)
-        
+
         # The QMTest binary to test is specified as a context variable.
         qmtest = context['qmtest_path']
 
         # Set the basic argument vector.
         argv = (qmtest, "-D", path, "run", "-O", results, "-o", output)
-        
+
         # If the context also specifies a target, add that.
         if "qmtest_target" in context:
             argv += ("-T", context["qmtest_target"])
@@ -99,11 +98,14 @@ class RegTest(Test):
         stderr = e.stderr
 
         result.Annotate({
-            "selftest.RegTest.cmdline"  : result.Quote(' '.join(argv)),
-            "selftest.RegTest.exitcode" : ("%d" % status),
-            "selftest.RegTest.stdout"   : result.Quote(stdout),
-            "selftest.RegTest.stderr"   : result.Quote(stderr),
-            })
+            "selftest.RegTest.cmdline":
+            result.Quote(' '.join(argv)),
+            "selftest.RegTest.exitcode": ("%d" % status),
+            "selftest.RegTest.stdout":
+            result.Quote(stdout),
+            "selftest.RegTest.stderr":
+            result.Quote(stderr),
+        })
 
         if stderr != '':
             # Printing anything to stderr is a failure.
@@ -120,6 +122,3 @@ class RegTest(Test):
         else:
             # Success.  Delete the uninteresting output file.
             os.remove(output)
-
-
-        

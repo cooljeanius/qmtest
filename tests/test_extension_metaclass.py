@@ -4,6 +4,7 @@ import unittest
 
 
 class ExtensionMetaclassTests(unittest.TestCase):
+
     @unittest.skipIf(sys.version_info[0] < 3,
                      "qm.fields still has Python 3-only imports")
     def test_fields_inherit_and_receive_defaults(self):
@@ -19,9 +20,7 @@ class ExtensionMetaclassTests(unittest.TestCase):
 
         self.assertEqual(Child.parent, 3)
         self.assertEqual(Child.child, 4)
-        self.assertEqual(
-            list(Child._argument_dictionary),
-            ["parent", "child"])
+        self.assertEqual(list(Child._argument_dictionary), ["parent", "child"])
         self.assertIs(Extension.Type, type(Child))
 
 

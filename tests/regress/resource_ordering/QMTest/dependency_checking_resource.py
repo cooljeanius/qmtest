@@ -9,7 +9,7 @@
 #   it is, and aren't torn down until after it is.  Of course, all the
 #   resources it depends on have to be of the same type.
 #
-# Copyright (c) 2004 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2004 by CodeSourcery, LLC.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -27,6 +27,7 @@ from qm.test.resource import Resource
 
 _extant_resources = {}
 
+
 class DependencyCheckingResource(Resource):
 
     def SetUp(self, context, result):
@@ -39,7 +40,6 @@ class DependencyCheckingResource(Resource):
 
         # Mark ourself as set up.
         _extant_resources[self.GetId()] = 1
-
 
     def CleanUp(self, result):
 

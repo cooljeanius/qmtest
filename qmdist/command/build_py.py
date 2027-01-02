@@ -7,7 +7,7 @@
 # Contents:
 #   Command to build the python modules.
 #
-# Copyright (c) 2006 by CodeSourcery.  All rights reserved. 
+# Copyright (c) 2006 by CodeSourcery.  All rights reserved.
 #
 # For license terms see the file COPYING.
 #
@@ -26,6 +26,7 @@ from qmdist.command import reset_config_variables
 # Classes
 ########################################################################
 
+
 class build_py(base):
     """Adjust config variable to make them valid even during the build.
     This allows us to run (in particular, test) QMTest after being built,
@@ -40,7 +41,5 @@ class build_py(base):
         reset_config_variables(config_file,
                                version=self.distribution.get_version(),
                                prefix=os.getcwd(),
-                               extension_path=os.path.join('qm',
-                                                           'test',
-                                                           'classes'))
-
+                               extension_path=os.path.join(
+                                   'qm', 'test', 'classes'))

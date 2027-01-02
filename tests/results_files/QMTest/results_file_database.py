@@ -7,12 +7,12 @@
 # Contents:
 #   ResultsFileDatabase.
 #
-# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved. 
+# Copyright (c) 2003 by CodeSourcery, LLC.  All rights reserved.
 #
 ########################################################################
 
 ########################################################################
-# Imports 
+# Imports
 ########################################################################
 
 import glob
@@ -23,6 +23,7 @@ from qm.test.database import *
 ########################################################################
 # Classes
 ########################################################################
+
 
 class ResultsFileDatabase(Database):
     """Database storing result file tests for QMTest.
@@ -47,7 +48,6 @@ class ResultsFileDatabase(Database):
         arguments["modifiable"] = "false"
         Database.__init__(self, path, arguments)
 
-        
     def GetTest(self, test_id):
 
         results_file = os.path.join(self.GetPath(), test_id + ".qmr")
@@ -55,14 +55,13 @@ class ResultsFileDatabase(Database):
             raise NoSuchTestError
         tdb = os.path.join(self.GetPath(), "tdb")
 
-        return TestDescriptor(self,
-                              test_id,
-                              "results_file_test.ResultsFileTest",
-                              {"results_file": results_file,
-                               "tdb": tdb})
+        return TestDescriptor(self, test_id,
+                              "results_file_test.ResultsFileTest", {
+                                  "results_file": results_file,
+                                  "tdb": tdb
+                              })
 
-        
-    def GetIds(self, kind, directory = "", scan_subdirs = 1):
+    def GetIds(self, kind, directory="", scan_subdirs=1):
 
         assert directory == ""
 
